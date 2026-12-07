@@ -15,9 +15,10 @@
 # or connection parameters, so the phone can't ask for more than it is given.
 #
 # Who may sync at all: users with a role that can capture inspections
-# (system_admin, admin or user in user_masterdata_roles), listed by name so a
-# new role syncs nothing until it is added here. Viewers, usermanagement_admin
-# and users with no role get nothing. Sign-up is open, so a valid login is not enough
+# (system_admin, admin or user in user_masterdata_roles). Viewers,
+# usermanagement_admin and users with no role get nothing. PowerSync rejects
+# IN (...) lists here, so the roles that don't sync are excluded one by one:
+# add any new role that shouldn't sync to every capture_users line. Sign-up is open, so a valid login is not enough
 # on its own. Removing a user's role stops their sync.
 #
 # Buckets: PowerSync allows 1,000 per user and makes one per value a stream
@@ -60,7 +61,7 @@ streams:
   reference_data:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - SELECT * FROM asset WHERE auth.user_id() IN capture_users
       - SELECT * FROM asset_type WHERE auth.user_id() IN capture_users
@@ -99,7 +100,7 @@ streams:
   my_instructions:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM instruction
@@ -130,7 +131,7 @@ streams:
   my_inspections:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM inspection_activity
@@ -162,7 +163,7 @@ streams:
   open_incidents:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM incident
@@ -193,7 +194,7 @@ streams:
   my_incidents:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM incident
@@ -220,7 +221,7 @@ streams:
   open_services:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM service
@@ -245,7 +246,7 @@ streams:
   my_stock:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM transfer_main
@@ -291,7 +292,7 @@ streams:
   open_purchase_orders:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM purchase_order
@@ -318,7 +319,7 @@ streams:
   stock_on_hand:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT * FROM storage_area_stock
@@ -335,7 +336,7 @@ streams:
   my_roles:
     auto_subscribe: true
     with:
-      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role IN ('system_admin', 'admin', 'user')
+      capture_users: SELECT user_id FROM user_masterdata_roles WHERE role != 'viewer' AND role != 'usermanagement_admin'
     queries:
       - |
         SELECT user_id || ':' || role AS id, user_id, role FROM user_masterdata_roles
