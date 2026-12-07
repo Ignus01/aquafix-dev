@@ -1,16 +1,19 @@
 "use client";
 
 import { useActionState } from "react";
+import type { MasterdataRole } from "@/lib/auth";
+import { ALL_ROLES, MIN_PASSWORD_LENGTH, canToggleRole } from "@/lib/users/roles";
 import { createUser, type CreateUserState } from "./actions";
-
-const ROLES = ["system_admin", "admin", "user", "viewer"] as const;
 
 const inputClass =
   "h-[42px] rounded-control border border-border bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-primary";
 
 const initialState: CreateUserState = { error: null, success: false };
 
-export default function CreateUserForm() {
+// A usermanagement_admin can't hand out system_admin or usermanagement_admin,
+// so those are left out for them (the server checks again).
+export default function CreateUserForm({ callerRoles }: { callerRoles: MasterdataRole[] }) {
+  const roles = ALL_ROLES.filter((role) => canToggleRole(callerRoles, [], role));
   const [state, formAction, pending] = useActionState(
     createUser,
     initialState,
@@ -54,7 +57,7 @@ export default function CreateUserForm() {
           name="password"
           type="text"
           required
-          minLength={8}
+          minLength={MIN_PASSWORD_LENGTH}
           className={inputClass}
         />
       </div>
@@ -62,7 +65,7 @@ export default function CreateUserForm() {
       <div className="col-span-full flex flex-col gap-1.5">
         <span className="text-xs font-medium text-muted">Roles</span>
         <div className="flex flex-wrap gap-2">
-          {ROLES.map((role) => (
+          {roles.map((role) => (
             <label
               key={role}
               className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-white px-3 text-[13px] font-medium text-ink transition-colors has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary-hover"

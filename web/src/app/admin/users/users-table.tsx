@@ -1,19 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import type { MasterdataRole } from "@/lib/auth";
 import type { GridSpec } from "@/lib/grid/types";
 import { formatDateTime } from "@/lib/incidents/format";
 import { Dash, type GridColumn } from "../grid/columns";
 import { Grid } from "../grid/grid";
 import type { ListedUser } from "./actions";
+import { ALL_ROLES, ROLE_LABELS, canManageAccount } from "@/lib/users/roles";
+import { ResetPasswordDialog } from "./reset-password-dialog";
 import { RoleToggles } from "./role-toggles";
 
-const ROLE_OPTIONS: { value: MasterdataRole; label: string }[] = [
-  { value: "system_admin", label: "System admin" },
-  { value: "admin", label: "Admin" },
-  { value: "user", label: "User" },
-  { value: "viewer", label: "Viewer" },
-];
+const ROLE_OPTIONS = ALL_ROLES.map((value) => ({ value, label: ROLE_LABELS[value] }));
 
 // Admin → User Management. Roles are changed in the row itself; there is no
 // separate edit page. Changed is auth.users.updated_at (profile, password and
@@ -32,7 +30,18 @@ const usersGrid: GridSpec = {
   changedException: "auth.users and profiles don't record who changed an account.",
 };
 
-export function UsersTable({ users, timeZone }: { users: ListedUser[]; timeZone: string }) {
+export function UsersTable({
+  users,
+  timeZone,
+  callerRoles,
+  callerId,
+}: {
+  users: ListedUser[];
+  timeZone: string;
+  callerRoles: MasterdataRole[];
+  callerId: string | null;
+}) {
+  const [resetting, setResetting] = useState<ListedUser | null>(null);
   const columns: GridColumn<ListedUser>[] = [
     { key: "username", render: (u) => u.username, value: (u) => u.username },
     { key: "email", render: (u) => u.email, value: (u) => u.email },
@@ -41,8 +50,8 @@ export function UsersTable({ users, timeZone }: { users: ListedUser[]; timeZone:
       key: "roles",
       className: "py-1.5",
       render: (u) => (
-        <div className="min-w-[330px]">
-          <RoleToggles userId={u.id} roles={u.roles} />
+        <div className="min-w-[420px]">
+          <RoleToggles userId={u.id} roles={u.roles} callerRoles={callerRoles} self={u.id === callerId} />
         </div>
       ),
       value: (u) => u.roles,
@@ -55,17 +64,25 @@ export function UsersTable({ users, timeZone }: { users: ListedUser[]; timeZone:
   ];
 
   return (
-    <Grid
-      mode="client"
-      spec={usersGrid}
-      rows={users}
-      columns={columns}
-      getKey={(u) => u.id}
-      title="Users"
-      timeZone={timeZone}
-      rowLabel={(u) => u.username}
-      rowMenu={(u) => [{ label: "Copy email", onSelect: () => navigator.clipboard?.writeText(u.email) }]}
-      emptyLabel="No users yet."
-    />
+    <>
+      <Grid
+        mode="client"
+        spec={usersGrid}
+        rows={users}
+        columns={columns}
+        getKey={(u) => u.id}
+        title="Users"
+        timeZone={timeZone}
+        rowLabel={(u) => u.username}
+        rowMenu={(u) => [
+          ...(canManageAccount(callerRoles, u.roles, u.id === callerId)
+            ? [{ label: "Reset password", onSelect: () => setResetting(u) }]
+            : []),
+          { label: "Copy email", onSelect: () => navigator.clipboard?.writeText(u.email) },
+        ]}
+        emptyLabel="No users yet."
+      />
+      {resetting && <ResetPasswordDialog user={resetting} onClose={() => setResetting(null)} />}
+    </>
   );
 }

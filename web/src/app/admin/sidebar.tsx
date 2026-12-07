@@ -65,16 +65,30 @@ const WORK: NavSection = {
   ],
 };
 
+// What the caller may open, from the admin layout. Without a back-office
+// role (lib/auth.ts) there is no Home, Quality, Stock or Setup: the `user`
+// role gets Work, a usermanagement_admin gets User Management.
+export type NavAccess = { backOffice: boolean; work: boolean; users: boolean };
+
 // Daily work first; configuration and administration folded at the bottom.
-// Work-only users (the `user` role alone, see isWorkOnly in lib/auth.ts) get
-// the Work section and nothing else.
 function navSections(
   isSystemAdmin: boolean,
   canImportLabResults: boolean,
   canBill: boolean,
-  workOnly: boolean,
+  access: NavAccess,
 ): NavSection[] {
-  if (workOnly) return [WORK];
+  const admin: NavItem[] = [
+    ...(access.users ? [{ href: "/admin/users", label: "User Management", icon: UsersIcon }] : []),
+    ...(isSystemAdmin
+      ? [
+          { href: "/admin/logger-data", label: "Logger Data", icon: ActivityIcon },
+          { href: "/admin/settings", label: "System Settings", icon: SettingsIcon },
+        ]
+      : []),
+  ];
+  const adminSection: NavSection[] = admin.length > 0 ? [{ label: "Admin", secondary: true, items: admin }] : [];
+
+  if (!access.backOffice) return [...(access.work ? [WORK] : []), ...adminSection];
   return [
     WORK,
     {
@@ -117,19 +131,7 @@ function navSections(
         { href: `${QUALITY}/parameters`, label: "Quality Parameters", icon: SlidersIcon },
       ],
     },
-    ...(isSystemAdmin
-      ? [
-          {
-            label: "Admin",
-            secondary: true,
-            items: [
-              { href: "/admin/users", label: "User Management", icon: UsersIcon },
-              { href: "/admin/logger-data", label: "Logger Data", icon: ActivityIcon },
-              { href: "/admin/settings", label: "System Settings", icon: SettingsIcon },
-            ],
-          },
-        ]
-      : []),
+    ...adminSection,
   ];
 }
 
@@ -143,7 +145,7 @@ function saveGroups(groups: NavGroupState) {
 export function Sidebar({
   email,
   isSystemAdmin,
-  workOnly,
+  access,
   canImportLabResults,
   canBill,
   initialGroups,
@@ -151,7 +153,7 @@ export function Sidebar({
 }: {
   email: string | null;
   isSystemAdmin: boolean;
-  workOnly: boolean;
+  access: NavAccess;
   canImportLabResults: boolean;
   canBill: boolean;
   initialGroups: NavGroupState;
@@ -172,7 +174,7 @@ export function Sidebar({
   const content = {
     email,
     isSystemAdmin,
-    workOnly,
+    access,
     canImportLabResults,
     canBill,
     signOutAction,
@@ -246,7 +248,7 @@ function NavLink({
 function SidebarContent({
   email,
   isSystemAdmin,
-  workOnly,
+  access,
   canImportLabResults,
   canBill,
   signOutAction,
@@ -256,7 +258,7 @@ function SidebarContent({
 }: {
   email: string | null;
   isSystemAdmin: boolean;
-  workOnly: boolean;
+  access: NavAccess;
   canImportLabResults: boolean;
   canBill: boolean;
   signOutAction: () => Promise<void>;
@@ -273,7 +275,7 @@ function SidebarContent({
   // current page is never hidden for long.
   const [foldedOn, setFoldedOn] = useState<Record<string, string>>({});
 
-  const sections = navSections(isSystemAdmin, canImportLabResults, canBill, workOnly);
+  const sections = navSections(isSystemAdmin, canImportLabResults, canBill, access);
 
   const renderSection = (section: NavSection) => {
     const hasActive = section.items.some(isActive);
@@ -327,7 +329,7 @@ function SidebarContent({
       </div>
 
       <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
-        {!workOnly && (
+        {access.backOffice && (
           <div className="mb-4">
             <NavLink
               item={{ href: "/admin", label: "Home", icon: HomeIcon }}
