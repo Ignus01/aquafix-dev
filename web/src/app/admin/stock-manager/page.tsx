@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { withChanged } from "@/lib/grid/changed";
 import { DOC_CONFIG, type DocKind } from "@/lib/stock-manager/docs";
 import { STOCK_READERS, canDoc } from "@/lib/stock-manager/permissions";
@@ -49,6 +49,9 @@ function previousMonth(month: string): string {
 // Stock manager: stock on hand (the sum of the ledger) and the documents that
 // move it. Tabs a role can't read are left out.
 export default async function StockManagerPage(props: PageProps<"/admin/stock-manager">) {
+  // The actions stay open to `user` for the phone stock screens; the back-office
+  // pages are not (Work section only).
+  await requireRole(BACK_OFFICE_ROLES);
   const roles = await requireRole(STOCK_READERS);
   const params = await props.searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

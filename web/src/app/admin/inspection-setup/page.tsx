@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { withChanged } from "@/lib/grid/changed";
 import { PageHeader } from "../page-header";
 import { getAppTimeZone } from "../services/actions";
@@ -16,7 +16,7 @@ import { InspectionSetupTabs } from "./tabs-client";
 // Incident Types. Allocations are managed from inside an Inspection and from
 // the Asset Type drawer under Master Data.
 export default async function InspectionSetupPage(props: PageProps<"/admin/inspection-setup">) {
-  const roles = await requireRole(["system_admin", "admin", "user", "viewer"]);
+  const roles = await requireRole(BACK_OFFICE_ROLES);
   const { tab } = await props.searchParams;
 
   const [[inspections, incidentTypes], gradings, assetTypes, accounts, qualityParameters, timeZone] =

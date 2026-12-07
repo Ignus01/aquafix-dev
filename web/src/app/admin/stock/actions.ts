@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { selectAll } from "@/lib/supabase/select-all";
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { friendlyError } from "@/lib/db-errors";
 import type {
   Barcode,
@@ -24,7 +24,7 @@ type CreateResult = ActionResult & { id?: string };
 // service-role client — the database access matrix is the real gate. This
 // just confirms the caller is signed in with *some* masterdata role.
 async function requireAnyRole() {
-  await requireRole(["system_admin", "admin", "user", "viewer"]);
+  await requireRole(BACK_OFFICE_ROLES);
 }
 
 const PATH = "/admin/stock";

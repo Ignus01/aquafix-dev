@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { DOC_CONFIG, docNumber, isDocKind } from "@/lib/stock-manager/docs";
 import { STOCK_DOC_RIGHTS, canDoc } from "@/lib/stock-manager/permissions";
 import { ChevronLeftIcon } from "../../../icons";
@@ -16,6 +16,7 @@ import { ReceivePanel, ReceiptsPanel, WhereItWentPanel } from "../../receive-pan
 export default async function StockDocumentPage(props: PageProps<"/admin/stock-manager/[kind]/[reference]">) {
   const { kind, reference } = await props.params;
   if (!isDocKind(kind)) notFound();
+  await requireRole(BACK_OFFICE_ROLES);
   const roles = await requireRole(STOCK_DOC_RIGHTS[kind].read);
   const cfg = DOC_CONFIG[kind];
 

@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { withChanged } from "@/lib/grid/changed";
 import { PageHeader } from "../page-header";
 import { listLocations, listOrganisations } from "../masterdata/actions";
@@ -16,7 +16,7 @@ import {
 import { StockTabs } from "./stock-tabs";
 
 export default async function StockPage(props: PageProps<"/admin/stock">) {
-  const roles = await requireRole(["system_admin", "admin", "user", "viewer"]);
+  const roles = await requireRole(BACK_OFFICE_ROLES);
   const { tab } = await props.searchParams;
 
   const [[products, packTypes, productTypes, storageAreas, unitsOfMeasure, minLevels], locations, organisations, timeZone, technicians, itemOptions] =

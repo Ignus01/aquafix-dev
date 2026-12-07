@@ -5,6 +5,22 @@ import { createClient } from "@/lib/supabase/server";
 
 export type MasterdataRole = "system_admin" | "admin" | "user" | "viewer";
 
+// In the web back office the `user` role (technicians) only has the Work
+// section: Inspections, Incidents and Services. Everything else there (Home
+// dashboard, Quality, Stock, Setup) needs one of these roles. The phone app
+// and /m are unaffected: technicians still receive and collect stock there.
+// The database (RLS) still lets `user` read lookups such as locations and
+// assets, which the Work pages need.
+export const BACK_OFFICE_ROLES: MasterdataRole[] = ["system_admin", "admin", "viewer"];
+
+// True when the caller's only role is `user`: they see just the Work section.
+export function isWorkOnly(roles: MasterdataRole[]): boolean {
+  return !roles.some((role) => BACK_OFFICE_ROLES.includes(role));
+}
+
+// Where a work-only user lands instead of the Home dashboard.
+export const WORK_HOME = "/admin/inspections";
+
 // The signed-in user, looked up once per request. Pages call requireRole()
 // and then several data loaders that each call it again; without the cache
 // every call was another round trip to Supabase Auth (and could hit its

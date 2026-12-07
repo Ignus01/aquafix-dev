@@ -1,4 +1,4 @@
-import { getCurrentUser, getCurrentUserRoles } from "@/lib/auth";
+import { getCurrentUser, getCurrentUserRoles, isWorkOnly } from "@/lib/auth";
 import { signOut } from "@/app/login/actions";
 import { isQualityAdmin } from "@/lib/quality/permissions";
 import { isBillingAdmin } from "@/lib/billing/permissions";
@@ -21,6 +21,7 @@ export default async function AdminLayout({
       <Sidebar
         email={user?.email ?? null}
         isSystemAdmin={isSystemAdmin}
+        workOnly={user ? isWorkOnly(roles) : false}
         canImportLabResults={isQualityAdmin(roles)}
         canBill={isBillingAdmin(roles)}
         initialGroups={navGroups}

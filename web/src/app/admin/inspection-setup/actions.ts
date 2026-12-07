@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { friendlyError } from "@/lib/db-errors";
 import type {
   Account,
@@ -23,7 +23,7 @@ type ActionResult = { error: string | null };
 // session, so the RLS policies (admin-only writes) are the real gate. This
 // only confirms the caller is signed in with some role.
 async function requireAnyRole() {
-  await requireRole(["system_admin", "admin", "user", "viewer"]);
+  await requireRole(BACK_OFFICE_ROLES);
 }
 
 function revalidate() {

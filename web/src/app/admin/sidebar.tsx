@@ -56,17 +56,27 @@ const isSummary = ({ pathname, tab }: Loc) => pathname === STOCK_MANAGER && (tab
 const QUALITY = "/admin/quality";
 const isLabResults = ({ pathname }: Loc) => pathname === QUALITY || under(pathname, `${QUALITY}/samples`);
 
+const WORK: NavSection = {
+  label: "Work",
+  items: [
+    { href: "/admin/inspections", label: "Inspections", icon: ListChecksIcon },
+    { href: "/admin/incidents", label: "Incidents", icon: AlertTriangleIcon },
+    { href: "/admin/services", label: "Services", icon: WrenchIcon },
+  ],
+};
+
 // Daily work first; configuration and administration folded at the bottom.
-function navSections(isSystemAdmin: boolean, canImportLabResults: boolean, canBill: boolean): NavSection[] {
+// Work-only users (the `user` role alone, see isWorkOnly in lib/auth.ts) get
+// the Work section and nothing else.
+function navSections(
+  isSystemAdmin: boolean,
+  canImportLabResults: boolean,
+  canBill: boolean,
+  workOnly: boolean,
+): NavSection[] {
+  if (workOnly) return [WORK];
   return [
-    {
-      label: "Work",
-      items: [
-        { href: "/admin/inspections", label: "Inspections", icon: ListChecksIcon },
-        { href: "/admin/incidents", label: "Incidents", icon: AlertTriangleIcon },
-        { href: "/admin/services", label: "Services", icon: WrenchIcon },
-      ],
-    },
+    WORK,
     {
       label: "Quality",
       items: [
@@ -133,6 +143,7 @@ function saveGroups(groups: NavGroupState) {
 export function Sidebar({
   email,
   isSystemAdmin,
+  workOnly,
   canImportLabResults,
   canBill,
   initialGroups,
@@ -140,6 +151,7 @@ export function Sidebar({
 }: {
   email: string | null;
   isSystemAdmin: boolean;
+  workOnly: boolean;
   canImportLabResults: boolean;
   canBill: boolean;
   initialGroups: NavGroupState;
@@ -160,6 +172,7 @@ export function Sidebar({
   const content = {
     email,
     isSystemAdmin,
+    workOnly,
     canImportLabResults,
     canBill,
     signOutAction,
@@ -233,6 +246,7 @@ function NavLink({
 function SidebarContent({
   email,
   isSystemAdmin,
+  workOnly,
   canImportLabResults,
   canBill,
   signOutAction,
@@ -242,6 +256,7 @@ function SidebarContent({
 }: {
   email: string | null;
   isSystemAdmin: boolean;
+  workOnly: boolean;
   canImportLabResults: boolean;
   canBill: boolean;
   signOutAction: () => Promise<void>;
@@ -258,7 +273,7 @@ function SidebarContent({
   // current page is never hidden for long.
   const [foldedOn, setFoldedOn] = useState<Record<string, string>>({});
 
-  const sections = navSections(isSystemAdmin, canImportLabResults, canBill);
+  const sections = navSections(isSystemAdmin, canImportLabResults, canBill, workOnly);
 
   const renderSection = (section: NavSection) => {
     const hasActive = section.items.some(isActive);
@@ -312,13 +327,15 @@ function SidebarContent({
       </div>
 
       <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
-        <div className="mb-4">
-          <NavLink
-            item={{ href: "/admin", label: "Home", icon: HomeIcon }}
-            active={pathname === "/admin"}
-            onNavigate={onNavigate}
-          />
-        </div>
+        {!workOnly && (
+          <div className="mb-4">
+            <NavLink
+              item={{ href: "/admin", label: "Home", icon: HomeIcon }}
+              active={pathname === "/admin"}
+              onNavigate={onNavigate}
+            />
+          </div>
+        )}
 
         {sections.filter((s) => !s.secondary).map(renderSection)}
 
