@@ -31,7 +31,7 @@ export default async function CapturePage(props: PageProps<"/m/inspections/captu
       {"error" in context ? (
         <div className="px-4 py-8 text-center">
           <p className="text-[19px]">{context.error}</p>
-          <Link href="/m/inspections" className="mt-4 inline-block text-[18px] font-semibold text-[#3a3cd6]">
+          <Link href="/m/inspections" className="mt-4 inline-block text-[18px] font-semibold text-primary">
             Back to inspections
           </Link>
         </div>

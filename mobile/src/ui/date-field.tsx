@@ -86,8 +86,8 @@ export function DateTimeField({
 
   return (
     <>
-      <Pressable disabled={disabled} onPress={open} style={[s.input, s.select, disabled && s.inputDisabled, invalid && { borderColor: colors.red }]}>
-        <Text style={{ flex: 1, fontSize: 17, color: wall ? colors.ink : colors.subtle }}>{wall ? show(wall, mode) : "Select…"}</Text>
+      <Pressable disabled={disabled} onPress={open} style={[s.input, s.select, disabled && s.inputDisabled, invalid && { borderColor: colors.danger }]}>
+        <Text style={{ flex: 1, fontSize: 17, color: wall ? colors.ink : colors.faint }}>{wall ? show(wall, mode) : "Select…"}</Text>
         {value && !disabled ? (
           <Pressable onPress={() => onChange("")} hitSlop={10} accessibilityLabel="Clear">
             <Ionicons name="close-circle" size={20} color={colors.muted} />

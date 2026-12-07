@@ -129,7 +129,7 @@ export function SetupTable({ locations, today, timeZone }: { locations: SetupLoc
               const n = billed.filter((m) => m.billing_meter === o.value).length;
               if (n === 0) return null;
               return (
-                <span key={o.value} className="rounded-full bg-black/[.04] px-2 py-0.5 text-xs text-ink">
+                <span key={o.value} className="rounded-full bg-neutral-bg px-2 py-0.5 text-xs text-ink">
                   {o.label}
                   {n > 1 ? ` ×${n}` : ""}
                 </span>
@@ -236,7 +236,7 @@ function TariffModal({ location, today, onClose }: { location: SetupLocation; to
         <div className="overflow-hidden rounded-control border border-border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-table-head">
+              <tr className="bg-subtle">
                 <th className={th}>Applies from</th>
                 <th className={th}>Rate</th>
                 <th className={th} />
@@ -300,7 +300,7 @@ function MetersModal({ location, onClose }: { location: SetupLocation; onClose: 
         <div className="overflow-hidden rounded-control border border-border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-table-head">
+              <tr className="bg-subtle">
                 <th className={th}>Asset</th>
                 <th className={th}>Asset type</th>
                 <th className={th}>Billed as</th>
@@ -326,7 +326,7 @@ function MetersModal({ location, onClose }: { location: SetupLocation; onClose: 
                   </td>
                   <td className="w-40 px-4">
                     {m.billing_meter ? (
-                      <span className="rounded-full bg-black/[.04] px-2 py-0.5 text-xs text-ink">
+                      <span className="rounded-full bg-neutral-bg px-2 py-0.5 text-xs text-ink">
                         {billingMeterLabel(m.billing_meter)}
                       </span>
                     ) : (

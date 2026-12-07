@@ -142,7 +142,7 @@ export function ProductItems({
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-table-head">
+            <tr className="bg-subtle">
               <th className={tableHeadCellClass}>Code</th>
               <th className={tableHeadCellClass}>Name</th>
               <th className={tableHeadCellClass}>Conversion</th>
@@ -489,7 +489,7 @@ function SuppliersSection({
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-table-head">
+            <tr className="bg-subtle">
               <th className={tableHeadCellClass}>Supplier</th>
               <th className={tableHeadCellClass}>Price excl. VAT</th>
               <th className={tableHeadCellClass}>Lead time (days)</th>

@@ -15,7 +15,7 @@ import { cancelImports, deleteImport, getImportFileUrl } from "./actions";
 const STATUS_PILL: Record<LabImportStatus, string> = {
   staged: "bg-warning-bg text-warning",
   imported: "bg-success-bg text-success",
-  cancelled: "bg-black/[.04] text-muted",
+  cancelled: "bg-neutral-bg text-muted",
 };
 
 // Lab Results → Imports: one row per uploaded file, one page at a time from

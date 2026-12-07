@@ -29,7 +29,7 @@ export default async function NewInspectionPage(props: PageProps<"/admin/inspect
                 <Link
                   key={l.id}
                   href={`/admin/inspections/new?location=${l.id}`}
-                  className="flex items-center gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-row-hover"
+                  className="flex items-center gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-hover"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold text-ink">{l.name}</div>
@@ -64,7 +64,7 @@ export default async function NewInspectionPage(props: PageProps<"/admin/inspect
               <Link
                 key={a.id}
                 href={`/admin/inspections/capture?asset=${a.id}`}
-                className="flex items-center gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-row-hover"
+                className="flex items-center gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-hover"
               >
                 <div className="min-w-0 flex-1">
                   <div className="text-[11px] font-semibold tracking-wider text-muted uppercase">{a.asset_type.name}</div>

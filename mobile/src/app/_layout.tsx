@@ -63,7 +63,7 @@ function Root() {
   if (phase.kind === "loading") {
     return (
       <Centered>
-        <ActivityIndicator color={colors.brand} />
+        <ActivityIndicator color={colors.primary} />
       </Centered>
     );
   }

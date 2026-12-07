@@ -20,7 +20,7 @@ export type RowMenuItem = {
 };
 
 const itemClass =
-  "flex w-full items-center justify-between gap-4 px-3 py-1.5 text-left text-[13px] outline-none transition-colors focus:bg-row-hover hover:bg-row-hover";
+  "flex w-full items-center justify-between gap-4 px-3 py-1.5 text-left text-[13px] outline-none transition-colors focus:bg-hover hover:bg-hover";
 
 // The ⋯ button next to a row's ID. Shown on row hover, on keyboard focus and
 // always on touch screens. Danger items (Delete) go last, after a divider.

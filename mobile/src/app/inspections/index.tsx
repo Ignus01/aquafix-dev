@@ -5,11 +5,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { shortDateTime, startOfTodayIso } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { Empty, GradingPill, Header, HomeBar, NewButton, Row, Screen, SearchBox } from "../../ui/components";
-import { colors } from "../../ui/theme";
+import { CardList, Empty, GradingPill, Header, HomeBar, NewButton, Row, Screen, SearchBox } from "../../ui/components";
+import { colors, type } from "../../ui/theme";
 
 type ActivityRow = {
   id: string;
@@ -45,28 +45,28 @@ export default function InspectionOverview() {
   }, [data, query]);
 
   return (
-    <Screen bg={colors.white}>
-      <Header title="Inspection Overview" back />
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Location, Asset, or Asset Type" />
+    <Screen>
+      <Header title="Inspections" subtitle="Taken today" large />
+      <SearchBox value={query} onChange={setQuery} placeholder="Site, asset or type" />
       <View style={{ flex: 1 }}>
-        <FlatList
+        <CardList
           data={rows}
           keyExtractor={(a) => a.id}
           contentContainerStyle={{ paddingBottom: 96 }}
           ListEmptyComponent={<Empty>No Inspections Have Been Taken Today</Empty>}
           renderItem={({ item: a }) => (
             <Row onPress={() => router.push({ pathname: "/inspections/capture", params: { activity: a.id } })}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Ionicons name="location" size={16} color={colors.ink} />
-                <Text style={{ fontSize: 16, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{a.location_name}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <Ionicons name="location-outline" size={14} color={colors.muted} />
+                <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, fontWeight: "500", color: colors.muted }}>
+                  {a.location_name}
+                </Text>
+                <Text style={{ fontSize: 14, color: colors.muted }}>{shortDateTime(a.inspection_date, timeZone)}</Text>
               </View>
-              <Text style={{ marginTop: 4, fontSize: 20, fontWeight: "600", color: colors.ink }}>{a.asset_name}</Text>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ fontSize: 17, color: "#3b4150" }}>{a.asset_type_name}</Text>
-                <Text style={{ fontSize: 17, color: "#3b4150" }}>{shortDateTime(a.inspection_date, timeZone)}</Text>
-              </View>
+              <Text numberOfLines={2} style={{ marginTop: 2, ...type.field, fontWeight: "600", color: colors.ink }}>{a.asset_name}</Text>
+              <Text style={{ ...type.fieldMeta, color: colors.muted }}>{a.asset_type_name}</Text>
               {a.grading_name && (
-                <View style={{ marginTop: 6 }}>
+                <View style={{ marginTop: 8 }}>
                   <GradingPill name={a.grading_name} hex={a.hex} />
                 </View>
               )}

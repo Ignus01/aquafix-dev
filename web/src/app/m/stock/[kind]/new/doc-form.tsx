@@ -9,7 +9,7 @@ import { saveHeader, saveLine, type OnHand } from "../../../../admin/stock-manag
 import { ConfirmDialog, Sheet } from "../../../components";
 import { PlusIcon, XIcon } from "../../../icons";
 import { getLastSite, setLastSite } from "../../../last-site";
-import { ErrorLine, FormFooter, mBtnDark, mBtnGreen, mBtnLight, mInput, mLabel } from "../../../ui";
+import { ErrorLine, FormFooter, mBtnStrong, mBtnPrimary, mBtnSecondary, mInput, mLabel } from "../../../ui";
 
 type Values = Record<string, string>;
 type Line = { key: string; values: Values };
@@ -252,7 +252,7 @@ export function DocForm({
 
   return (
     <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-[#fdedec] px-3 py-2 text-[16px] text-[#b42318]">{error}</p>}
+      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
       {cfg.header
         .filter((f) => !f.showWhen || f.showWhen(values))
@@ -277,16 +277,16 @@ export function DocForm({
       {lineCfg && (
         <div className="mt-5">
           {lines.length > 0 && (
-            <ul className="mb-3 overflow-hidden rounded-[8px] border border-[#dfe2e8] bg-white">
+            <ul className="mb-3 overflow-hidden rounded-tile border border-border bg-card divide-y divide-border">
               {lines.map((l) => (
-                <li key={l.key} className="flex items-start gap-3 border-b border-[#dfe2e8] px-3 py-2.5 last:border-b-0">
+                <li key={l.key} className="flex items-start gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1 text-[18px]">
                     {lineCfg.fields
                       .filter((f) => f.type !== "bool" || l.values[f.key] === "true")
                       .filter((f) => f.type !== "datetime")
                       .map((f) => (
                         <div key={f.key} className="flex justify-between gap-3">
-                          <span className="text-[#5b6480]">{f.type === "bool" ? "" : f.label}</span>
+                          <span className="text-muted">{f.type === "bool" ? "" : f.label}</span>
                           <span className="text-right">{f.type === "bool" ? f.label : label(f, l.values[f.key])}</span>
                         </div>
                       ))}
@@ -307,7 +307,7 @@ export function DocForm({
           <button
             type="button"
             disabled={isPending}
-            className={`${mBtnDark} flex items-center gap-2`}
+            className={`${mBtnStrong} flex items-center gap-2`}
             onClick={() => {
               setLineErrors({});
               setAdding(initial(lineCfg.fields, timeZone));
@@ -320,10 +320,10 @@ export function DocForm({
       )}
 
       <FormFooter>
-        <button type="button" className={mBtnLight} disabled={isPending} onClick={() => setConfirmCancel(true)}>
+        <button type="button" className={mBtnSecondary} disabled={isPending} onClick={() => setConfirmCancel(true)}>
           Cancel
         </button>
-        <button type="button" className={kind === "transfers" ? mBtnDark : mBtnGreen} disabled={isPending} onClick={save}>
+        <button type="button" className={kind === "transfers" ? mBtnStrong : mBtnPrimary} disabled={isPending} onClick={save}>
           {isPending ? "Saving…" : "Save"}
         </button>
       </FormFooter>
@@ -340,10 +340,10 @@ export function DocForm({
           onClose={() => setAdding(null)}
           footer={
             <div className="flex w-full justify-between">
-              <button type="button" className={mBtnLight} onClick={() => setAdding(null)}>
+              <button type="button" className={mBtnSecondary} onClick={() => setAdding(null)}>
                 Cancel
               </button>
-              <button type="button" className={mBtnGreen} onClick={addLine}>
+              <button type="button" className={mBtnPrimary} onClick={addLine}>
                 Add
               </button>
             </div>

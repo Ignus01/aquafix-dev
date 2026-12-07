@@ -1,43 +1,19 @@
-// Home (web/src/app/m/page.tsx): the tile grid by role, plus the sync status
-// line, the Needs attention row and the version footer.
+// Home (web/src/app/m/page.tsx): today at a glance (sync state, open
+// instructions, sites off), the Needs attention row, the work tiles by role
+// and the version footer.
 import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync, useQuery, useStatus } from "@powersync/react-native";
 import { router } from "expo-router";
-import { type ComponentProps, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { APP_VERSION } from "../config";
 import { shortDateTime } from "../domain/dates";
 import { isInspectionWriter } from "../domain/permissions";
-import { OFF_COUNT_SQL, OPEN_INSTRUCTIONS_SQL } from "../queries";
+import { LOCATION_STATUS_SQL, OPEN_INSTRUCTIONS_SQL } from "../queries";
 import { useApp } from "../state/app-context";
 import { LAST_SYNC_KEY, SignOutBlocked, signOutAndWipe } from "../sync/sync-manager";
-import { Badge, ConfirmDialog, Header, Screen } from "../ui/components";
-import { colors } from "../ui/theme";
-
-function Tile({ label, icon, badge, onPress }: { label: string; icon: ComponentProps<typeof Ionicons>["name"]; badge?: number; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => ({
-        width: "48.5%",
-        alignItems: "center",
-        gap: 8,
-        borderRadius: 18,
-        backgroundColor: pressed ? colors.pressed : colors.white,
-        paddingVertical: 20,
-        borderWidth: 1,
-        borderColor: colors.line,
-        transform: [{ scale: pressed ? 0.97 : 1 }],
-      })}
-    >
-      <View>
-        <Ionicons name={icon} size={60} color={colors.ink} />
-        <Badge count={badge ?? 0} />
-      </View>
-      <Text style={{ fontSize: 19, fontWeight: "600", color: colors.ink }}>{label}</Text>
-    </Pressable>
-  );
-}
+import { ConfirmDialog, Header, HomeBar, Screen, Section, Tile } from "../ui/components";
+import { colors, radius, type } from "../ui/theme";
 
 // Transactions waiting to upload (one per Save).
 function useWaiting(): number {
@@ -73,7 +49,7 @@ export default function Home() {
   const status = useStatus();
   const writer = isInspectionWriter(roles);
   const { data: instr } = useQuery(OPEN_INSTRUCTIONS_SQL, [user.id]);
-  const { data: off } = useQuery<{ n: number }>(OFF_COUNT_SQL);
+  const { data: sites } = useQuery<{ id: string; name: string; is_off: number }>(LOCATION_STATUS_SQL);
   const { data: attention } = useQuery<{ n: number }>("SELECT count(*) AS n FROM needs_attention");
   const { data: lastSync } = useQuery<{ value: string }>("SELECT value FROM app_setting WHERE key = ?", [LAST_SYNC_KEY]);
   const waiting = useWaiting();
@@ -81,6 +57,8 @@ export default function Home() {
 
   const last = status.lastSyncedAt?.toISOString() ?? lastSync[0]?.value ?? null;
   const attentionCount = attention[0]?.n ?? 0;
+  const offSites = sites.filter((l) => l.is_off);
+  const on = sites.length - offSites.length;
   const noRole = rolesLoaded && status.hasSynced && !roles.some((r) => r !== "viewer");
 
   async function signOut() {
@@ -95,28 +73,41 @@ export default function Home() {
 
   return (
     <Screen>
-      <Header title="Home" brand />
+      <Header title="Today" subtitle={new Date().toLocaleDateString("en-GB", { timeZone, weekday: "long", day: "numeric", month: "long" })} brand />
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 10, flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: status.connected ? colors.done : colors.grey }} />
-          <Text style={{ fontSize: 15, color: colors.muted, flex: 1 }}>
-            {status.connected ? "Online" : "Offline"} · Last synced {last ? shortDateTime(last, timeZone) : "never"}
-            {waiting > 0 ? ` · ${waiting} waiting to upload` : ""}
+        {/* Summary card: sync state and the one number that matters first. */}
+        <View style={hero} accessibilityLabel="Today at a glance">
+          <Ionicons name="water" size={170} color={colors.onPrimary} style={{ position: "absolute", right: -28, bottom: -30, opacity: 0.14 }} />
+          <View style={syncPill}>
+            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status.connected ? "#7ff0c4" : colors.onPrimary }} />
+            <Text style={{ color: colors.onPrimary, fontSize: 13 }}>
+              {status.connected ? "Online" : "Offline"} · Synced {last ? shortDateTime(last, timeZone) : "never"}
+              {waiting > 0 ? ` · ${waiting} waiting` : ""}
+            </Text>
+          </View>
+          <Text style={{ color: colors.onPrimary, opacity: 0.85, ...type.fieldMeta }}>{writer ? "Open instructions" : "Sites operational"}</Text>
+          <Text style={{ color: colors.onPrimary, ...type.hero, fontWeight: "700", letterSpacing: -0.5 }}>
+            {writer ? instr.length : `${on} of ${sites.length}`}
           </Text>
+          <View style={{ flexDirection: "row", gap: 20, marginTop: 10 }}>
+            <HeroStat n={on} label="sites on" />
+            <HeroStat n={offSites.length} label="sites off" />
+            {waiting > 0 && <HeroStat n={waiting} label="to upload" />}
+          </View>
         </View>
 
         {needsSignIn && (
-          <Pressable onPress={() => router.push("/reauth")} style={banner(colors.amber)}>
+          <Pressable onPress={() => router.push("/reauth")} style={banner(colors.warningSolid)}>
             <Text style={bannerText}>Your session has expired. Tap to sign in again; saved work waits until you do.</Text>
           </Pressable>
         )}
         {captureBlocked && (
-          <View style={banner(colors.red)}>
+          <View style={banner(colors.dangerSolid)}>
             <Text style={bannerText}>This version of the app is too old. Update it to capture again. Saved work still uploads.</Text>
           </View>
         )}
         {attentionCount > 0 && (
-          <Pressable onPress={() => router.push("/attention")} style={banner(colors.orange)}>
+          <Pressable onPress={() => router.push("/attention")} style={banner(colors.warningSolid)}>
             <Ionicons name="alert-circle" size={22} color={colors.white} />
             <Text style={[bannerText, { flex: 1 }]}>
               {attentionCount} save{attentionCount === 1 ? "" : "s"} need{attentionCount === 1 ? "s" : ""} attention
@@ -125,32 +116,54 @@ export default function Home() {
           </Pressable>
         )}
         {noRole && (
-          <View style={banner(colors.grey)}>
+          <View style={banner(colors.neutralSolid)}>
             <Text style={bannerText}>Your account has no capture role, so nothing syncs to this phone. Ask an admin for access.</Text>
           </View>
         )}
         {!status.hasSynced && (
-          <View style={banner(colors.blue)}>
+          <View style={banner(colors.infoSolid)}>
             <Text style={bannerText}>{status.connected ? "Downloading your data…" : "Waiting for signal to download your data."}</Text>
           </View>
         )}
 
-        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, paddingHorizontal: 16, paddingTop: 16 }}>
-          {writer && <Tile label="Inspections" icon="search" onPress={() => router.push("/inspections")} />}
-          <Tile label="Incidents" icon="warning-outline" onPress={() => router.push("/incidents")} />
-          {writer && <Tile label="Instructions" icon="clipboard-outline" badge={instr.length} onPress={() => router.push("/instructions")} />}
-          <Tile label="Services" icon="construct-outline" onPress={() => router.push("/services")} />
-          <Tile label="Location Status" icon="business-outline" badge={off[0]?.n ?? 0} onPress={() => router.push("/location-status")} />
-          <Tile label="Stock" icon="cube-outline" onPress={() => router.push("/stock")} />
+        {offSites.length > 0 && (
+          <Pressable
+            onPress={() => router.push("/location-status")}
+            accessibilityRole="button"
+            style={({ pressed }) => [alertCard, pressed && { backgroundColor: colors.hover }]}
+          >
+            <View style={{ width: 44, height: 44, borderRadius: radius.card, backgroundColor: colors.dangerBg, alignItems: "center", justifyContent: "center" }}>
+              <Ionicons name="business-outline" size={22} color={colors.danger} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ ...type.field, fontWeight: "600", color: colors.ink }}>
+                {offSites.length} {offSites.length === 1 ? "site" : "sites"} not operational
+              </Text>
+              <Text numberOfLines={2} style={{ fontSize: 14, color: colors.muted }}>
+                {offSites.map((l) => l.name).join(", ")}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
+        )}
+
+        <Section>Work</Section>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, paddingHorizontal: 16 }}>
+          {writer && <Tile label="Inspections" meta="Today's inspections" icon="search" onPress={() => router.push("/inspections")} />}
+          {writer && <Tile label="Instructions" meta={`${instr.length} open`} icon="clipboard-outline" badge={instr.length} onPress={() => router.push("/instructions")} />}
+          <Tile label="Incidents" meta="Report and follow up" icon="warning-outline" onPress={() => router.push("/incidents")} />
+          <Tile label="Services" meta="Open services" icon="construct-outline" onPress={() => router.push("/services")} />
+          <Tile label="Location Status" meta={`${on} of ${sites.length} on`} icon="business-outline" badge={offSites.length} alert onPress={() => router.push("/location-status")} />
+          <Tile label="Stock" meta="Kit and documents" icon="cube-outline" onPress={() => router.push("/stock")} />
         </View>
 
         <View style={{ alignItems: "center", marginTop: 28, gap: 6 }}>
-          <Text style={{ color: colors.subtle, fontSize: 14 }}>
+          <Text style={{ color: colors.faint, fontSize: 14 }}>
             {user.email} · Version {APP_VERSION}
           </Text>
-          <Text style={{ color: colors.subtle, fontSize: 14 }}>Last synced {last ? shortDateTime(last, timeZone) : "never"}</Text>
+          <Text style={{ color: colors.faint, fontSize: 14 }}>Last synced {last ? shortDateTime(last, timeZone) : "never"}</Text>
           <Pressable onPress={() => setConfirmSignOut(true)} hitSlop={10}>
-            <Text style={{ color: colors.brand, fontSize: 16, fontWeight: "600", marginTop: 8 }}>Sign out</Text>
+            <Text style={{ color: colors.primary, fontSize: 16, fontWeight: "600", marginTop: 8 }}>Sign out</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -162,15 +175,58 @@ export default function Home() {
         onProceed={signOut}
         onCancel={() => setConfirmSignOut(false)}
       />
+      <HomeBar />
     </Screen>
   );
 }
+
+function HeroStat({ n, label }: { n: number; label: string }) {
+  return (
+    <View>
+      <Text style={{ color: colors.onPrimary, fontSize: 18, fontWeight: "700" }}>{n}</Text>
+      <Text style={{ color: colors.onPrimary, fontSize: 14 }}>{label}</Text>
+    </View>
+  );
+}
+
+const hero = {
+  marginHorizontal: 16,
+  marginTop: 12,
+  borderRadius: radius.hero,
+  backgroundColor: colors.primary,
+  padding: 16,
+  overflow: "hidden",
+} as const;
+const syncPill = {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 6,
+  alignSelf: "flex-start",
+  backgroundColor: "rgba(255,255,255,0.16)",
+  borderRadius: radius.pill,
+  paddingHorizontal: 10,
+  paddingVertical: 3,
+  marginBottom: 10,
+} as const;
+const alertCard = {
+  marginHorizontal: 16,
+  marginTop: 10,
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 12,
+  backgroundColor: colors.card,
+  borderRadius: radius.tile,
+  borderWidth: 1,
+  borderColor: colors.border,
+  paddingHorizontal: 14,
+  paddingVertical: 12,
+} as const;
 
 const banner = (bg: string) =>
   ({
     marginHorizontal: 16,
     marginTop: 10,
-    borderRadius: 12,
+    borderRadius: radius.tile,
     backgroundColor: bg,
     paddingHorizontal: 14,
     paddingVertical: 12,

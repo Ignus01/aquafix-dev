@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { signIn } from "./actions";
 
 const inputClass =
-  "h-[42px] rounded-control border border-border bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-primary";
+  "h-[42px] rounded-control border border-border bg-card px-3 text-sm text-ink outline-none transition-colors focus:border-primary";
 
 export default function LoginForm({ next }: { next: string }) {
   const [state, formAction, pending] = useActionState(signIn, {
@@ -55,7 +55,7 @@ export default function LoginForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 h-[42px] rounded-control bg-primary text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+        className="mt-2 h-[42px] rounded-control bg-primary text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

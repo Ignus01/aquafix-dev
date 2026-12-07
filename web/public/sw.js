@@ -2,7 +2,7 @@
 // - Static build assets and icons: cache-first, so the app shell opens fast.
 // - Page navigations: network only; when offline, a small cached fallback page.
 // Data is never cached here: pages are per-user and server-rendered.
-const VERSION = "v1";
+const VERSION = "v2"; // v2: design-system offline page
 const STATIC_CACHE = `aquafix-static-${VERSION}`;
 const OFFLINE_URL = "/m/offline.html";
 

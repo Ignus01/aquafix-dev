@@ -4,11 +4,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { shortDate, toDate } from "../../domain/dates";
 import { SERVICE_TYPE_LABELS } from "../../queries";
 import { useApp } from "../../state/app-context";
-import { Empty, Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
+import { CardList, Empty, Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 type ServiceRow = { id: string; service_type: string; due_date: string | null; asset_name: string | null; asset_code: string | null; supplier_name: string | null };
@@ -33,10 +33,10 @@ export default function Services() {
   }, [data, query]);
 
   return (
-    <Screen bg={colors.white}>
-      <Header title="Services" back />
+    <Screen>
+      <Header title="Services" subtitle="Open services" large />
       <SearchBox value={query} onChange={setQuery} placeholder="Search Asset, Type or Supplier" />
-      <FlatList
+      <CardList
         data={rows}
         keyExtractor={(s) => s.id}
         ListEmptyComponent={<Empty>No open services</Empty>}
@@ -45,14 +45,14 @@ export default function Services() {
           return (
             <Row onPress={() => router.push({ pathname: "/services/[id]", params: { id: s.id } })} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontSize: 21, fontWeight: "600", color: colors.ink }}>
+                <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: "600", color: colors.ink }}>
                   {s.asset_name}
                 </Text>
-                <Text style={{ fontSize: 17, color: colors.muted }}>
+                <Text style={{ fontSize: 15, color: colors.muted }}>
                   {SERVICE_TYPE_LABELS[s.service_type] ?? s.service_type}
                   {s.supplier_name ? ` · ${s.supplier_name}` : ""}
                 </Text>
-                <Text style={{ marginTop: 2, fontSize: 17, color: overdue ? colors.red : colors.ink, fontWeight: overdue ? "600" : "400" }}>
+                <Text style={{ marginTop: 2, fontSize: 17, color: overdue ? colors.danger : colors.ink, fontWeight: overdue ? "600" : "400" }}>
                   Due {shortDate(s.due_date, timeZone)}
                 </Text>
               </View>

@@ -96,7 +96,7 @@ export default function NewIncident() {
           <SelectField title="Incident Type" value={typeId} options={types.map((t) => ({ value: t.id, label: t.name }))} onChange={setTypeId} invalid={!!fieldErrors.incident_type_id} />
           <ErrorLine>{fieldErrors.incident_type_id}</ErrorLine>
           {selectedType?.disables_location === 1 && (
-            <Text style={{ marginTop: 6, fontSize: 15, color: colors.amber }}>While open, this incident marks its location as not operational.</Text>
+            <Text style={{ marginTop: 6, fontSize: 15, color: colors.warning }}>While open, this incident marks its location as not operational.</Text>
           )}
 
           <Label style={{ marginTop: 16 }}>Location</Label>
@@ -109,7 +109,7 @@ export default function NewIncident() {
 
           <Pressable
             onPress={() => setShowPhotos(true)}
-            style={{ marginTop: 16, height: 60, borderRadius: 8, backgroundColor: "#ababab", flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}
+            style={{ marginTop: 16, height: 60, borderRadius: 8, backgroundColor: colors.neutralSolid, flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}
           >
             <Text style={{ flex: 1, textAlign: "center", color: colors.white, fontSize: 20, fontWeight: "600", letterSpacing: 1 }}>INCIDENT IMAGES</Text>
             <View
@@ -120,7 +120,7 @@ export default function NewIncident() {
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 8,
-                backgroundColor: imageRequired && photos.length === 0 ? colors.orange : colors.blue,
+                backgroundColor: imageRequired && photos.length === 0 ? colors.warningSolid : colors.infoSolid,
               }}
             >
               <Ionicons name="camera" size={20} color={colors.white} />

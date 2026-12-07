@@ -114,7 +114,7 @@ export function IncidentReport({
               type="button"
               disabled={isPending}
               onClick={remove}
-              className="h-[40px] rounded-control border border-danger/30 bg-white px-4 text-sm font-medium text-danger transition-colors hover:bg-danger-bg disabled:opacity-60"
+              className="h-[40px] rounded-control border border-danger/30 bg-card px-4 text-sm font-medium text-danger transition-colors hover:bg-danger-bg disabled:opacity-60"
             >
               Delete
             </button>

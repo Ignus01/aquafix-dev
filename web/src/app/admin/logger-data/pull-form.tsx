@@ -153,7 +153,7 @@ export function PullForm({
               {shown.length === 0 && <li className="px-3 py-4 text-center text-sm text-muted">No matching assets.</li>}
               {shown.map((a) => (
                 <li key={a.id}>
-                  <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-row-hover">
+                  <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-hover">
                     <input type="checkbox" checked={picked.has(a.id)} onChange={() => toggle(a.id)} className="accent-primary" />
                     <span className="flex-1 text-ink">
                       {a.name}

@@ -252,10 +252,10 @@ export function ImportWizard({
               aria-current={i === stepIndex ? "step" : undefined}
               className={`flex items-center gap-2 rounded-full px-3 py-1 font-semibold ${
                 i === stepIndex
-                  ? "bg-primary text-white"
+                  ? "bg-primary text-on-primary"
                   : i < stepIndex
                     ? "bg-primary/10 text-primary"
-                    : "bg-black/[.04] text-muted"
+                    : "bg-neutral-bg text-muted"
               }`}
             >
               <span className="tabular-nums">{i + 1}</span>
@@ -380,7 +380,7 @@ export function ImportWizard({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-table-head">
+                    <tr className="bg-subtle">
                       <th className={tableHeadCellClass}>Lab parameter</th>
                       <th className={tableHeadCellClass}>Lab unit</th>
                       <th className={tableHeadCellClass}>Example values</th>
@@ -481,7 +481,7 @@ export function ImportWizard({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-table-head">
+                    <tr className="bg-subtle">
                       <th className={tableHeadCellClass}>Lab locality</th>
                       <th className={tableHeadCellClass}>Client (A2)</th>
                       <th className={tableHeadCellClass}>Samples</th>
@@ -558,7 +558,7 @@ export function ImportWizard({
               <div className="overflow-x-auto">
                 <table className="text-sm">
                   <thead>
-                    <tr className="bg-table-head">
+                    <tr className="bg-subtle">
                       <th className={tableHeadCellClass}>Lab no</th>
                       <th className={tableHeadCellClass}>Location</th>
                       <th className={tableHeadCellClass}>Sampled</th>

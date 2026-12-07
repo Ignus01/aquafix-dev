@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { ThemeSwitch } from "../theme";
 import { NAV_COOKIE, type NavGroupState } from "./nav-state";
 import {
   ActivityIcon,
@@ -184,31 +185,31 @@ export function Sidebar({
 
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center gap-3 bg-sidebar px-4 text-white md:hidden print:hidden">
+      <header className="flex h-14 shrink-0 items-center gap-3 bg-chrome px-4 text-chrome-ink md:hidden print:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
-          className="rounded-control p-1.5 text-sidebar-text hover:bg-sidebar-active hover:text-white"
+          className="rounded-control p-1.5 text-chrome-muted hover:bg-chrome-active hover:text-chrome-ink"
         >
           <MenuIcon className="h-5 w-5" />
         </button>
         <span className="text-sm font-semibold tracking-wide">AquaFix</span>
       </header>
 
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar text-sidebar-text md:flex print:hidden">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-chrome text-chrome-muted md:flex print:hidden">
         <SidebarContent {...content} />
       </aside>
 
       {open && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} aria-hidden="true" />
-          <aside className="relative flex w-64 max-w-[80%] flex-col bg-sidebar text-sidebar-text shadow-2xl">
+          <div className="absolute inset-0 bg-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
+          <aside className="relative flex w-64 max-w-[80%] flex-col bg-chrome text-chrome-muted shadow-2xl">
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="absolute top-4 right-3 rounded-control p-1.5 text-sidebar-text hover:bg-sidebar-active hover:text-white"
+              className="absolute top-4 right-3 rounded-control p-1.5 text-chrome-muted hover:bg-chrome-active hover:text-chrome-ink"
             >
               <XIcon className="h-4 w-4" />
             </button>
@@ -236,7 +237,7 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={`flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
-        active ? "bg-sidebar-active text-white" : "text-sidebar-text hover:bg-sidebar-active/60 hover:text-white"
+        active ? "bg-chrome-active text-chrome-ink" : "text-chrome-muted hover:bg-chrome-active/60 hover:text-chrome-ink"
       }`}
     >
       <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -299,12 +300,12 @@ function SidebarContent({
           aria-expanded={isOpen}
           aria-controls={id}
           onClick={toggle}
-          className="group flex w-full items-center justify-between rounded-control px-3 py-1.5 text-[11px] font-semibold tracking-wider text-sidebar-text-muted uppercase transition-colors hover:text-white"
+          className="group flex w-full items-center justify-between rounded-control px-3 py-1.5 text-[11px] font-semibold tracking-wider text-chrome-faint uppercase transition-colors hover:text-chrome-ink"
         >
           <span className="flex items-center gap-2">
             {section.label}
             {!isOpen && hasActive && (
-              <span className="h-1.5 w-1.5 rounded-full bg-white" aria-label="(current page)" />
+              <span className="h-1.5 w-1.5 rounded-full bg-card" aria-label="(current page)" />
             )}
           </span>
           <ChevronRightIcon
@@ -325,7 +326,7 @@ function SidebarContent({
   return (
     <>
       <div className="px-5 py-5">
-        <span className="text-sm font-semibold tracking-wide text-white">AquaFix</span>
+        <span className="text-sm font-semibold tracking-wide text-chrome-ink">AquaFix</span>
       </div>
 
       <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
@@ -341,17 +342,20 @@ function SidebarContent({
 
         {sections.filter((s) => !s.secondary).map(renderSection)}
 
-        <div className="mt-auto border-t border-white/10 pt-3">
+        <div className="mt-auto border-t border-chrome-ink/10 pt-3">
           {sections.filter((s) => s.secondary).map(renderSection)}
         </div>
       </nav>
 
-      <div className="border-t border-white/10 px-4 py-4">
-        {email && <div className="mb-2 truncate text-xs text-sidebar-text-muted">{email}</div>}
+      <div className="border-t border-chrome-ink/10 px-4 py-4">
+        <div className="mb-3">
+          <ThemeSwitch />
+        </div>
+        {email && <div className="mb-2 truncate text-xs text-chrome-faint">{email}</div>}
         <form action={signOutAction}>
           <button
             type="submit"
-            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-sm font-medium text-sidebar-text transition-colors hover:bg-sidebar-active/60 hover:text-white"
+            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-sm font-medium text-chrome-muted transition-colors hover:bg-chrome-active/60 hover:text-chrome-ink"
           >
             <LogOutIcon className="h-[18px] w-[18px]" />
             Sign out

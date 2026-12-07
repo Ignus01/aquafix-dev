@@ -46,7 +46,7 @@ export function TodayView({
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex h-[38px] w-full items-center gap-2 rounded-full border border-border bg-white px-3 text-muted sm:w-80">
+      <label className="flex h-[38px] w-full items-center gap-2 rounded-full border border-border bg-card px-3 text-muted sm:w-80">
         <SearchIcon className="h-4 w-4 shrink-0" />
         <input
           value={query}
@@ -122,7 +122,7 @@ export function MyInstructionsView({
           <Link
             key={i.id}
             href={`/admin/inspections/instructions/${i.legacy_uid}`}
-            className="flex items-center gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-row-hover"
+            className="flex items-center gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:bg-hover"
           >
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold text-ink">{i.name}</div>

@@ -66,7 +66,7 @@ export default function StockDoc() {
             <View style={{ backgroundColor: colors.white }}>
               {lines.length === 0 && <Text style={{ padding: 16, fontSize: 17, color: colors.muted }}>No lines.</Text>}
               {lines.map((l) => (
-                <View key={String(l.id)} style={{ borderBottomWidth: 1, borderBottomColor: "#dfe2e8", padding: 12, paddingHorizontal: 16 }}>
+                <View key={String(l.id)} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, padding: 12, paddingHorizontal: 16 }}>
                   {[...cfg.line!.fields, ...extra].map((f) => (
                     <View key={f.key} style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
                       <Text style={{ fontSize: 18, color: colors.muted }}>{f.label}</Text>

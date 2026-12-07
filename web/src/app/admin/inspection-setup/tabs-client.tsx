@@ -121,7 +121,7 @@ export function InspectionSetupTabs({
             {t.label}
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${
-                tab === t.key ? "bg-primary/10 text-primary" : "bg-black/[.04] text-muted"
+                tab === t.key ? "bg-primary/10 text-primary" : "bg-neutral-bg text-muted"
               }`}
             >
               {counts[t.key]}
@@ -176,7 +176,7 @@ export function InspectionSetupTabs({
                   label: "Value type",
                   type: "text",
                   render: (v) => (
-                    <span className="rounded-full bg-black/[.04] px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink">
+                    <span className="rounded-full bg-neutral-bg px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink">
                       {v}
                     </span>
                   ),

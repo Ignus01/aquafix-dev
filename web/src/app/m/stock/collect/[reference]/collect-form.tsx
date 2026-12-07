@@ -7,7 +7,7 @@ import { uploadStockDocument, type UploadedFile } from "@/lib/stock-manager/file
 import type { CollectableOrder } from "@/lib/stock-manager/types";
 import { receivePurchaseOrder } from "../../../../admin/stock-manager/actions";
 import { CameraIcon, XIcon } from "../../../icons";
-import { FormFooter, mBtnGreen, mBtnLight, mInput, mLabel } from "../../../ui";
+import { FormFooter, mBtnPrimary, mBtnSecondary, mInput, mLabel } from "../../../ui";
 
 const plain = (n: number) => String(Number(n));
 
@@ -76,7 +76,7 @@ export function CollectForm({
 
   return (
     <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-[#fdedec] px-3 py-2 text-[16px] text-[#b42318]">{error}</p>}
+      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
       <dl className="mb-4 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-[18px]">
         <dt className="font-semibold">Supplier</dt>
@@ -101,12 +101,12 @@ export function CollectForm({
         )}
       </dl>
 
-      <ul className="mb-4 overflow-hidden rounded-[8px] border border-[#dfe2e8] bg-white">
+      <ul className="mb-4 overflow-hidden rounded-tile border border-border bg-card divide-y divide-border">
         {order.lines.map((l) => (
-          <li key={l.id} className="border-b border-[#dfe2e8] px-3 py-3 last:border-b-0">
+          <li key={l.id} className="px-3 py-3">
             <div className="text-[19px] font-semibold">{itemName(l.item_id)}</div>
             <div className="mt-1 flex items-center justify-between gap-3">
-              <span className="text-[16px] text-[#5b6480]">
+              <span className="text-[16px] text-muted">
                 Outstanding {plain(l.qty_outstanding)} of {plain(l.qty_ordered)}
               </span>
               <input
@@ -170,7 +170,7 @@ export function CollectForm({
       />
       <button
         type="button"
-        className={`${mBtnLight} mt-4 flex items-center gap-2`}
+        className={`${mBtnSecondary} mt-4 flex items-center gap-2`}
         disabled={isPending}
         onClick={() => camera.current?.click()}
       >
@@ -187,10 +187,10 @@ export function CollectForm({
       ))}
 
       <FormFooter>
-        <button type="button" className={mBtnLight} disabled={isPending} onClick={() => router.push("/m/stock/collect")}>
+        <button type="button" className={mBtnSecondary} disabled={isPending} onClick={() => router.push("/m/stock/collect")}>
           Cancel
         </button>
-        <button type="button" className={mBtnGreen} disabled={isPending} onClick={collected}>
+        <button type="button" className={mBtnPrimary} disabled={isPending} onClick={collected}>
           {isPending ? "Saving…" : "Collected"}
         </button>
       </FormFooter>

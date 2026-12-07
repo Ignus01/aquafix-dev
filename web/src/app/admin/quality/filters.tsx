@@ -7,11 +7,11 @@ import { filterParams } from "@/lib/quality/filter";
 import type { QualityFilter } from "@/lib/quality/types";
 
 const selectClass =
-  "h-[38px] min-w-0 rounded-control border border-border bg-white px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-primary";
+  "h-[38px] min-w-0 rounded-control border border-border bg-card px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-primary";
 
 const chipClass = (on: boolean) =>
   `h-[32px] rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
-    on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+    on ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"
   }`;
 
 type Option = { id: string; name: string };
@@ -66,7 +66,7 @@ export function QualityFilters({
 
   return (
     <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2.5" aria-busy={pending}>
-      <div className="flex max-w-full overflow-x-auto rounded-control bg-black/[.05] p-[3px]" role="group" aria-label="Period">
+      <div className="flex max-w-full overflow-x-auto rounded-control bg-neutral-bg p-[3px]" role="group" aria-label="Period">
         {PERIOD_PRESETS.map((p) => (
           <button
             key={p.key}
@@ -169,7 +169,7 @@ export function QualityFilters({
           className={`flex h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
             filter.outOfSpec
               ? "border-primary bg-primary/10 text-primary-hover"
-              : "border-border bg-white text-ink hover:bg-black/[.02]"
+              : "border-border bg-card text-ink hover:bg-ink/[.02]"
           }`}
         >
           Only out of spec

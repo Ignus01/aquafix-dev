@@ -17,7 +17,7 @@ import { BAND_STYLES } from "./water-format";
 const LIMIT_COLOUR = BAND_STYLES.red.swatch;
 
 const selectClass =
-  "h-[34px] min-w-0 rounded-control border border-border bg-white px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-primary";
+  "h-[34px] min-w-0 rounded-control border border-border bg-card px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-primary";
 
 // A round step giving about four intervals over `span`.
 function niceStep(span: number): number {

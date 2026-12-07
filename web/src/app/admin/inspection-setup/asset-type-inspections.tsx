@@ -156,7 +156,7 @@ export function AssetTypeInspections({
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-table-head">
+            <tr className="bg-subtle">
               <th className={`${tableHeadCellClass} w-24`}>Priority</th>
               <th className={tableHeadCellClass}>Inspection</th>
               {canEdit && <th className={tableHeadCellClass} />}
@@ -174,7 +174,7 @@ export function AssetTypeInspections({
                           aria-label="Move up"
                           disabled={i === 0 || isPending}
                           onClick={() => move(i, -1)}
-                          className="rounded-control p-1 text-muted transition-colors hover:bg-black/[.05] hover:text-ink disabled:opacity-30"
+                          className="rounded-control p-1 text-muted transition-colors hover:bg-ink/[.05] hover:text-ink disabled:opacity-30"
                         >
                           <ArrowUpIcon className="h-3.5 w-3.5" />
                         </button>
@@ -182,7 +182,7 @@ export function AssetTypeInspections({
                           aria-label="Move down"
                           disabled={i === rows.length - 1 || isPending}
                           onClick={() => move(i, 1)}
-                          className="rounded-control p-1 text-muted transition-colors hover:bg-black/[.05] hover:text-ink disabled:opacity-30"
+                          className="rounded-control p-1 text-muted transition-colors hover:bg-ink/[.05] hover:text-ink disabled:opacity-30"
                         >
                           <ArrowDownIcon className="h-3.5 w-3.5" />
                         </button>

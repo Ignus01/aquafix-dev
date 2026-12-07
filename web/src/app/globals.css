@@ -1,39 +1,41 @@
 @import "tailwindcss";
 
+/* Colours, type, radius, shadows and motion come from the design system
+   (design/tokens.mjs -> tokens.css). Light and dark are both defined there. */
+@import "./tokens.css";
+
 @theme inline {
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-plex-mono);
-
-  --color-page: #f4f6f9;
-  --color-card: #ffffff;
-  --color-border: #dde2ec;
-  --color-ink: #141a33;
-  --color-muted: #5b6480;
-  --color-table-head: #f7f9fc;
-  --color-row-hover: #f7fafc;
-
-  --color-primary: #0b6e86;
-  --color-primary-hover: #07526a;
-
-  --color-sidebar: #0e1a4f;
-  --color-sidebar-active: #22307a;
-  --color-sidebar-text: #c9d2f0;
-  --color-sidebar-text-muted: #8e9ad1;
-
-  --color-success: #1e7a45;
-  --color-success-bg: #e3f4ea;
-  --color-warning: #a4570a;
-  --color-warning-bg: #fbf0e6;
-  --color-danger: #b42318;
-  --color-danger-bg: #fdedec;
-
-  --radius-control: 8px;
-  --radius-card: 12px;
 }
 
 body {
-  background: var(--color-page);
-  color: var(--color-ink);
+  background: var(--ds-page);
+  color: var(--ds-ink);
+}
+
+/* One visible focus ring for every control, keyboard only. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+:where(input, select, textarea):focus-visible {
+  outline-offset: 0;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ds-primary) 25%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* The grid's thin loading bar (admin/grid/grid.tsx). */
@@ -49,10 +51,10 @@ body {
 /* Grid body cells (admin/grid/grid.tsx). Styled here rather than with
    utility classes on every cell: a 50-row page repeats them ~500 times. */
 .grid-table td {
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--ds-border);
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
-  color: var(--color-ink);
+  color: var(--ds-ink);
   transition: background-color 0.15s;
 }
 .grid-table td.wrap {
@@ -62,18 +64,18 @@ body {
   text-align: right;
 }
 .grid-table tr:hover td {
-  background: var(--color-row-hover);
+  background: var(--ds-hover);
 }
 .grid-table td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--color-card);
+  background: var(--ds-card);
   padding-left: 1rem;
   padding-right: 0.5rem;
 }
 .grid-table tr:hover td:first-child {
-  background: var(--color-row-hover);
+  background: var(--ds-hover);
 }
 .grid-id-cell {
   display: flex;
@@ -84,10 +86,10 @@ body {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--ds-primary);
 }
 .grid-id:hover {
-  color: var(--color-primary-hover);
+  color: var(--ds-primary-hover);
 }
 /* The ⋯ row menu button: on row hover, keyboard focus, and always on touch. */
 .grid-row-menu {
@@ -98,7 +100,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-control);
-  color: var(--color-muted);
+  color: var(--ds-muted);
   opacity: 0;
   transition: opacity 0.15s, background-color 0.15s;
 }
@@ -109,8 +111,8 @@ body {
 }
 .grid-row-menu:hover,
 .grid-row-menu[aria-expanded="true"] {
-  background: rgb(0 0 0 / 0.06);
-  color: var(--color-ink);
+  background: var(--ds-neutral-bg);
+  color: var(--ds-ink);
 }
 @media (hover: none) {
   .grid-row-menu {

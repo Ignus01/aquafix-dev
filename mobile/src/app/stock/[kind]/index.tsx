@@ -4,12 +4,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { docNumber, isStockKind, STOCK_CONFIG, TRANSFER_TYPE_LABELS } from "../../../commands/stock";
 import { dayOf, sevenDayWindowStart, shortDate, shortDateTime, toDate } from "../../../domain/dates";
 import { canDoc } from "../../../domain/permissions";
 import { useApp } from "../../../state/app-context";
-import { Empty, Header, HomeBar, NewButton, Row, Screen } from "../../../ui/components";
+import { CardList, Empty, Header, HomeBar, NewButton, Row, Screen } from "../../../ui/components";
 import { useStockOptions } from "../../../ui/stock-fields";
 import { colors } from "../../../ui/theme";
 
@@ -52,10 +52,10 @@ export default function StockList() {
   }
 
   return (
-    <Screen bg={colors.white}>
+    <Screen>
       <Header title={cfg.title} back />
       <View style={{ flex: 1 }}>
-        <FlatList
+        <CardList
           data={rows}
           keyExtractor={(d) => d.id}
           contentContainerStyle={{ paddingBottom: 96 }}
@@ -70,11 +70,11 @@ export default function StockList() {
               >
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-                    <Text style={{ fontSize: 21, fontWeight: "600", color: colors.ink }}>{docNumber(kind, d.reference)}</Text>
+                    <Text style={{ fontSize: 17, fontWeight: "600", color: colors.ink }}>{docNumber(kind, d.reference)}</Text>
                     <Text style={{ fontSize: 17, color: colors.ink }}>{when}</Text>
                   </View>
                   {!!sub && (
-                    <Text numberOfLines={1} style={{ fontSize: 17, color: colors.muted }}>
+                    <Text numberOfLines={1} style={{ fontSize: 15, color: colors.muted }}>
                       {sub}
                     </Text>
                   )}

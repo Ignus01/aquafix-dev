@@ -5,7 +5,7 @@ import { INSPECTION_WRITERS } from "@/lib/inspections/permissions";
 import { getAppTimeZone, getInstructionDetail } from "../../../admin/inspections/actions";
 import { shortDate } from "../../format";
 import { PinIcon } from "../../icons";
-import { Header } from "../../ui";
+import { Header, mList } from "../../ui";
 
 export const metadata = { title: "Instruction · AquaFix" };
 
@@ -28,39 +28,39 @@ export default async function InstructionPage(props: PageProps<"/m/instructions/
   return (
     <>
       <Header title="Instruction" backHref="/m/instructions" />
-      <section className="bg-white px-4 py-4">
+      <section className="bg-card px-4 py-4">
         <h2 className="text-[22px] font-semibold">{instruction.name}</h2>
         {instruction.comment && <p className="mt-1 text-[18px] whitespace-pre-line">{instruction.comment}</p>}
-        <p className="mt-2 text-[17px] text-[#5b6480]">
+        <p className="mt-2 text-[17px] text-muted">
           Due {shortDate(instruction.required_completed_date, timeZone)} · {instruction.nr_completed} /{" "}
           {instruction.nr_of_allocations} done
         </p>
       </section>
-      <ul className="mt-2 flex-1 bg-white">
+      <ul className={`${mList} mt-2 mb-6`}>
         {allocations.map((a) => {
           const row = (
             <div className="flex items-center gap-3 px-4 py-3.5">
               <PinIcon className="h-5 w-5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] font-semibold tracking-wide text-[#5b6480] uppercase">{a.asset.location.name}</div>
+                <div className="text-[14px] font-semibold tracking-wide text-muted uppercase">{a.asset.location.name}</div>
                 <div className="truncate text-[20px]">{a.asset.name}</div>
-                <div className="text-[16px] text-[#5b6480]">{a.asset.asset_type.name}</div>
+                <div className="text-[16px] text-muted">{a.asset.asset_type.name}</div>
               </div>
               {a.is_completed ? (
-                <span className="rounded-[6px] bg-[#3bb54a] px-3 py-1 text-[16px] font-semibold text-white">Done</span>
+                <span className="rounded-full bg-success-bg px-2.5 py-0.5 text-[14px] font-semibold text-success">Done</span>
               ) : (
-                <span className="rounded-[6px] bg-[#0b86d8] px-3 py-1 text-[16px] font-semibold text-white">Inspect</span>
+                <span className="rounded-full bg-info-bg px-2.5 py-0.5 text-[14px] font-semibold text-info">Inspect</span>
               )}
             </div>
           );
           return (
-            <li key={a.id} className="border-b border-[#e6e8f0]">
+            <li key={a.id}>
               {a.is_completed ? (
                 <div className="opacity-70">{row}</div>
               ) : (
                 <Link
                   href={`/m/inspections/capture?asset=${a.asset.id}&instruction=${instruction.id}`}
-                  className="block active:bg-[#eef0fb]"
+                  className="block active:bg-primary-soft"
                 >
                   {row}
                 </Link>

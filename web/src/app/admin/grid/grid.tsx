@@ -129,9 +129,9 @@ function csvCell(value: CellValue) {
 }
 
 const toolbarButtonClass =
-  "flex h-[38px] items-center gap-2 rounded-control border border-border bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:bg-black/[.02] disabled:opacity-60";
+  "flex h-[38px] items-center gap-2 rounded-control border border-border bg-card px-3.5 text-sm font-medium text-ink transition-colors hover:bg-ink/[.02] disabled:opacity-60";
 const navButtonClass =
-  "flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-[13px] font-medium text-ink transition-colors hover:bg-black/[.04] disabled:pointer-events-none disabled:opacity-40";
+  "flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-[13px] font-medium text-ink transition-colors hover:bg-ink/[.04] disabled:pointer-events-none disabled:opacity-40";
 
 export function Grid<T>(props: GridProps<T>) {
   const {
@@ -338,7 +338,7 @@ export function Grid<T>(props: GridProps<T>) {
               type="button"
               aria-label={`Clear ${f.label} filter`}
               onClick={() => setFilter(f.key, null)}
-              className="rounded-full p-0.5 text-muted hover:bg-black/[.06] hover:text-ink"
+              className="rounded-full p-0.5 text-muted hover:bg-ink/[.06] hover:text-ink"
             >
               <XIcon className="h-3 w-3" />
             </button>
@@ -371,13 +371,13 @@ export function Grid<T>(props: GridProps<T>) {
               {hideable.map((f) => (
                 <label
                   key={f.key}
-                  className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[13px] text-ink hover:bg-row-hover"
+                  className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[13px] text-ink hover:bg-hover"
                 >
                   <input
                     type="checkbox"
                     checked={!hidden.includes(f.key)}
                     onChange={() => toggleColumn(f.key)}
-                    className="h-3.5 w-3.5 accent-[var(--color-primary)]"
+                    className="h-3.5 w-3.5 accent-primary"
                   />
                   {f.label}
                 </label>
@@ -426,7 +426,7 @@ export function Grid<T>(props: GridProps<T>) {
                         key={f.key}
                         scope="col"
                         aria-sort={sorted ? (params.sort.desc ? "descending" : "ascending") : undefined}
-                        className={`${tableHeadCellClass} bg-table-head ${sticky} ${byKey.get(f.key)?.align === "right" ? "text-right" : ""}`}
+                        className={`${tableHeadCellClass} bg-subtle ${sticky} ${byKey.get(f.key)?.align === "right" ? "text-right" : ""}`}
                       >
                         {i === 0 && selection && (
                           <input
@@ -435,7 +435,7 @@ export function Grid<T>(props: GridProps<T>) {
                             checked={allSelected}
                             disabled={selectable.length === 0}
                             onChange={toggleAll}
-                            className="mr-2.5 h-3.5 w-3.5 align-middle accent-[var(--color-primary)]"
+                            className="mr-2.5 h-3.5 w-3.5 align-middle accent-primary"
                           />
                         )}
                         {isSortable(f) ? (
@@ -466,7 +466,7 @@ export function Grid<T>(props: GridProps<T>) {
                   {fields.map((f, i) => (
                     <th
                       key={f.key}
-                      className={`border-b border-border bg-table-head px-3 pt-0 pb-2.5 text-left font-normal ${
+                      className={`border-b border-border bg-subtle px-3 pt-0 pb-2.5 text-left font-normal ${
                         i === 0 ? "sticky left-0 z-10 !pl-4" : ""
                       }`}
                     >
@@ -522,7 +522,7 @@ export function Grid<T>(props: GridProps<T>) {
                                   checked={selection.selected.has(getKey(row))}
                                   disabled={!selection.isSelectable(row)}
                                   onChange={() => toggleOne(getKey(row))}
-                                  className={`mr-1 h-3.5 w-3.5 accent-[var(--color-primary)] ${
+                                  className={`mr-1 h-3.5 w-3.5 accent-primary ${
                                     selection.isSelectable(row) ? "" : "invisible"
                                   }`}
                                 />
@@ -579,7 +579,7 @@ export function Grid<T>(props: GridProps<T>) {
                     storage.set(sizeKey, String(size));
                     update({ size });
                   }}
-                  className="h-7 rounded-control border border-border bg-white px-1.5 text-[13px] text-ink outline-none focus:border-primary"
+                  className="h-7 rounded-control border border-border bg-card px-1.5 text-[13px] text-ink outline-none focus:border-primary"
                 >
                   {PAGE_SIZES.map((s) => (
                     <option key={s} value={s}>
@@ -617,7 +617,7 @@ export function Grid<T>(props: GridProps<T>) {
                         onClick={() => goToPage(p)}
                         aria-label={`Page ${p}`}
                         aria-current={p === page ? "page" : undefined}
-                        className={`${navButtonClass} tabular-nums ${p === page ? "!bg-primary !text-white hover:!bg-primary" : ""}`}
+                        className={`${navButtonClass} tabular-nums ${p === page ? "!bg-primary !text-on-primary hover:!bg-primary" : ""}`}
                       >
                         {fmt(p)}
                       </button>

@@ -19,7 +19,7 @@ const activeField: FieldConfig = {
 };
 
 // A value that identifies the row and can't be changed here.
-const readOnly = (text: string) => <div className={`${inputClass} flex items-center bg-table-head text-muted`}>{text || "—"}</div>;
+const readOnly = (text: string) => <div className={`${inputClass} flex items-center bg-subtle text-muted`}>{text || "—"}</div>;
 
 const mono = (v: string) => <span className="font-mono text-[13px]">{v || "—"}</span>;
 const ignored = <span className="text-muted italic">Ignored</span>;
@@ -79,7 +79,7 @@ export function ParametersTabs({
             {t.label}
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${
-                tab === t.key ? "bg-primary/10 text-primary" : "bg-black/[.04] text-muted"
+                tab === t.key ? "bg-primary/10 text-primary" : "bg-neutral-bg text-muted"
               }`}
             >
               {t.count}

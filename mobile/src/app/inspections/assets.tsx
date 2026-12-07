@@ -5,11 +5,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { LAST_SITE_KEY, setSetting } from "../../db/database";
 import { shortDateTime } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
+import { CardList, Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 type AssetRow = { id: string; name: string; code: string | null; last_inspection_date: string | null; asset_type_name: string | null };
@@ -43,14 +43,14 @@ export default function SelectAsset() {
   );
 
   return (
-    <Screen bg={colors.white}>
+    <Screen>
       <Header title="New Inspection" back />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 12 }}>
         <Ionicons name="location" size={20} color={colors.ink} />
         <Text style={{ fontSize: 21, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{loc[0]?.name}</Text>
       </View>
       <SearchBox value={query} onChange={setQuery} placeholder="Search Asset or Asset Type" />
-      <FlatList
+      <CardList
         data={rows}
         keyExtractor={(a) => a.id}
         ListEmptyComponent={<Text style={{ padding: 24, fontSize: 18, color: colors.muted }}>No assets found.</Text>}

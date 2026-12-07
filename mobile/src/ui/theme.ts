@@ -1,34 +1,33 @@
-// The PWA's palette and sizes (web/src/app/m/ui.tsx), so the app looks like
-// the /m pages field users know.
+// The app's theme: the AquaFix design system tokens (generated into
+// ./tokens.ts from design/tokens.mjs), the same ones the web back office and
+// the /m PWA use. Screens use semantic roles (colors.primary, colors.muted,
+// colors.dangerBg ...), never raw hex.
+//
+// The app runs in light mode (app.config.ts userInterfaceStyle): field work
+// is mostly outdoors in daylight. darkColors is kept in step for when a dark
+// theme is turned on.
+import { lightColors, statusTone, type Tone } from "./tokens";
+
+export { elevation, fontWeight, motion, radius, size, space, type } from "./tokens";
+
 export const colors = {
-  brand: "#3a3cd6",
-  brandLight: "#4547e0",
-  ink: "#0b1426",
-  muted: "#5b6480",
-  subtle: "#7a8190",
-  line: "#e6e8f0",
-  border: "#d5d9e4",
-  page: "#f4f5fa",
+  ...lightColors,
   white: "#ffffff",
-  green: "#2fa43f",
-  done: "#3bb54a",
-  blue: "#0b86d8",
-  grey: "#6b7280",
-  red: "#d92d20",
-  redSoft: "#fdedec",
-  redText: "#b42318",
-  off: "#e5384b",
-  amber: "#a4570a",
-  orange: "#d97706",
-  pressed: "#eef0fb",
-  disabledBg: "#f0f1f4",
+  black: "#000000",
 };
 
-export const STATUS_COLOURS: Record<string, string> = {
-  new: colors.grey,
-  in_progress: colors.blue,
-  completed: colors.done,
+// Tone → [text, soft background, solid fill]; same tones as the web chips.
+export const TONES: Record<Tone, { fg: string; bg: string; solid: string }> = {
+  neutral: { fg: colors.neutral, bg: colors.neutralBg, solid: colors.neutralSolid },
+  info: { fg: colors.info, bg: colors.infoBg, solid: colors.infoSolid },
+  success: { fg: colors.success, bg: colors.successBg, solid: colors.successSolid },
+  warning: { fg: colors.warning, bg: colors.warningBg, solid: colors.warningSolid },
+  danger: { fg: colors.danger, bg: colors.dangerBg, solid: colors.dangerSolid },
 };
+
+export function statusColours(status: string) {
+  return TONES[statusTone[status] ?? "neutral"];
+}
 
 export const STATUS_LABELS: Record<string, string> = {
   new: "New",

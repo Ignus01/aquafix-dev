@@ -37,7 +37,7 @@ export default async function ActivityPage(props: PageProps<"/admin/inspections/
             {canEdit && (
               <Link
                 href={`/admin/inspections/activities/${activity.legacy_uid}/edit`}
-                className="flex h-[38px] items-center rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+                className="flex h-[38px] items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
               >
                 Edit
               </Link>
@@ -91,7 +91,7 @@ export default async function ActivityPage(props: PageProps<"/admin/inspections/
           ) : (
             <table className="w-full text-sm">
               <thead className="hidden sm:table-header-group">
-                <tr className="bg-table-head">
+                <tr className="bg-subtle">
                   <th className={`${tableHeadCellClass} !px-5`}>Inspection</th>
                   <th className={tableHeadCellClass}>Value</th>
                   <th className={tableHeadCellClass}>Grading</th>
@@ -104,7 +104,7 @@ export default async function ActivityPage(props: PageProps<"/admin/inspections/
                     <td className="font-medium text-ink sm:px-5 sm:py-3">
                       {v.inspection.name}
                       {!v.is_current && (
-                        <span className="ml-2 rounded-full bg-black/[.05] px-2 py-0.5 text-[11px] font-medium text-muted">
+                        <span className="ml-2 rounded-full bg-neutral-bg px-2 py-0.5 text-[11px] font-medium text-muted">
                           superseded
                         </span>
                       )}

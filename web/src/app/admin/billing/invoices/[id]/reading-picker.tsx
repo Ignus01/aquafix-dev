@@ -86,10 +86,10 @@ export function ReadingPicker({
                   disabled={pending || isCurrent}
                   onClick={() => save({ valueId: r.value_id, note: note || null })}
                   className={`flex gap-3 rounded-control border p-2 text-left transition-colors ${
-                    isCurrent ? "border-primary bg-primary/5" : "border-border hover:bg-row-hover"
+                    isCurrent ? "border-primary bg-primary/5" : "border-border hover:bg-hover"
                   }`}
                 >
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-control bg-table-head">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-control bg-subtle">
                     {r.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={r.image_url} alt="" className="h-full w-full object-cover" />

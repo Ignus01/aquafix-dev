@@ -160,7 +160,7 @@ export function SiteScorecard({
     <>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[920px] text-sm">
-          <thead className="bg-table-head">
+          <thead className="bg-subtle">
             <tr>
               {shown.map((col) => {
                 const on = sort.key === col.key;
@@ -192,7 +192,7 @@ export function SiteScorecard({
               const e = r.extra;
               const cov = coverage(r);
               return (
-                <tr key={r.id} className="border-t border-border hover:bg-row-hover">
+                <tr key={r.id} className="border-t border-border hover:bg-hover">
                   <td className="px-3 py-2.5">
                     <Link href={siteHref(r.id)} className="font-semibold text-ink hover:underline">
                       {r.name}
@@ -230,7 +230,7 @@ export function SiteScorecard({
                             {r.assets_inspected}/{r.assets}
                           </span>
                         </span>
-                        <span className="h-1.5 w-full overflow-hidden rounded-full bg-black/[.06]">
+                        <span className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-bg">
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${cov * 100}%` }} />
                         </span>
                       </div>

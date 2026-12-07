@@ -57,7 +57,7 @@ export function InstructionView({
               <h2 className="text-lg font-semibold text-ink">{instruction.name}</h2>
               <InstructionStatusBadge status={instruction.status} />
               {instruction.is_scheduled && (
-                <span className="rounded-full bg-black/[.04] px-2 py-0.5 text-[11px] font-medium text-muted">Scheduled</span>
+                <span className="rounded-full bg-neutral-bg px-2 py-0.5 text-[11px] font-medium text-muted">Scheduled</span>
               )}
             </div>
             {instruction.comment && <p className="mt-1 text-sm whitespace-pre-line text-muted">{instruction.comment}</p>}
@@ -66,7 +66,7 @@ export function InstructionView({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="h-[34px] rounded-control border border-border bg-white px-3 text-[13px] font-semibold text-ink hover:bg-black/[.03]"
+              className="h-[34px] rounded-control border border-border bg-card px-3 text-[13px] font-semibold text-ink hover:bg-ink/[.03]"
             >
               Edit
             </button>
@@ -129,13 +129,13 @@ export function InstructionView({
                 return (
                   <li key={a.id}>
                     {!a.is_completed && canInspect ? (
-                      <Link href={captureHref(a)} className="flex items-center gap-3 px-5 py-3 hover:bg-row-hover">
+                      <Link href={captureHref(a)} className="flex items-center gap-3 px-5 py-3 hover:bg-hover">
                         {body}
                       </Link>
                     ) : a.activity ? (
                       <Link
                         href={`/admin/inspections/activities/${a.activity.legacy_uid}`}
-                        className="flex items-center gap-3 px-5 py-3 hover:bg-row-hover"
+                        className="flex items-center gap-3 px-5 py-3 hover:bg-hover"
                       >
                         {body}
                       </Link>
@@ -151,7 +151,7 @@ export function InstructionView({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm whitespace-nowrap">
                 <thead>
-                  <tr className="bg-table-head">
+                  <tr className="bg-subtle">
                     <th className={`${tableHeadCellClass} !px-5`}>Inspection</th>
                     <th className={tableHeadCellClass}>Asset</th>
                     <th className={tableHeadCellClass}>Asset type</th>
@@ -164,7 +164,7 @@ export function InstructionView({
                 </thead>
                 <tbody>
                   {instruction.allocations.map((a) => (
-                    <tr key={a.id} className="border-t border-border hover:bg-row-hover">
+                    <tr key={a.id} className="border-t border-border hover:bg-hover">
                       <td className="px-5 py-2.5">
                         {a.activity ? (
                           <Link

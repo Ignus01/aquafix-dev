@@ -51,7 +51,7 @@ const BUCKETS: { key: Bucket; label: string }[] = [
 
 const chipClass = (on: boolean) =>
   `h-[30px] rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
-    on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+    on ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"
   }`;
 
 type Row = { meter: WaterMeter; stats: MeterStats };
@@ -246,7 +246,7 @@ export function WaterUsageReport({
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
-              <thead className="bg-table-head">
+              <thead className="bg-subtle">
                 <tr>
                   {COLUMNS.map((col) => {
                     const on = sort.key === col.key;
@@ -279,7 +279,7 @@ export function WaterUsageReport({
                   return (
                     <tr
                       key={m.id}
-                      className={`hover:bg-row-hover ${firstOfSite ? "border-t border-border" : ""}`}
+                      className={`hover:bg-hover ${firstOfSite ? "border-t border-border" : ""}`}
                     >
                       <td className="min-w-[260px] px-3 py-2">
                         <div className="flex items-start gap-3">
@@ -357,7 +357,7 @@ export function WaterUsageReport({
               days; hover a chart for every meter&rsquo;s figure.
             </p>
           </div>
-          <div className="flex rounded-control bg-black/[.05] p-[3px]" role="group" aria-label="Show usage">
+          <div className="flex rounded-control bg-neutral-bg p-[3px]" role="group" aria-label="Show usage">
             {BUCKETS.map((b) => (
               <button
                 key={b.key}
@@ -451,7 +451,7 @@ function SiteCard({ site, days, bucket, rows }: { site: Site; days: string[]; bu
       {showTable && (
         <div className="mt-2 max-h-[320px] overflow-auto rounded-control border border-border">
           <table className="w-full text-[13px]">
-            <thead className="sticky top-0 bg-table-head">
+            <thead className="sticky top-0 bg-subtle">
               <tr>
                 <th className={tableHeadCellClass}>{bucket === "day" ? "Day" : bucket === "week" ? "Week" : "Month"}</th>
                 {lines.map((l) => (

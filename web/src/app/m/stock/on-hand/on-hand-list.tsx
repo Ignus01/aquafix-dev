@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Option } from "@/lib/stock-manager/docs";
 import type { OnHand } from "../../../admin/stock-manager/actions";
 import { BanIcon } from "../../icons";
-import { Empty, mInput, mLabel } from "../../ui";
+import { Empty, mInput, mLabel, mList } from "../../ui";
 
 const plain = (n: number) => Number(n).toLocaleString("en-ZA", { maximumFractionDigits: 3 });
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -31,7 +31,7 @@ export function OnHandList({
   const ordered = [...areas].sort((a, b) => Number(b.value === myKit) - Number(a.value === myKit) || a.label.localeCompare(b.label));
 
   return (
-    <div className="flex-1 bg-white">
+    <div className="flex-1 pt-2 pb-24">
       <div className="px-4 pt-3 pb-2">
         <label htmlFor="area" className={mLabel}>
           Storage area
@@ -50,19 +50,19 @@ export function OnHandList({
       ) : rows.length === 0 ? (
         <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>Nothing in stock here</Empty>
       ) : (
-        <ul>
+        <ul className={mList}>
           {rows.map((r) => (
-            <li key={r.item_id} className="flex items-baseline justify-between gap-3 border-b border-[#e6e8f0] px-4 py-3.5">
+            <li key={r.item_id} className="flex items-baseline justify-between gap-3 px-4 py-3.5">
               <span className="min-w-0 flex-1">
                 <span className="block text-[19px] font-semibold">{itemName.get(r.item_id) ?? "—"}</span>
                 {r.next_expiry && (
-                  <span className={`text-[16px] ${r.next_expiry < todayIso() ? "font-semibold text-[#d92d20]" : "text-[#5b6480]"}`}>
+                  <span className={`text-[16px] ${r.next_expiry < todayIso() ? "font-semibold text-danger" : "text-muted"}`}>
                     {r.next_expiry < todayIso() ? "Expired " : "Next expiry "}
                     {r.next_expiry}
                   </span>
                 )}
               </span>
-              <span className={`shrink-0 text-[21px] font-semibold tabular-nums ${r.qty < 0 ? "text-[#d92d20]" : ""}`}>{plain(r.qty)}</span>
+              <span className={`shrink-0 text-field font-semibold tabular-nums ${r.qty < 0 ? "text-danger" : ""}`}>{plain(r.qty)}</span>
             </li>
           ))}
         </ul>

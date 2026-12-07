@@ -65,7 +65,7 @@ export default async function SamplePage(props: PageProps<"/admin/quality/sample
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-table-head">
+                <tr className="bg-subtle">
                   <th className={tableHeadCellClass}>Parameter</th>
                   <th className={`${tableHeadCellClass} !text-right`}>Result</th>
                   <th className={tableHeadCellClass}>Unit</th>

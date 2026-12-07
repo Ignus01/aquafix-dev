@@ -15,7 +15,7 @@ export default async function Home() {
         </p>
         <Link
           href="/login"
-          className="rounded-control bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+          className="rounded-control bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
         >
           Sign in
         </Link>

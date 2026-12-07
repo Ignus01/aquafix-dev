@@ -388,7 +388,7 @@ function LinesPanel({
       )}
       <div className="overflow-x-auto border-t border-border">
         <table className="w-full text-sm">
-          <thead className="bg-table-head">
+          <thead className="bg-subtle">
             <tr>
               {line.fields.map((f) => (
                 <th key={f.key} className={tableHeadCellClass}>
@@ -412,7 +412,7 @@ function LinesPanel({
               </tr>
             )}
             {doc.lines.map((row) => (
-              <tr key={row.id} className="border-t border-border hover:bg-row-hover">
+              <tr key={row.id} className="border-t border-border hover:bg-hover">
                 {line.fields.map((f) => (
                   <td key={f.key} className="px-3 py-2.5 text-ink">
                     {cellText(f, row, options, timeZone)}

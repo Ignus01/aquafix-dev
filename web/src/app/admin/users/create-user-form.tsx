@@ -6,7 +6,7 @@ import { ALL_ROLES, MIN_PASSWORD_LENGTH, canToggleRole } from "@/lib/users/roles
 import { createUser, type CreateUserState } from "./actions";
 
 const inputClass =
-  "h-[42px] rounded-control border border-border bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-primary";
+  "h-[42px] rounded-control border border-border bg-card px-3 text-sm text-ink outline-none transition-colors focus:border-primary";
 
 const initialState: CreateUserState = { error: null, success: false };
 
@@ -68,7 +68,7 @@ export default function CreateUserForm({ callerRoles }: { callerRoles: Masterdat
           {roles.map((role) => (
             <label
               key={role}
-              className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-white px-3 text-[13px] font-medium text-ink transition-colors has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary-hover"
+              className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[13px] font-medium text-ink transition-colors has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary-hover"
             >
               <input type="checkbox" name="roles" value={role} className="sr-only" />
               {role}
@@ -92,7 +92,7 @@ export default function CreateUserForm({ callerRoles }: { callerRoles: Masterdat
         <button
           type="submit"
           disabled={pending}
-          className="h-[40px] rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+          className="h-[40px] rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {pending ? "Creating…" : "Create user"}
         </button>

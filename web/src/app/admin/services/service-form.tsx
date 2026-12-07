@@ -378,7 +378,7 @@ export function ServiceForm({
                       type="button"
                       disabled={isPending}
                       onClick={() => fileInput.current?.click()}
-                      className="flex h-[34px] items-center gap-1.5 rounded-control border border-border bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-black/[.03] disabled:opacity-60"
+                      className="flex h-[34px] items-center gap-1.5 rounded-control border border-border bg-card px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-ink/[.03] disabled:opacity-60"
                     >
                       <PaperclipIcon className="h-4 w-4" />
                       Add new file
@@ -429,7 +429,7 @@ export function ServiceForm({
                               type="button"
                               onClick={() => removeFile(file)}
                               aria-label={`Remove ${file.name}`}
-                              className="rounded-control p-1.5 text-muted transition-colors hover:bg-black/[.04] hover:text-ink"
+                              className="rounded-control p-1.5 text-muted transition-colors hover:bg-ink/[.04] hover:text-ink"
                             >
                               <XIcon className="h-4 w-4" />
                             </button>

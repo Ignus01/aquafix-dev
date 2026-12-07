@@ -575,7 +575,7 @@ function ListCard({
         <ul>
           {items.map((item) => (
             <li key={item.key} className="border-t border-border">
-              <Link href={item.href} className="flex items-start gap-3 px-5 py-3 hover:bg-row-hover">
+              <Link href={item.href} className="flex items-start gap-3 px-5 py-3 hover:bg-hover">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-semibold text-ink">{item.title}</span>

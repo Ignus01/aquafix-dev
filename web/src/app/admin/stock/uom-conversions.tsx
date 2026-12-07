@@ -169,7 +169,7 @@ export function UomConversions({
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-table-head">
+            <tr className="bg-subtle">
               <th className={tableHeadCellClass}>Code</th>
               <th className={tableHeadCellClass}>Conversion</th>
               {canEdit && <th className={tableHeadCellClass} />}

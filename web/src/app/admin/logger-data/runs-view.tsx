@@ -20,7 +20,7 @@ const toneClass: Record<Tone, string> = {
   success: "bg-success-bg text-success",
   danger: "bg-danger-bg text-danger",
   warning: "bg-warning-bg text-warning",
-  muted: "bg-black/[.04] text-muted",
+  muted: "bg-neutral-bg text-muted",
 };
 
 function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
@@ -142,7 +142,7 @@ export function RunsView({
               href="/admin/logger-data?tab=runs"
               scroll={false}
               aria-label="Close run results"
-              className="rounded-control p-1 text-muted hover:bg-black/[.04] hover:text-ink"
+              className="rounded-control p-1 text-muted hover:bg-ink/[.04] hover:text-ink"
             >
               <XIcon className="h-4 w-4" />
             </Link>
@@ -185,7 +185,7 @@ function RunResults({ results, timeZone }: { results: PullResult[]; timeZone: st
     <div className="overflow-x-auto rounded-control border border-border bg-card">
       <table className="w-full text-sm">
         <thead>
-          <tr className="bg-table-head">
+          <tr className="bg-subtle">
             <th className={`${tableHeadCellClass} !px-4`}>Asset</th>
             <th className={tableHeadCellClass}>Logger</th>
             <th className={tableHeadCellClass}>Status</th>

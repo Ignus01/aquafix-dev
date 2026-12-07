@@ -3,7 +3,7 @@ export function GradingDot({ colour }: { colour: string | null }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-block h-3 w-3 shrink-0 rounded-full border border-black/10"
+      className="inline-block h-3 w-3 shrink-0 rounded-full border border-ink/10"
       style={{ background: colour ?? "transparent" }}
     />
   );

@@ -9,7 +9,7 @@ import { Gallery, PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { shortDateTime } from "../../format";
 import { PinIcon } from "../../icons";
-import { ErrorLine, StatusPill, mBtnDark, mBtnGreen, mInput } from "../../ui";
+import { ErrorLine, StatusPill, mBtnStrong, mBtnPrimary, mInput, mList } from "../../ui";
 
 const ADVANCE_LABEL = { new: "Start", in_progress: "Complete" } as const;
 
@@ -75,16 +75,16 @@ export function IncidentDetailView({
 
   return (
     <div className="flex-1 pb-4">
-      <section className="bg-white px-4 py-4">
+      <section className="bg-card px-4 py-4">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-[22px] font-semibold">{incident.incident_type.name}</h2>
           <StatusPill status={incident.status} label={STATUS_LABELS[incident.status]} />
         </div>
-        <div className="mt-2 flex items-center gap-2 text-[17px] font-semibold text-[#5b6480] uppercase">
-          <PinIcon className="h-4 w-4 text-[#0b1426]" />
+        <div className="mt-2 flex items-center gap-2 text-[17px] font-semibold text-muted uppercase">
+          <PinIcon className="h-4 w-4 text-ink" />
           {incident.location.name}
         </div>
-        <p className="mt-1 text-[16px] text-[#5b6480]">
+        <p className="mt-1 text-[16px] text-muted">
           {incident.created_by_name ?? "—"} · {shortDateTime(incident.incident_date, timeZone)}
         </p>
         <p className="mt-3 text-[20px] leading-snug whitespace-pre-line">{incident.comment}</p>
@@ -99,29 +99,29 @@ export function IncidentDetailView({
             <button
               type="button"
               disabled={isPending}
-              className={mBtnGreen}
+              className={mBtnPrimary}
               onClick={() => (incident.status === "in_progress" ? setConfirmComplete(true) : advance())}
             >
               {advanceLabel}
             </button>
           )}
           {canNote && (
-            <button type="button" className={mBtnDark} onClick={() => setNoteOpen(true)}>
+            <button type="button" className={mBtnStrong} onClick={() => setNoteOpen(true)}>
               Add Note
             </button>
           )}
         </div>
       </section>
 
-      <h3 className="px-4 pt-4 pb-1 text-[16px] font-semibold tracking-wide text-[#5b6480] uppercase">
+      <h3 className="px-4 pt-4 pb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">
         Notes ({incident.notes.length})
       </h3>
-      <ul className="bg-white">
-        {incident.notes.length === 0 && <li className="px-4 py-4 text-[17px] text-[#5b6480]">No notes yet.</li>}
+      <ul className={mList}>
+        {incident.notes.length === 0 && <li className="px-4 py-4 text-[17px] text-muted">No notes yet.</li>}
         {incident.notes.map((n) => (
-          <li key={n.id} className="border-b border-[#dfe2e8] px-4 py-3">
+          <li key={n.id} className="px-4 py-3">
             <p className="text-[19px] whitespace-pre-line">{n.body}</p>
-            <p className="mt-1 text-[14px] text-[#5b6480]">
+            <p className="mt-1 text-[14px] text-muted">
               {n.created_by_name ?? "—"} · {shortDateTime(n.created_at, timeZone)}
             </p>
             {n.images.length > 0 && (
@@ -146,12 +146,12 @@ export function IncidentDetailView({
           onClose={closeNote}
           footer={
             <div className="flex w-full justify-between">
-              <button type="button" className="h-[48px] rounded-[8px] border border-[#dfe2e8] bg-white px-6 text-[17px]" onClick={closeNote}>
+              <button type="button" className="h-[48px] rounded-tile border border-border bg-card px-6 text-[17px]" onClick={closeNote}>
                 Cancel
               </button>
               <button
                 type="button"
-                className={mBtnGreen}
+                className={mBtnPrimary}
                 disabled={isPending || noteImages.some((i) => i.uploading)}
                 onClick={saveNote}
               >

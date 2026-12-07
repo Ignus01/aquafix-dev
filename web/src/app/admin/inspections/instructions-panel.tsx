@@ -14,7 +14,7 @@ import { deleteInstruction } from "./actions";
 import { InstructionStatusBadge, Progress, YesNo } from "./badges";
 
 export const addButtonClass =
-  "flex h-[38px] items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60";
+  "flex h-[38px] items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60";
 
 // Inspection_Overview → Instructions → Instructions, one page at a time from
 // instruction_grid. (No 'AdHoc' filter: ad-hoc inspections no longer create

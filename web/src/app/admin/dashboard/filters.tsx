@@ -11,11 +11,11 @@ import {
 } from "@/lib/dashboard/types";
 
 const selectClass =
-  "h-[38px] min-w-0 rounded-control border border-border bg-white px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-primary";
+  "h-[38px] min-w-0 rounded-control border border-border bg-card px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-primary";
 
 const chipClass = (on: boolean) =>
   `h-[32px] rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
-    on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+    on ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"
   }`;
 
 export type FilterState = {
@@ -86,7 +86,7 @@ export function DashboardFilters({
       aria-busy={pending}
     >
       <div
-        className="flex max-w-full overflow-x-auto rounded-control bg-black/[.05] p-[3px]"
+        className="flex max-w-full overflow-x-auto rounded-control bg-neutral-bg p-[3px]"
         role="group"
         aria-label="Period"
       >

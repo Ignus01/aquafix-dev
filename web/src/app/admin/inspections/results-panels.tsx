@@ -140,7 +140,7 @@ export function ValuesPanel({ result, params, lookups, userOptions, canEdit, tim
             {r.display_value || <Dash />}
           </span>
           {!r.is_current && (
-            <span className="rounded-full bg-black/[.05] px-2 py-0.5 text-[11px] font-medium text-muted">superseded</span>
+            <span className="rounded-full bg-neutral-bg px-2 py-0.5 text-[11px] font-medium text-muted">superseded</span>
           )}
         </span>
       ),

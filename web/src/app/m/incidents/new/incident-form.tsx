@@ -8,7 +8,7 @@ import { saveIncident } from "../../../admin/incidents/actions";
 import { PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { CameraIcon } from "../../icons";
-import { ErrorLine, FormFooter, mBtnGreen, mBtnLight, mInput, mLabel } from "../../ui";
+import { ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput, mLabel } from "../../ui";
 
 // Incident_NewEdit for the phone.
 export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]; locations: LocationOption[] }) {
@@ -64,7 +64,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
 
   return (
     <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-[#fdedec] px-3 py-2 text-[16px] text-[#b42318]">{error}</p>}
+      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
       <label htmlFor="type" className={mLabel}>
         Incident Type
@@ -79,7 +79,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
       </select>
       <ErrorLine>{fieldErrors.incident_type_id}</ErrorLine>
       {selectedType?.disables_location && (
-        <p className="mt-1.5 text-[15px] text-[#a4570a]">While open, this incident marks its location as not operational.</p>
+        <p className="mt-1.5 text-[15px] text-warning">While open, this incident marks its location as not operational.</p>
       )}
 
       <label htmlFor="location" className={`${mLabel} mt-4`}>
@@ -110,12 +110,12 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
       <button
         type="button"
         onClick={() => setShowPhotos(true)}
-        className="mt-4 flex h-[60px] w-full items-center justify-between rounded-[8px] bg-[#ababab] pr-2 pl-4 text-white"
+        className="mt-4 flex h-[60px] w-full items-center justify-between rounded-field bg-neutral-solid pr-2 pl-4 text-white"
       >
         <span className="flex-1 text-center text-[20px] font-semibold tracking-wide">INCIDENT IMAGES</span>
         <span
           className={`flex h-[46px] items-center gap-2 rounded-[6px] px-4 text-[20px] ${
-            selectedType?.is_image_required && usable.length === 0 ? "bg-[#d97706]" : "bg-[#0b86d8]"
+            selectedType?.is_image_required && usable.length === 0 ? "bg-warning-solid" : "bg-info-solid"
           }`}
         >
           <CameraIcon className="h-5 w-5" />
@@ -124,10 +124,10 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
       </button>
 
       <FormFooter>
-        <button type="button" disabled={isPending} onClick={() => setConfirmCancel(true)} className={mBtnLight}>
+        <button type="button" disabled={isPending} onClick={() => setConfirmCancel(true)} className={mBtnSecondary}>
           Cancel
         </button>
-        <button type="button" disabled={isPending || uploading} onClick={save} className={mBtnGreen}>
+        <button type="button" disabled={isPending || uploading} onClick={save} className={mBtnPrimary}>
           {isPending ? "Saving…" : uploading ? "Uploading…" : "Save"}
         </button>
       </FormFooter>
@@ -139,7 +139,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
           title="Incident Images"
           onClose={() => setShowPhotos(false)}
           footer={
-            <button type="button" className={`${mBtnGreen} w-full`} onClick={() => setShowPhotos(false)}>
+            <button type="button" className={`${mBtnPrimary} w-full`} onClick={() => setShowPhotos(false)}>
               Save &amp; Close
             </button>
           }
