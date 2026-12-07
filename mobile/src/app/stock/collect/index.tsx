@@ -1,14 +1,11 @@
 // Collect (MWTS spec R3): open purchase orders the office assigned to me,
 // then the unassigned ones any technician can collect. From the local
 // database, so a newly assigned order appears as soon as it syncs.
-import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { Text, View } from "react-native";
 import { useApp } from "../../../state/app-context";
-import { CardList, Empty, Header, HomeBar, Row, Screen } from "../../../ui/components";
-import { colors } from "../../../ui/theme";
+import { CardList, Chip, Empty, Header, HomeBar, ListRow, RecordId, RowNote, Screen } from "../../../ui/components";
 
 type OrderRow = {
   id: string;
@@ -56,7 +53,7 @@ export default function CollectList() {
         style={{ flex: 1 }}
         data={rows}
         keyExtractor={(o) => o.id}
-        ListEmptyComponent={<Empty>Nothing to collect</Empty>}
+        ListEmptyComponent={<Empty icon="cube-outline">Nothing to collect</Empty>}
         renderItem={({ item: o }) => {
           const mine = o.collector_user_id === user.id;
           const from = o.collect_from === "STORAGE_AREA" ? (o.collect_area_name ?? "a storage area") : (o.supplier_name ?? "—");
@@ -65,35 +62,15 @@ export default function CollectList() {
             .map((l) => `${qty(l.qty_outstanding)} × ${l.item_name ?? "—"}`)
             .join(", ");
           return (
-            <Row onPress={() => router.push({ pathname: "/stock/collect/[id]", params: { id: o.id } })}>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-                  <Text style={{ fontSize: 17, fontWeight: "600", color: colors.ink }}>{poNumber(o.reference)}</Text>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      fontWeight: "600",
-                      paddingHorizontal: 10,
-                      paddingVertical: 2,
-                      borderRadius: 999,
-                      overflow: "hidden",
-                      color: mine ? colors.success : colors.primarySoftInk,
-                      backgroundColor: mine ? colors.successBg : colors.primarySoft,
-                    }}
-                  >
-                    {mine ? "For you" : "Anyone"}
-                  </Text>
-                </View>
-                <Text numberOfLines={1} style={{ fontSize: 15, color: colors.muted }}>
-                  From {from}
-                  {o.order_alias ? ` · ${o.order_alias}` : ""}
-                </Text>
-                <Text numberOfLines={1} style={{ fontSize: 17, color: colors.ink }}>
-                  {summary}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.ink} />
-            </Row>
+            <ListRow
+              onPress={() => router.push({ pathname: "/stock/collect/[id]", params: { id: o.id } })}
+              title={<RecordId large>{poNumber(o.reference)}</RecordId>}
+              trailing={mine ? <Chip tone="success">For you</Chip> : <Chip tone="neutral">Anyone</Chip>}
+              location={`From ${from}${o.order_alias ? ` · ${o.order_alias}` : ""}`}
+              chevron
+            >
+              {!!summary && <RowNote>{summary}</RowNote>}
+            </ListRow>
           );
         }}
       />

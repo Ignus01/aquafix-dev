@@ -13,8 +13,9 @@ import { shortDateTime } from "../../domain/dates";
 import { photoIdFromPath } from "../../photos/photos";
 import { supabase } from "../../lib/supabase";
 import { useApp } from "../../state/app-context";
-import { Button, ConfirmDialog, Empty, ErrorBox, Header, HomeBar, Screen } from "../../ui/components";
-import { colors } from "../../ui/theme";
+import { Button, Card, ConfirmDialog, Empty, ErrorBox, Header, HomeBar, Screen, Section } from "../../ui/components";
+import { FadeIn } from "../../ui/motion";
+import { colors, type } from "../../ui/theme";
 
 export default function AttentionItem() {
   const db = usePowerSync();
@@ -118,34 +119,42 @@ export default function AttentionItem() {
   return (
     <Screen>
       <Header title="Needs attention" back />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-        <Text style={{ fontSize: 22, fontWeight: "600", color: colors.ink }}>{COMMAND_LABELS[cmd.command]}</Text>
-        <Text style={{ fontSize: 16, color: colors.muted }}>
-          Captured {shortDateTime(capturedAt, timeZone)} · refused {shortDateTime(row.failed_at, timeZone)}
-        </Text>
-        <View style={{ backgroundColor: colors.white, borderRadius: 10, padding: 12, gap: 8 }}>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.muted }}>THE SERVER SAID</Text>
-          {m.kind === "error" ? (
-            <Text style={{ fontSize: 18, color: colors.danger }}>
-              {m.message}
-              {"\n"}
-              <Text style={{ fontSize: 14, color: colors.muted }}>({m.code})</Text>
-            </Text>
-          ) : (
-            m.messages.map((x, i) => (
-              <Text key={i} style={{ fontSize: 18, color: colors.danger }}>
-                • {x.message}
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <FadeIn style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          <Text style={{ ...type.fieldTitle, fontWeight: "600", color: colors.ink }} accessibilityRole="header">
+            {COMMAND_LABELS[cmd.command]}
+          </Text>
+          <Text style={{ marginTop: 4, ...type.fieldMeta, color: colors.muted }}>
+            Captured {shortDateTime(capturedAt, timeZone)} · refused {shortDateTime(row.failed_at, timeZone)}
+          </Text>
+        </FadeIn>
+        <Section>The server said</Section>
+        <FadeIn style={{ paddingHorizontal: 16 }}>
+          <Card style={{ padding: 16, gap: 8, backgroundColor: colors.dangerBg, borderColor: colors.dangerBg }}>
+            {m.kind === "error" ? (
+              <Text style={{ ...type.field, color: colors.danger }}>
+                {m.message}
+                {"\n"}
+                <Text style={{ ...type.caption, color: colors.muted }}>({m.code})</Text>
               </Text>
-            ))
-          )}
-        </View>
-        <ErrorBox>{error}</ErrorBox>
-        {cmd.command === "advance_incident_status" ? (
-          <Button title="Try again" onPress={retryStatus} disabled={captureBlocked} />
-        ) : (
-          <Button title="Open and fix" onPress={open} disabled={captureBlocked} />
-        )}
-        <Button title="Discard" kind="light" onPress={() => setConfirmDiscard(true)} />
+            ) : (
+              m.messages.map((x, i) => (
+                <Text key={i} style={{ ...type.field, color: colors.danger }}>
+                  • {x.message}
+                </Text>
+              ))
+            )}
+          </Card>
+          <ErrorBox>{error}</ErrorBox>
+          <View style={{ marginTop: 20, gap: 12 }}>
+            {cmd.command === "advance_incident_status" ? (
+              <Button title="Try again" onPress={retryStatus} disabled={captureBlocked} />
+            ) : (
+              <Button title="Open and fix" onPress={open} disabled={captureBlocked} />
+            )}
+            <Button title="Discard" kind="secondary" onPress={() => setConfirmDiscard(true)} />
+          </View>
+        </FadeIn>
       </ScrollView>
       <HomeBar />
       <ConfirmDialog

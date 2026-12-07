@@ -3,11 +3,10 @@
 // (the order's Deliver to), an optional delivery note and photo, and one
 // button: Collected. Saved on the phone at once and sent when there is
 // signal. ?attention=… re-opens a collection the server refused.
-import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync, useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { collectPurchaseOrder, validateCollect } from "../../../commands/collect";
 import { photoFileMap } from "../../../commands/inspection";
 import type { AttentionMessages, CollectPayload } from "../../../commands/types";
@@ -15,11 +14,12 @@ import { STOCK_DOCUMENT_BUCKET } from "../../../config";
 import { canReceive } from "../../../domain/permissions";
 import { discardFreshPhotos, type FormPhoto, payloadToFormPhotos } from "../../../photos/photos";
 import { useApp } from "../../../state/app-context";
-import { Button, ConfirmDialog, Empty, ErrorBox, FormFooter, Header, Input, Label, Screen, SelectField } from "../../../ui/components";
+import { Button, Card, ConfirmDialog, DetailList, Empty, ErrorBox, FormFooter, Header, Input, Label, PhotosButton, Screen, Section, SelectField } from "../../../ui/components";
+import { FadeIn } from "../../../ui/motion";
 import { DateTimeField } from "../../../ui/date-field";
 import { PhotoSheet } from "../../../ui/photo-sheet";
 import { useMyKit, useStockOptions } from "../../../ui/stock-fields";
-import { colors } from "../../../ui/theme";
+import { colors, type } from "../../../ui/theme";
 
 type Order = {
   id: string;
@@ -156,38 +156,32 @@ export default function CollectOrder() {
     <Screen>
       <Header title={order.reference ? `PO-${String(order.reference).padStart(5, "0")}` : "Collect"} back={() => setConfirmCancel(true)} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          <FadeIn>
           <ErrorBox>{error}</ErrorBox>
           {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
 
-          <Text style={{ fontSize: 18, color: colors.ink }}>
-            <Text style={{ fontWeight: "600" }}>Supplier </Text>
-            {order.supplier_name ?? "—"}
-          </Text>
-          {order.order_alias ? (
-            <Text style={{ fontSize: 18, color: colors.ink }}>
-              <Text style={{ fontWeight: "600" }}>Alias </Text>
-              {order.order_alias}
-            </Text>
-          ) : null}
-          {order.collect_from === "STORAGE_AREA" ? (
-            <Text style={{ fontSize: 18, color: colors.ink }}>
-              <Text style={{ fontWeight: "600" }}>Collect at </Text>
-              {areaName(order.collect_from_area_id)}
-            </Text>
-          ) : null}
-          {order.comment ? <Text style={{ fontSize: 18, color: colors.muted, marginTop: 4 }}>{order.comment}</Text> : null}
+          <DetailList
+            rows={[
+              ["Supplier", order.supplier_name ?? "—"],
+              ...(order.order_alias ? ([["Alias", order.order_alias]] as [string, string][]) : []),
+              ...(order.collect_from === "STORAGE_AREA" ? ([["Collect at", areaName(order.collect_from_area_id)]] as [string, string][]) : []),
+            ]}
+            card
+          />
+          {order.comment ? <Text style={{ marginTop: 8, ...type.field, color: colors.muted }}>{order.comment}</Text> : null}
 
-          <View style={{ marginTop: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white }}>
+          <Section style={{ paddingHorizontal: 0 }}>{`Items (${lines.length})`}</Section>
+          <Card>
             {lines.map((l, idx) => (
-              <View key={l.id} style={{ padding: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}>
-                <Text style={{ fontSize: 19, fontWeight: "600", color: colors.ink }}>{itemName(l.item_id)}</Text>
+              <View key={l.id} style={{ paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.divider }}>
+                <Text style={{ ...type.fieldTitle, fontWeight: "600", color: colors.ink }}>{itemName(l.item_id)}</Text>
                 <View style={{ marginTop: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                  <Text style={{ fontSize: 16, color: colors.muted }}>
+                  <Text style={{ flex: 1, ...type.fieldMeta, color: colors.muted }}>
                     Outstanding {plain(l.qty_outstanding)} of {plain(l.qty_ordered)}
                   </Text>
                   <Input
-                    style={{ width: 110, textAlign: "right" }}
+                    style={{ width: 110, textAlign: "right", fontVariant: ["tabular-nums"] }}
                     keyboardType="decimal-pad"
                     value={qtyOf(l)}
                     onChangeText={(t) => setQty((q) => ({ ...q, [l.id]: t.replace(",", ".") }))}
@@ -214,7 +208,7 @@ export default function CollectOrder() {
                 </View>
               </View>
             ))}
-          </View>
+          </Card>
 
           <Label style={{ marginTop: 16 }}>Goes into</Label>
           <SelectField
@@ -225,23 +219,15 @@ export default function CollectOrder() {
           />
 
           <Label style={{ marginTop: 16 }}>Delivery note (optional)</Label>
-          <Input value={deliveryNote} onChangeText={setDeliveryNote} />
+          <Input value={deliveryNote} onChangeText={setDeliveryNote} accessibilityLabel="Delivery note" />
 
-          <Pressable
-            onPress={() => setShowPhotos(true)}
-            style={{ marginTop: 16, height: 56, borderRadius: 8, backgroundColor: colors.neutralSolid, flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}
-          >
-            <Text style={{ flex: 1, textAlign: "center", color: colors.white, fontSize: 18, fontWeight: "600" }}>DELIVERY NOTE PHOTO</Text>
-            <View style={{ height: 42, borderRadius: 6, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.infoSolid }}>
-              <Ionicons name="camera" size={20} color={colors.white} />
-              <Text style={{ color: colors.white, fontSize: 18 }}>{photos.length}</Text>
-            </View>
-          </Pressable>
+          <PhotosButton label="Delivery note photo" count={photos.length} onPress={() => setShowPhotos(true)} />
+          </FadeIn>
         </ScrollView>
       </KeyboardAvoidingView>
 
       <FormFooter>
-        <Button title="Cancel" kind="light" disabled={saving} onPress={() => setConfirmCancel(true)} />
+        <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />
         <Button title={saving ? "Saving…" : "Collected"} disabled={saving || captureBlocked} onPress={collected} />
       </FormFooter>
       <ConfirmDialog open={confirmCancel} onProceed={cancel} onCancel={() => setConfirmCancel(false)} />

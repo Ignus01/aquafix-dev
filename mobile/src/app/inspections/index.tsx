@@ -1,15 +1,15 @@
 // Inspection Overview (web/src/app/m/inspections/overview.tsx): my
 // activities from today, newest first, search on location / asset / asset
-// type, grading pill. Tap opens Edit; New opens Select Location.
-import { Ionicons } from "@expo/vector-icons";
+// type, grading pill. Tap opens Edit; New opens Select Location. Today /
+// Instructions segments switch between the two views of the Inspect tab.
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { shortDateTime, startOfTodayIso } from "../../domain/dates";
+import { OPEN_INSTRUCTIONS_SQL } from "../../queries";
 import { useApp } from "../../state/app-context";
-import { CardList, Empty, GradingPill, Header, HomeBar, NewButton, Row, Screen, SearchBox } from "../../ui/components";
-import { colors, type } from "../../ui/theme";
+import { CardList, Empty, GradingPill, Header, HomeBar, ListRow, NewButton, RowLine, RowTime, Screen, SearchBox, Section, Segments } from "../../ui/components";
 
 type ActivityRow = {
   id: string;
@@ -37,6 +37,7 @@ export default function InspectionOverview() {
       ORDER BY julianday(a.inspection_date) DESC`,
     [user.id, since],
   );
+  const { data: instr } = useQuery<{ id: string }>(OPEN_INSTRUCTIONS_SQL, [user.id]);
   const [query, setQuery] = useState("");
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -46,31 +47,35 @@ export default function InspectionOverview() {
 
   return (
     <Screen>
-      <Header title="Inspections" subtitle="Taken today" large />
-      <SearchBox value={query} onChange={setQuery} placeholder="Site, asset or type" />
+      <Header title="Inspections" />
+      <SearchBox value={query} onChange={setQuery} placeholder="Location, asset or asset type" />
+      <Segments
+        items={[
+          { label: `Today · ${data.length}`, on: true, onPress: () => undefined },
+          { label: `Instructions · ${instr.length}`, on: false, onPress: () => router.replace("/instructions") },
+        ]}
+      />
       <View style={{ flex: 1 }}>
         <CardList
           data={rows}
           keyExtractor={(a) => a.id}
           contentContainerStyle={{ paddingBottom: 96 }}
-          ListEmptyComponent={<Empty>No Inspections Have Been Taken Today</Empty>}
+          ListHeaderComponent={rows.length > 0 ? <Section>Taken today</Section> : undefined}
+          ListEmptyComponent={<Empty icon="search">No inspections have been taken today</Empty>}
           renderItem={({ item: a }) => (
-            <Row onPress={() => router.push({ pathname: "/inspections/capture", params: { activity: a.id } })}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <Ionicons name="location-outline" size={14} color={colors.muted} />
-                <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, fontWeight: "500", color: colors.muted }}>
-                  {a.location_name}
-                </Text>
-                <Text style={{ fontSize: 14, color: colors.muted }}>{shortDateTime(a.inspection_date, timeZone)}</Text>
-              </View>
-              <Text numberOfLines={2} style={{ marginTop: 2, ...type.field, fontWeight: "600", color: colors.ink }}>{a.asset_name}</Text>
-              <Text style={{ ...type.fieldMeta, color: colors.muted }}>{a.asset_type_name}</Text>
+            <ListRow
+              onPress={() => router.push({ pathname: "/inspections/capture", params: { activity: a.id } })}
+              title={a.asset_name ?? "—"}
+              trailing={<RowTime>{shortDateTime(a.inspection_date, timeZone).split(" ").pop()}</RowTime>}
+              location={a.location_name}
+            >
+              {!!a.asset_type_name && <RowLine>{a.asset_type_name}</RowLine>}
               {a.grading_name && (
                 <View style={{ marginTop: 8 }}>
                   <GradingPill name={a.grading_name} hex={a.hex} />
                 </View>
               )}
-            </Row>
+            </ListRow>
           )}
         />
         {!captureBlocked && <NewButton onPress={() => router.push("/inspections/locations")} />}

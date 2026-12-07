@@ -1,10 +1,9 @@
 // New incident (web/src/app/m/incidents/new/incident-form.tsx): type,
 // location, comment, photos. ?attention=… re-opens a rejected save.
-import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync, useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
 import { INCIDENT_BUCKET } from "../../config";
 import { photoFileMap } from "../../commands/inspection";
 import { saveNewIncident } from "../../commands/incident";
@@ -12,9 +11,10 @@ import type { AttentionMessages, IncidentPayload } from "../../commands/types";
 import { discardFreshPhotos, type FormPhoto, payloadToFormPhotos } from "../../photos/photos";
 import { ACTIVE_LOCATIONS_SQL } from "../../queries";
 import { useApp } from "../../state/app-context";
-import { Button, ConfirmDialog, ErrorBox, ErrorLine, FormFooter, Header, Input, Label, Screen, SelectField } from "../../ui/components";
+import { Button, ConfirmDialog, ErrorBox, ErrorLine, FormFooter, Header, Input, Label, PhotosButton, Screen, SelectField } from "../../ui/components";
+import { FadeIn } from "../../ui/motion";
 import { PhotoSheet } from "../../ui/photo-sheet";
-import { colors } from "../../ui/theme";
+import { colors, type } from "../../ui/theme";
 
 export default function NewIncident() {
   const db = usePowerSync();
@@ -86,17 +86,18 @@ export default function NewIncident() {
 
   return (
     <Screen>
-      <Header title={attention ? "Fix Incident" : "New Incident"} back={() => setConfirmCancel(true)} />
+      <Header title={attention ? "Fix incident" : "New incident"} back={() => setConfirmCancel(true)} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 4 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          <FadeIn>
           <ErrorBox>{error}</ErrorBox>
           {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
 
-          <Label style={{ marginTop: 8 }}>Incident Type</Label>
-          <SelectField title="Incident Type" value={typeId} options={types.map((t) => ({ value: t.id, label: t.name }))} onChange={setTypeId} invalid={!!fieldErrors.incident_type_id} />
+          <Label>Incident type</Label>
+          <SelectField title="Incident type" value={typeId} options={types.map((t) => ({ value: t.id, label: t.name }))} onChange={setTypeId} invalid={!!fieldErrors.incident_type_id} />
           <ErrorLine>{fieldErrors.incident_type_id}</ErrorLine>
           {selectedType?.disables_location === 1 && (
-            <Text style={{ marginTop: 6, fontSize: 15, color: colors.warning }}>While open, this incident marks its location as not operational.</Text>
+            <Text style={{ marginTop: 6, ...type.fieldMeta, color: colors.warning }}>While open, this incident marks its location as not operational.</Text>
           )}
 
           <Label style={{ marginTop: 16 }}>Location</Label>
@@ -104,40 +105,22 @@ export default function NewIncident() {
           <ErrorLine>{fieldErrors.location_id}</ErrorLine>
 
           <Label style={{ marginTop: 16 }}>Comment</Label>
-          <Input multiline value={comment} onChangeText={setComment} invalid={!!fieldErrors.comment} />
+          <Input multiline accessibilityLabel="Comment" value={comment} onChangeText={setComment} invalid={!!fieldErrors.comment} />
           <ErrorLine>{fieldErrors.comment}</ErrorLine>
 
-          <Pressable
-            onPress={() => setShowPhotos(true)}
-            style={{ marginTop: 16, height: 60, borderRadius: 8, backgroundColor: colors.neutralSolid, flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}
-          >
-            <Text style={{ flex: 1, textAlign: "center", color: colors.white, fontSize: 20, fontWeight: "600", letterSpacing: 1 }}>INCIDENT IMAGES</Text>
-            <View
-              style={{
-                height: 46,
-                borderRadius: 6,
-                paddingHorizontal: 16,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-                backgroundColor: imageRequired && photos.length === 0 ? colors.warningSolid : colors.infoSolid,
-              }}
-            >
-              <Ionicons name="camera" size={20} color={colors.white} />
-              <Text style={{ color: colors.white, fontSize: 20 }}>{photos.length}</Text>
-            </View>
-          </Pressable>
+          <PhotosButton count={photos.length} required={imageRequired} onPress={() => setShowPhotos(true)} />
+        </FadeIn>
         </ScrollView>
       </KeyboardAvoidingView>
 
       <FormFooter>
-        <Button title="Cancel" kind="light" disabled={saving} onPress={() => setConfirmCancel(true)} />
+        <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />
         <Button title={saving ? "Saving…" : "Save"} disabled={saving || captureBlocked} onPress={save} />
       </FormFooter>
       <ConfirmDialog open={confirmCancel} onProceed={cancel} onCancel={() => setConfirmCancel(false)} />
       <PhotoSheet
         open={showPhotos}
-        title="Incident Images"
+        title="Incident photos"
         photos={photos}
         onChange={setPhotos}
         onClose={() => setShowPhotos(false)}

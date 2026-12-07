@@ -6,9 +6,10 @@ import { ScrollView, Text, View } from "react-native";
 import { docNumber, type Field, isStockKind, STOCK_CONFIG, TRANSFER_TYPE_LABELS } from "../../../commands/stock";
 import { shortDate, shortDateTime } from "../../../domain/dates";
 import { useApp } from "../../../state/app-context";
-import { Empty, Header, HomeBar, Screen } from "../../../ui/components";
+import { DetailList, Empty, Header, HomeBar, Screen, Section } from "../../../ui/components";
+import { FadeIn } from "../../../ui/motion";
 import { useStockOptions } from "../../../ui/stock-fields";
-import { colors } from "../../../ui/theme";
+import { colors, type } from "../../../ui/theme";
 
 type Rec = Record<string, string | number | null>;
 
@@ -47,37 +48,29 @@ export default function StockDoc() {
   return (
     <Screen>
       <Header title={docNumber(kind, doc.reference as number | null)} back />
-      <ScrollView>
-        <View style={{ backgroundColor: colors.white, padding: 16, gap: 8 }}>
-          {cfg.header
-            .filter((f) => !f.showWhen || f.showWhen(textValues))
-            .map((f) => (
-              <View key={f.key} style={{ flexDirection: "row", gap: 12 }}>
-                <Text style={{ width: 130, fontSize: 19, fontWeight: "600", color: colors.ink }}>{f.label}</Text>
-                <Text style={{ flex: 1, fontSize: 19, color: colors.ink }}>{show(f, doc[f.key])}</Text>
-              </View>
-            ))}
-        </View>
+      <ScrollView contentContainerStyle={{ paddingTop: 16, paddingBottom: 24 }}>
+        <DetailList rows={cfg.header.filter((f) => !f.showWhen || f.showWhen(textValues)).map((f) => [f.label, show(f, doc[f.key])])} />
         {cfg.line && (
           <>
-            <Text style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4, fontSize: 16, fontWeight: "600", color: colors.muted, letterSpacing: 1 }}>
-              {cfg.line.plural.toUpperCase()} ({lines.length})
-            </Text>
-            <View style={{ backgroundColor: colors.white }}>
-              {lines.length === 0 && <Text style={{ padding: 16, fontSize: 17, color: colors.muted }}>No lines.</Text>}
-              {lines.map((l) => (
-                <View key={String(l.id)} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, padding: 12, paddingHorizontal: 16 }}>
+            <Section>{`${cfg.line.plural} (${lines.length})`}</Section>
+            <FadeIn style={{ backgroundColor: colors.card, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border }}>
+              {lines.length === 0 && <Text style={{ padding: 16, ...type.field, color: colors.muted }}>No lines.</Text>}
+              {lines.map((l, idx) => (
+                <View
+                  key={String(l.id)}
+                  style={[{ paddingHorizontal: 16, paddingVertical: 12 }, idx > 0 && { borderTopWidth: 1, borderTopColor: colors.divider }]}
+                >
                   {[...cfg.line!.fields, ...extra].map((f) => (
                     <View key={f.key} style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-                      <Text style={{ fontSize: 18, color: colors.muted }}>{f.label}</Text>
-                      <Text style={{ fontSize: 18, color: colors.ink, flexShrink: 1, textAlign: "right" }}>
+                      <Text style={{ fontSize: 15, lineHeight: 24, color: colors.muted }}>{f.label}</Text>
+                      <Text style={{ ...type.field, color: colors.ink, flexShrink: 1, textAlign: "right" }}>
                         {f.key === "adjustment_qty" && l[f.key] === null ? "after sync" : show(f, l[f.key])}
                       </Text>
                     </View>
                   ))}
                 </View>
               ))}
-            </View>
+            </FadeIn>
           </>
         )}
       </ScrollView>

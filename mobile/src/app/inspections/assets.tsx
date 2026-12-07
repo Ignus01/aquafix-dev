@@ -9,8 +9,8 @@ import { Text, View } from "react-native";
 import { LAST_SITE_KEY, setSetting } from "../../db/database";
 import { shortDateTime } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { CardList, Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
-import { colors } from "../../ui/theme";
+import { CardList, Empty, Header, HomeBar, ListRow, RecordId, RowLine, Screen, SearchBox, Section } from "../../ui/components";
+import { colors, type } from "../../ui/theme";
 
 type AssetRow = { id: string; name: string; code: string | null; last_inspection_date: string | null; asset_type_name: string | null };
 
@@ -35,36 +35,39 @@ export default function SelectAsset() {
     return q ? data.filter((a) => [a.name, a.code, a.asset_type_name].some((s) => (s ?? "").toLowerCase().includes(q))) : data;
   }, [data, query]);
 
-  const line = (k: string, v: string | null) => (
-    <View style={{ flexDirection: "row" }}>
-      <Text style={{ width: 110, fontSize: 20, fontWeight: "600", color: colors.ink }}>{k}</Text>
-      <Text style={{ flex: 1, fontSize: 20, color: colors.ink }}>{v ?? ""}</Text>
-    </View>
-  );
-
   return (
     <Screen>
-      <Header title="New Inspection" back />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 12 }}>
-        <Ionicons name="location" size={20} color={colors.ink} />
-        <Text style={{ fontSize: 21, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{loc[0]?.name}</Text>
+      <Header title="New inspection" back />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 16 }}>
+        <Ionicons name="location-outline" size={16} color={colors.muted} />
+        <Text numberOfLines={1} style={{ flex: 1, ...type.fieldMeta, fontWeight: "600", letterSpacing: 0.45, textTransform: "uppercase", color: colors.muted }}>
+          {loc[0]?.name}
+        </Text>
       </View>
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Asset or Asset Type" />
+      <SearchBox value={query} onChange={setQuery} placeholder="Search asset or asset type" />
       <CardList
         data={rows}
         keyExtractor={(a) => a.id}
-        ListEmptyComponent={<Text style={{ padding: 24, fontSize: 18, color: colors.muted }}>No assets found.</Text>}
+        ListHeaderComponent={<Section>Select asset</Section>}
+        ListEmptyComponent={<Empty>No assets found</Empty>}
         renderItem={({ item: a }) => (
-          <Row
-            onPress={() =>
-              router.push({ pathname: "/inspections/capture", params: { asset: a.id, ...(instruction ? { instruction } : {}) } })
+          <ListRow
+            onPress={() => router.push({ pathname: "/inspections/capture", params: { asset: a.id, ...(instruction ? { instruction } : {}) } })}
+            title={a.name}
+            trailing={
+              a.code ? (
+                <Text style={{ paddingTop: 4 }}>
+                  <RecordId>{a.code}</RecordId>
+                </Text>
+              ) : undefined
             }
+            location={a.asset_type_name}
+            chevron
           >
-            {line("Asset Type:", a.asset_type_name)}
-            {line("Name:", a.name)}
-            {line("Code:", a.code)}
-            {line("Prev. Insp.", shortDateTime(a.last_inspection_date, timeZone))}
-          </Row>
+            <RowLine muted>
+              {a.last_inspection_date ? `Last inspected ${shortDateTime(a.last_inspection_date, timeZone)}` : "Not inspected yet"}
+            </RowLine>
+          </ListRow>
         )}
       />
       <HomeBar />
