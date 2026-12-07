@@ -106,6 +106,7 @@ export function SettingsView({
   audit,
   odataConfigured,
   stockAlerts,
+  mobileApp,
 }: {
   settings: SystemSettings;
   emailLog: EmailLogRow[];
@@ -113,6 +114,8 @@ export function SettingsView({
   odataConfigured: boolean;
   // The low-stock email list (its own section, below Stock).
   stockAlerts?: React.ReactNode;
+  // Mobile app releases (its own section, after Hydrus).
+  mobileApp?: React.ReactNode;
 }) {
   const tz = settings.time_zone;
   const [form, setForm] = useState<SettingsForm>({
@@ -435,6 +438,8 @@ export function SettingsView({
       {stockAlerts}
 
       <HydrusPassword settings={settings} />
+
+      {mobileApp}
 
       <DataMigration configured={odataConfigured} />
 

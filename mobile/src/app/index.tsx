@@ -46,7 +46,7 @@ function useWaiting(): number {
 
 export default function Home() {
   const db = usePowerSync();
-  const { user, roles, rolesLoaded, timeZone, captureBlocked, needsSignIn } = useApp();
+  const { user, roles, rolesLoaded, timeZone, captureBlocked, needsSignIn, update } = useApp();
   const status = useStatus();
   const writer = isInspectionWriter(roles);
   const since = useMemo(() => startOfTodayIso(timeZone), [timeZone]);
@@ -144,8 +144,18 @@ export default function Home() {
             </Banner>
           )}
           {captureBlocked && (
-            <Banner tone="danger" icon="cloud-download-outline" title="This version of the app is too old">
-              Update it to capture again. Saved work still uploads.
+            <Banner
+              tone="danger"
+              icon="cloud-download-outline"
+              title="This version of the app is too old"
+              onPress={update ? () => router.push("/update") : undefined}
+            >
+              {update ? "Tap to update it" : "Update it"} to capture again. Saved work still uploads.
+            </Banner>
+          )}
+          {update && !captureBlocked && (
+            <Banner tone="info" icon="cloud-download-outline" title={`Update available: version ${update.version}`} onPress={() => router.push("/update")}>
+              Tap to download and install.
             </Banner>
           )}
           {noRole && (

@@ -1,7 +1,8 @@
 import { requireRole } from "@/lib/auth";
 import { odataConfigured } from "@/lib/odata/client";
 import { PageHeader } from "../page-header";
-import { getSettings, listEmailLog, listSettingsAudit, listStockAlertPeople } from "./actions";
+import { getMobileAppStatus, getSettings, listEmailLog, listSettingsAudit, listStockAlertPeople } from "./actions";
+import { MobileApp } from "./mobile-app";
 import { SettingsView } from "./settings-view";
 import { StockAlerts } from "./stock-alerts";
 
@@ -13,11 +14,12 @@ export const maxDuration = 300;
 export default async function SettingsPage() {
   await requireRole(["system_admin"]);
   const odataReady = odataConfigured();
-  const [settings, emailLog, audit, stockAlertPeople] = await Promise.all([
+  const [settings, emailLog, audit, stockAlertPeople, mobileApp] = await Promise.all([
     getSettings(),
     listEmailLog(),
     listSettingsAudit(),
     listStockAlertPeople(),
+    getMobileAppStatus(),
   ]);
 
   return (
@@ -29,6 +31,7 @@ export default async function SettingsPage() {
         audit={audit}
         odataConfigured={odataReady}
         stockAlerts={<StockAlerts people={stockAlertPeople} emailEnabled={settings.email_enabled} />}
+        mobileApp={<MobileApp status={mobileApp} timeZone={settings.time_zone} />}
       />
     </div>
   );

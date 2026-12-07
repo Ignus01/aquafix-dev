@@ -16,6 +16,9 @@ import {
 import type {
   EmailLogRow,
   KeyCheckResult,
+  MobileAppRelease,
+  MobileAppStatus,
+  PublishReleaseInput,
   SettingsAuditRow,
   SettingsForm,
   SystemSettings,
@@ -329,5 +332,69 @@ export async function removeStockAlertRecipient(userId: string): Promise<ActionR
   const { error } = await supabase.from("stock_alert_recipient").delete().eq("user_id", userId);
   if (error) return { error: friendlyError(error) };
   revalidatePath("/admin/settings");
+  return { error: null };
+}
+
+// ---------------------------------------------------------------------------
+// Mobile app releases (20261207140000_mobile_app_releases). The APK is read,
+// hashed and uploaded in the browser (lib/settings/app-release-upload.ts):
+// a server action can't take a 100 MB body.
+// ---------------------------------------------------------------------------
+
+export async function getMobileAppStatus(): Promise<MobileAppStatus> {
+  await requireSystemAdmin();
+  const supabase = await createClient();
+  const [cfg, rel] = await Promise.all([
+    supabase.rpc("get_mobile_app_config"),
+    supabase
+      .from("mobile_app_release")
+      .select("id, version, version_code, size_bytes, release_notes, required, published_at, published_by")
+      .order("version_code", { ascending: false })
+      .limit(20),
+  ]);
+  if (cfg.error) throw cfg.error;
+  if (rel.error) throw rel.error;
+  const c = ((cfg.data ?? []) as {
+    min_app_version: string;
+    latest_version: string | null;
+    latest_version_code: number | null;
+  }[])[0];
+  const rows = (rel.data ?? []) as (Omit<MobileAppRelease, "published_by_name"> & { published_by: string | null })[];
+  const nameMap = await names(rows.map((r) => r.published_by));
+  return {
+    min_app_version: c?.min_app_version ?? "0.0.0",
+    latest_version: c?.latest_version ?? null,
+    latest_version_code: c?.latest_version_code ?? null,
+    releases: rows.map(({ published_by, ...r }) => ({
+      ...r,
+      size_bytes: Number(r.size_bytes),
+      published_by_name: published_by ? (nameMap.get(published_by) ?? null) : null,
+    })),
+  };
+}
+
+export async function publishMobileRelease(input: PublishReleaseInput): Promise<ActionResult> {
+  await requireSystemAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("publish_mobile_app_release", {
+    p_version: input.version,
+    p_version_code: input.version_code,
+    p_storage_path: input.storage_path,
+    p_sha256: input.sha256,
+    p_size_bytes: input.size_bytes,
+    p_release_notes: input.release_notes,
+    p_required: input.required,
+  });
+  if (error) return { error: friendlyError(error) };
+  revalidate();
+  return { error: null };
+}
+
+export async function setMinAppVersion(version: string): Promise<ActionResult> {
+  await requireSystemAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_mobile_min_app_version", { p_version: version.trim() });
+  if (error) return { error: friendlyError(error) };
+  revalidate();
   return { error: null };
 }

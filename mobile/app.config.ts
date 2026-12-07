@@ -15,7 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: "aquafix-capture",
   // Semantic version: shown on the home screen and compared with
   // mobile_app_config.min_app_version.
-  version: "1.1.0",
+  version: "1.2.0",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
@@ -30,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     // Must go up with every release (Google Play refuses a repeat).
-    versionCode: 2,
+    versionCode: 3,
     package: `co.aquafix.capture${suffix.replace(/-/g, "_")}`,
     adaptiveIcon: {
       backgroundColor: "#E6F4FE",
@@ -38,7 +38,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",
     },
-    permissions: ["CAMERA"],
+    // REQUEST_INSTALL_PACKAGES: hand a downloaded update to Android's
+    // installer (src/lib/app-update.ts).
+    permissions: ["CAMERA", "REQUEST_INSTALL_PACKAGES"],
     predictiveBackGestureEnabled: false,
   },
   plugins: [

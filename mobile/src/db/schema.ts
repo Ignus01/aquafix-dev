@@ -62,7 +62,18 @@ const incident_type = new Table({ name: text, is_image_required: integer, disabl
 const storage_area = new Table({ code: text, name: text, active: integer, technician_user_id: text });
 const item = new Table({ name: text, code: text, active: integer });
 const profiles = new Table({ username: text });
-const mobile_app_config = new Table({ min_app_version: text, updated_at: text });
+// latest_*: the APK published in the web app (20261207140000_mobile_app_releases).
+const mobile_app_config = new Table({
+  min_app_version: text,
+  updated_at: text,
+  latest_version: text,
+  latest_version_code: integer,
+  latest_apk_path: text,
+  latest_apk_sha256: text,
+  latest_apk_size_bytes: integer,
+  latest_release_notes: text,
+  latest_released_at: text,
+});
 
 // ---- my_roles ----------------------------------------------------------------
 const user_masterdata_roles = new Table({ user_id: text, role: text });

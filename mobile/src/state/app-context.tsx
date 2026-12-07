@@ -1,11 +1,13 @@
 // What every screen needs: who is signed in, their roles (my_roles stream),
-// the app time zone, whether this build may capture (min_app_version), and
-// a toast.
+// the app time zone, whether this build may capture (min_app_version), a
+// newer published APK to offer, and a toast.
 import { useQuery } from "@powersync/react-native";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { APP_VERSION } from "../config";
+import { Platform } from "react-native";
+import { APP_ENV, APP_VERSION, APP_VERSION_CODE } from "../config";
 import { DEFAULT_TIME_ZONE } from "../domain/dates";
 import { type Role } from "../domain/permissions";
+import { availableUpdate, type ConfigRow, type LatestRelease } from "../domain/update";
 import { isBelowMinimum } from "../domain/version";
 import { needsSignIn, onNeedsSignInChange, type PhoneUser } from "../lib/supabase";
 import { TIME_ZONE_KEY } from "../sync/sync-manager";
@@ -19,6 +21,8 @@ type AppState = {
   minVersion: string;
   // Below the minimum version: keep uploading, block new captures.
   captureBlocked: boolean;
+  // A newer APK the admin published, or null.
+  update: LatestRelease | null;
   needsSignIn: boolean;
   toast: (message: string) => void;
 };
@@ -34,7 +38,11 @@ export function useApp(): AppState {
 export function AppProvider({ user, children }: { user: PhoneUser; children: ReactNode }) {
   const { data: roleRows, isLoading } = useQuery<{ role: Role }>("SELECT role FROM user_masterdata_roles WHERE user_id = ?", [user.id]);
   const { data: tzRows } = useQuery<{ value: string }>("SELECT value FROM app_setting WHERE key = ?", [TIME_ZONE_KEY]);
-  const { data: cfgRows } = useQuery<{ min_app_version: string | null }>("SELECT min_app_version FROM mobile_app_config LIMIT 1");
+  const { data: cfgRows } = useQuery<ConfigRow & { min_app_version: string | null }>(
+    `SELECT min_app_version, latest_version, latest_version_code, latest_apk_path, latest_apk_sha256,
+            latest_apk_size_bytes, latest_release_notes
+       FROM mobile_app_config LIMIT 1`,
+  );
   const [reauth, setReauth] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -57,6 +65,7 @@ export function AppProvider({ user, children }: { user: PhoneUser; children: Rea
       timeZone: tzRows[0]?.value || DEFAULT_TIME_ZONE,
       minVersion,
       captureBlocked: isBelowMinimum(APP_VERSION, minVersion),
+      update: availableUpdate(cfgRows[0], APP_VERSION_CODE, APP_ENV, Platform.OS),
       needsSignIn: reauth,
       toast,
     };
