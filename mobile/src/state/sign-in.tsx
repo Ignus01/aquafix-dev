@@ -18,25 +18,37 @@ export function SignIn({
   onSignedIn: (user: PhoneUser) => void;
   onCancel?: () => void;
 }) {
-  const [email, setEmail] = useState(existing?.email ?? "");
+  const [login, setLogin] = useState(existing?.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit() {
     setError(null);
-    if (!email.trim() || !password) {
-      setError("Enter your email and password.");
+    if (!login.trim() || !password) {
+      setError("Enter your username or email and password.");
       return;
     }
     setBusy(true);
     try {
-      const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      // Username or email -> the account's email (public.login_email).
+      const { data: email, error: lookupError } = await supabase.rpc("login_email", { p_login: login.trim() });
+      if (lookupError) {
+        setError(/fetch|network/i.test(lookupError.message) ? "No connection. The first sign-in needs signal." : lookupError.message);
+        return;
+      }
+      if (!email) {
+        setError("Invalid username/email or password.");
+        return;
+      }
+      const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email as string, password });
       if (authError || !data.user) {
         setError(
           authError && /fetch|network/i.test(authError.message)
             ? "No connection. The first sign-in needs signal."
-            : (authError?.message ?? "Sign-in failed."),
+            : authError?.message === "Invalid login credentials"
+              ? "Invalid username/email or password."
+              : (authError?.message ?? "Sign-in failed."),
         );
         return;
       }
@@ -45,7 +57,7 @@ export function SignIn({
         setError(`This phone holds ${existing.email}'s work. Sign in as ${existing.email}, or sign out first.`);
         return;
       }
-      const user = { id: data.user.id, email: data.user.email ?? email.trim() };
+      const user = { id: data.user.id, email: data.user.email ?? (email as string) };
       await setPhoneUser(user);
       clearNeedsSignInFlag();
       onSignedIn(user);
@@ -67,13 +79,13 @@ export function SignIn({
           )}
           <ErrorBox>{error}</ErrorBox>
           <View>
-            <Label>Email</Label>
+            <Label>Username or email</Label>
             <Input
-              value={email}
-              onChangeText={setEmail}
+              value={login}
+              onChangeText={setLogin}
               autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
+              autoCorrect={false}
+              autoComplete="username"
               editable={!existing}
             />
           </View>
