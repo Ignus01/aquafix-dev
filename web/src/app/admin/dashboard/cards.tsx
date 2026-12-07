@@ -34,7 +34,7 @@ export const TONE_PILL = {
   success: "bg-success-bg text-success",
   warning: "bg-warning-bg text-warning",
   danger: "bg-danger-bg text-danger",
-  neutral: "bg-black/[.04] text-muted",
+  neutral: "bg-neutral-bg text-muted",
 } as const;
 
 export function Kpi({

@@ -230,7 +230,7 @@ export function LoggerReport({ data: d, timeZone }: { data: LoggerDashboard; tim
                 <li key={l.id} className="border-t border-border">
                   <Link
                     href={readingsHref(l.id, d.period.from, d.period.to)}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 hover:bg-row-hover"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 hover:bg-hover"
                   >
                     <div className="min-w-[12rem] flex-1">
                       <div className="truncate text-sm font-semibold text-ink">{l.name}</div>

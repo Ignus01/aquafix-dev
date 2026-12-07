@@ -16,7 +16,7 @@ export function PoStatusBadge({ status }: { status: string }) {
       ? "bg-success-bg text-success"
       : status === "closed"
         ? "bg-warning-bg text-warning"
-        : "bg-black/[.04] text-muted";
+        : "bg-neutral-bg text-muted";
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${s}`}>
       {PO_STATUS_LABELS[status] ?? status}

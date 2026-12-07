@@ -43,7 +43,7 @@ export function RoleToggles({
             className={`h-[28px] rounded-full border px-2.5 text-xs font-medium transition-colors disabled:opacity-60 ${
               checked
                 ? "border-primary bg-primary/10 text-primary-hover"
-                : "border-border bg-white text-muted hover:bg-black/[.02]"
+                : "border-border bg-card text-muted hover:bg-ink/[.02]"
             } ${allowed ? "" : "cursor-not-allowed"}`}
           >
             {role}

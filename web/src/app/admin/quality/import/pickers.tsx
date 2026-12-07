@@ -89,7 +89,7 @@ export function SearchSelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-64 w-full min-w-[240px] overflow-y-auto rounded-control border border-border bg-white py-1 shadow-lg"
+          className="absolute z-30 mt-1 max-h-64 w-full min-w-[240px] overflow-y-auto rounded-control border border-border bg-card py-1 shadow-lg"
         >
           {list.map((o, i) => (
             <li

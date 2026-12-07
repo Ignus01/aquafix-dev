@@ -178,9 +178,9 @@ export default function CollectOrder() {
           ) : null}
           {order.comment ? <Text style={{ fontSize: 18, color: colors.muted, marginTop: 4 }}>{order.comment}</Text> : null}
 
-          <View style={{ marginTop: 16, borderRadius: 8, borderWidth: 1, borderColor: "#dfe2e8", backgroundColor: colors.white }}>
+          <View style={{ marginTop: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white }}>
             {lines.map((l, idx) => (
-              <View key={l.id} style={{ padding: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: "#dfe2e8" }}>
+              <View key={l.id} style={{ padding: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}>
                 <Text style={{ fontSize: 19, fontWeight: "600", color: colors.ink }}>{itemName(l.item_id)}</Text>
                 <View style={{ marginTop: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <Text style={{ fontSize: 16, color: colors.muted }}>
@@ -229,10 +229,10 @@ export default function CollectOrder() {
 
           <Pressable
             onPress={() => setShowPhotos(true)}
-            style={{ marginTop: 16, height: 56, borderRadius: 8, backgroundColor: "#ababab", flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}
+            style={{ marginTop: 16, height: 56, borderRadius: 8, backgroundColor: colors.neutralSolid, flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8 }}
           >
             <Text style={{ flex: 1, textAlign: "center", color: colors.white, fontSize: 18, fontWeight: "600" }}>DELIVERY NOTE PHOTO</Text>
-            <View style={{ height: 42, borderRadius: 6, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.blue }}>
+            <View style={{ height: 42, borderRadius: 6, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.infoSolid }}>
               <Ionicons name="camera" size={20} color={colors.white} />
               <Text style={{ color: colors.white, fontSize: 18 }}>{photos.length}</Text>
             </View>

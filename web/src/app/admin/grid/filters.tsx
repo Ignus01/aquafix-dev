@@ -14,7 +14,7 @@ import { Popover } from "./popover";
 const DEBOUNCE_MS = 300;
 
 export const filterControlClass =
-  "h-8 rounded-control border bg-white px-2 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-primary";
+  "h-8 rounded-control border bg-card px-2 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-primary";
 
 const borderFor = (active: boolean) => (active ? "border-primary" : "border-border");
 
@@ -206,13 +206,13 @@ export function ChoiceFilter({ field, value, onChange, options }: FilterProps & 
           {shown.map((o) => (
             <label
               key={o.value}
-              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[13px] text-ink hover:bg-row-hover"
+              className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-[13px] text-ink hover:bg-hover"
             >
               <input
                 type="checkbox"
                 checked={selected.includes(o.value)}
                 onChange={() => toggle(o.value)}
-                className="h-3.5 w-3.5 accent-[var(--color-primary)]"
+                className="h-3.5 w-3.5 accent-primary"
               />
               <span className={`truncate ${o.value === BLANK ? "italic text-muted" : ""}`}>{o.label}</span>
             </label>
@@ -334,7 +334,7 @@ export function DateFilter({ field, value, onChange, timeZone }: FilterProps & {
                 Clear
               </button>
             )}
-            <button type="submit" className="rounded-control bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover">
+            <button type="submit" className="rounded-control bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover">
               Apply
             </button>
           </div>

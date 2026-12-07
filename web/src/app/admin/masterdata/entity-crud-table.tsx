@@ -444,7 +444,7 @@ export function EntityCrudTable({
             <button
               type="button"
               onClick={customEditor ? customEditor.onAdd : openAdd}
-              className="flex h-[38px] items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              className="flex h-[38px] items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
             >
               <PlusIcon className="h-4 w-4" />
               New {itemLabel.toLowerCase()}
@@ -466,7 +466,7 @@ export function EntityCrudTable({
             <button
               disabled={isPending}
               onClick={() => setDrawer(null)}
-              className="h-[40px] rounded-control border border-border bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-black/[.02] disabled:opacity-60"
+              className="h-[40px] rounded-control border border-border bg-card px-4 text-sm font-medium text-ink transition-colors hover:bg-ink/[.02] disabled:opacity-60"
             >
               Cancel
             </button>
@@ -474,7 +474,7 @@ export function EntityCrudTable({
               <button
                 disabled={isPending}
                 onClick={submit}
-                className="h-[40px] rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+                className="h-[40px] rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60"
               >
                 {isPending ? "Saving…" : "Save"}
               </button>

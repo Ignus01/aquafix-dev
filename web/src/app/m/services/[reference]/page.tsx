@@ -32,7 +32,7 @@ export default async function ServicePage(props: PageProps<"/m/services/[referen
   return (
     <>
       <Header title={`Service ${service.reference}`} backHref="/m/services" />
-      <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 bg-white px-4 py-4 text-[19px]">
+      <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 bg-card px-4 py-4 text-[19px]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="font-semibold">{k}</dt>
@@ -41,13 +41,13 @@ export default async function ServicePage(props: PageProps<"/m/services/[referen
         ))}
       </dl>
       {service.comment && (
-        <section className="mt-2 bg-white px-4 py-4">
-          <h2 className="mb-1 text-[16px] font-semibold tracking-wide text-[#5b6480] uppercase">Comment</h2>
+        <section className="mt-2 bg-card px-4 py-4">
+          <h2 className="mb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">Comment</h2>
           <p className="text-[19px] whitespace-pre-line">{service.comment}</p>
         </section>
       )}
       {service.files.length > 0 && (
-        <p className="px-4 py-3 text-[16px] text-[#5b6480]">{service.files.length} file(s) attached (view in the back office).</p>
+        <p className="px-4 py-3 text-[16px] text-muted">{service.files.length} file(s) attached (view in the back office).</p>
       )}
     </>
   );

@@ -48,7 +48,7 @@ export default function Instructions() {
                   </Text>
                 )}
                 <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4 }}>
-                  <Text style={{ fontSize: 17, color: overdue ? colors.red : colors.ink, fontWeight: overdue ? "600" : "400" }}>
+                  <Text style={{ fontSize: 17, color: overdue ? colors.danger : colors.ink, fontWeight: overdue ? "600" : "400" }}>
                     Due {shortDate(i.required_completed_date, timeZone)}
                   </Text>
                   <Text style={{ fontSize: 17, color: colors.ink }}>

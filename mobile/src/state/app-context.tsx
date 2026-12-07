@@ -83,7 +83,7 @@ export function AppProvider({ user, children }: { user: PhoneUser; children: Rea
             paddingVertical: 12,
           }}
         >
-          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: colors.white }}>✓</Text>
           </View>
           <Text style={{ color: colors.white, fontSize: 17, fontWeight: "500" }}>{message}</Text>

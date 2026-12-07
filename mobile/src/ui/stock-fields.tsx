@@ -99,7 +99,7 @@ export function FieldInput({
         <SelectField title={field.label} value={value} options={options[field.options!]} onChange={onChange} invalid={!!error} />
       ) : field.type === "bool" ? (
         <Pressable onPress={() => onChange(value === "true" ? "false" : "true")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Ionicons name={value === "true" ? "checkbox" : "square-outline"} size={26} color={value === "true" ? colors.brand : colors.muted} />
+          <Ionicons name={value === "true" ? "checkbox" : "square-outline"} size={26} color={value === "true" ? colors.primary : colors.muted} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 19, color: colors.ink }}>{field.label}</Text>
             {field.hint && <Text style={{ fontSize: 14, color: colors.muted }}>{field.hint}</Text>}

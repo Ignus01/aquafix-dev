@@ -131,7 +131,7 @@ export function ScheduleForm({
         </div>
 
         {type === "daily" && (
-          <div className="flex flex-col gap-3 rounded-control border border-border bg-table-head px-4 py-3">
+          <div className="flex flex-col gap-3 rounded-control border border-border bg-subtle px-4 py-3">
             <Switch checked={includeWeekends} onChange={setIncludeWeekends} label="Include weekends" disabled={readOnly} />
             <Switch
               checked={includeHolidays}
@@ -155,7 +155,7 @@ export function ScheduleForm({
                     title={d.label}
                     onClick={() => toggleDay(d.value)}
                     className={`h-[36px] w-[52px] rounded-control border text-[13px] font-semibold transition-colors ${
-                      on ? "border-primary bg-primary text-white" : "border-border bg-white text-ink hover:bg-black/[.03]"
+                      on ? "border-primary bg-primary text-on-primary" : "border-border bg-card text-ink hover:bg-ink/[.03]"
                     }`}
                   >
                     {d.short}

@@ -188,7 +188,7 @@ export default function IncidentDetail() {
         <View style={{ backgroundColor: colors.white }}>
           {notes.length === 0 && <Text style={{ padding: 16, fontSize: 17, color: colors.muted }}>No notes yet.</Text>}
           {notes.map((n) => (
-            <View key={n.id} style={{ borderBottomWidth: 1, borderBottomColor: "#dfe2e8", padding: 16 }}>
+            <View key={n.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, padding: 16 }}>
               <Text style={{ fontSize: 19, color: colors.ink }}>{n.body}</Text>
               <Text style={{ marginTop: 4, fontSize: 14, color: colors.muted }}>
                 {n.created_by_name ?? "—"} · {shortDateTime(n.created_at, timeZone)}

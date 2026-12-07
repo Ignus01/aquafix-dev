@@ -22,7 +22,7 @@ export function Drawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="absolute inset-0 bg-black/30"
+        className="absolute inset-0 bg-overlay"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -36,7 +36,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-control p-1.5 text-muted transition-colors hover:bg-black/[.04] hover:text-ink"
+            className="rounded-control p-1.5 text-muted transition-colors hover:bg-ink/[.04] hover:text-ink"
           >
             <XIcon className="h-4 w-4" />
           </button>

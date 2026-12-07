@@ -39,7 +39,7 @@ export function ConfirmDialog({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/30" onClick={onCancel} aria-hidden="true" />
+      <div className="absolute inset-0 bg-overlay" onClick={onCancel} aria-hidden="true" />
       <div
         role="alertdialog"
         aria-modal="true"
@@ -58,7 +58,7 @@ export function ConfirmDialog({
             ref={cancel}
             type="button"
             onClick={onCancel}
-            className="h-[38px] rounded-control border border-border bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-black/[.02]"
+            className="h-[38px] rounded-control border border-border bg-card px-4 text-sm font-medium text-ink transition-colors hover:bg-ink/[.02]"
           >
             Cancel
           </button>
@@ -66,8 +66,8 @@ export function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className={`h-[38px] rounded-control px-4 text-sm font-semibold text-white transition-colors disabled:opacity-60 ${
-              danger ? "bg-danger hover:opacity-90" : "bg-primary hover:bg-primary-hover"
+            className={`h-[38px] rounded-control px-4 text-sm font-semibold transition-colors disabled:opacity-60 ${
+              danger ? "bg-danger-solid text-white hover:opacity-90" : "bg-primary text-on-primary hover:bg-primary-hover"
             }`}
           >
             {busy ? "Working…" : confirmLabel}

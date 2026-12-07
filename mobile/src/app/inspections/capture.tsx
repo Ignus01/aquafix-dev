@@ -244,7 +244,7 @@ export default function Capture() {
 
           <View style={{ marginTop: 16, backgroundColor: colors.white }}>
             {values.length === 0 && (
-              <Text style={{ padding: 16, fontSize: 17, color: colors.muted, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line }}>
+              <Text style={{ padding: 16, fontSize: 17, color: colors.muted, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.divider }}>
                 No inspections are allocated to {ctx.asset.asset_type_name}. You can still save this inspection.
               </Text>
             )}
@@ -305,7 +305,7 @@ export default function Capture() {
       >
         <View style={{ padding: 16, gap: 12 }}>
           {popups.map((p, i) => (
-            <Text key={i} style={{ borderLeftWidth: 4, borderLeftColor: colors.orange, backgroundColor: colors.white, padding: 10, fontSize: 18 }}>
+            <Text key={i} style={{ borderLeftWidth: 4, borderLeftColor: colors.warningSolid, backgroundColor: colors.white, padding: 10, fontSize: 18 }}>
               {p}
             </Text>
           ))}
@@ -318,8 +318,8 @@ export default function Capture() {
 const readonlyBox = {
   borderRadius: 8,
   borderWidth: 1,
-  borderColor: "#dfe2e8",
-  backgroundColor: colors.disabledBg,
+  borderColor: colors.border,
+  backgroundColor: colors.sunken,
   paddingHorizontal: 12,
   paddingVertical: 12,
   fontSize: 18,
@@ -356,11 +356,11 @@ function ValueRow({
       style={{
         borderTopWidth: 1,
         borderBottomWidth: 1,
-        borderColor: colors.line,
+        borderColor: colors.divider,
         marginTop: -1,
         paddingHorizontal: 16,
         paddingVertical: 12,
-        backgroundColor: superseded ? "#f4f4f6" : colors.white,
+        backgroundColor: superseded ? colors.sunken : colors.white,
         opacity: superseded ? 0.85 : 1,
         flexDirection: "row",
         gap: 12,
@@ -374,11 +374,11 @@ function ValueRow({
             {inspection.is_required ? " *" : ""}
           </Text>
           <Pressable onPress={() => setShowInfo((s) => !s)} accessibilityLabel={`About ${inspection.name}`} hitSlop={8}>
-            <Ionicons name="information-circle-outline" size={26} color="#000" />
+            <Ionicons name="information-circle-outline" size={26} color={colors.ink} />
           </Pressable>
         </View>
         {showInfo && <Text style={{ marginTop: 4, fontSize: 16, color: colors.muted }}>{inspection.description || "NA"}</Text>}
-        {superseded && <Text style={{ marginTop: 4, fontSize: 14, fontWeight: "500", color: colors.amber }}>Earlier attempt — kept for the record.</Text>}
+        {superseded && <Text style={{ marginTop: 4, fontSize: 14, fontWeight: "500", color: colors.warning }}>Earlier attempt — kept for the record.</Text>}
 
         <View style={{ marginTop: 8 }}>
           {inspection.value_type === "TEXT" && (
@@ -429,7 +429,7 @@ function ValueRow({
             borderRadius: 6,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: needsPhotos ? colors.blue : colors.done,
+            backgroundColor: needsPhotos ? colors.infoSolid : colors.successSolid,
             opacity: disabled ? 0.6 : 1,
           }}
         >

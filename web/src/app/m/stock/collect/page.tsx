@@ -23,7 +23,7 @@ export default async function CollectListPage() {
     <>
       <Header title="Collect" backHref="/m/stock" />
       <AutoRefresh />
-      <div className="flex-1 bg-white">
+      <div className="flex-1 bg-card">
         {sorted.length === 0 ? (
           <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>Nothing to collect</Empty>
         ) : (
@@ -34,20 +34,20 @@ export default async function CollectListPage() {
                   ? areaName.get(po.collect_from_area_id ?? "") ?? "a storage area"
                   : po.supplier_name;
               return (
-                <li key={po.id} className="border-b border-[#e6e8f0]">
-                  <Link href={`/m/stock/collect/${po.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#eef0fb]">
+                <li key={po.id} className="border-b border-border">
+                  <Link href={`/m/stock/collect/${po.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-[21px] font-semibold">{docNumber("purchase-orders", po.reference)}</span>
                         <span
                           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[14px] font-semibold ${
-                            po.assigned_to_me ? "bg-[#e6f4e8] text-[#1f7a2e]" : "bg-[#eef0fb] text-[#3b4aa8]"
+                            po.assigned_to_me ? "bg-success-bg text-success" : "bg-primary-soft text-primary-soft-ink"
                           }`}
                         >
                           {po.assigned_to_me ? "For you" : "Anyone"}
                         </span>
                       </div>
-                      <div className="truncate text-[17px] text-[#5b6480]">
+                      <div className="truncate text-[17px] text-muted">
                         From {from}
                         {po.order_alias ? ` · ${po.order_alias}` : ""}
                       </div>

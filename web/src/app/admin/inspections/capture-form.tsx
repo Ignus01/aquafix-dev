@@ -368,7 +368,7 @@ function ValueCard({
         className={`mt-3 flex h-[34px] items-center gap-1.5 rounded-control border px-3 text-[13px] font-semibold transition-colors disabled:opacity-60 ${
           photoCount < inspection.nr_of_images_required
             ? "border-warning/40 bg-warning-bg text-warning"
-            : "border-border bg-white text-ink hover:bg-black/[.03]"
+            : "border-border bg-card text-ink hover:bg-ink/[.03]"
         }`}
       >
         <CameraIcon className="h-4 w-4" />

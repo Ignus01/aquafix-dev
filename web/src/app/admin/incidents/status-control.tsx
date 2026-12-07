@@ -2,24 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { STATUS_LABELS, INCIDENT_STATUSES, type IncidentStatus } from "@/lib/incidents/types";
+import { STATUS_TONE, StatusChip } from "../status-chip";
 import { advanceIncidentStatus, setIncidentStatus } from "./actions";
 
-const STATUS_STYLES: Record<IncidentStatus, { pill: string; dot: string }> = {
-  new: { pill: "bg-warning-bg text-warning", dot: "bg-warning" },
-  in_progress: { pill: "bg-primary/10 text-primary", dot: "bg-primary" },
-  completed: { pill: "bg-success-bg text-success", dot: "bg-success" },
-};
-
 export function IncidentStatusBadge({ status }: { status: IncidentStatus }) {
-  const s = STATUS_STYLES[status];
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${s.pill}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
-      {STATUS_LABELS[status]}
-    </span>
-  );
+  return <StatusChip tone={STATUS_TONE[status]}>{STATUS_LABELS[status]}</StatusChip>;
 }
 
 // ICD-R06's "next step" wording for the advance button.
@@ -86,7 +73,7 @@ export function StatusControl({
             type="button"
             disabled={isPending}
             onClick={advance}
-            className={`rounded-control border border-border bg-white font-semibold text-ink transition-colors hover:bg-black/[.03] disabled:opacity-60 ${buttonClass}`}
+            className={`rounded-control border border-border bg-card font-semibold text-ink transition-colors hover:bg-ink/[.03] disabled:opacity-60 ${buttonClass}`}
           >
             {isPending ? "…" : advanceLabel}
           </button>
@@ -98,7 +85,7 @@ export function StatusControl({
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Set status"
             aria-expanded={menuOpen}
-            className={`rounded-control font-semibold text-muted transition-colors hover:bg-black/[.04] hover:text-ink disabled:opacity-60 ${buttonClass}`}
+            className={`rounded-control font-semibold text-muted transition-colors hover:bg-ink/[.04] hover:text-ink disabled:opacity-60 ${buttonClass}`}
           >
             •••
           </button>
@@ -117,7 +104,7 @@ export function StatusControl({
                 key={s}
                 type="button"
                 onClick={() => setStatus(s)}
-                className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-row-hover ${
+                className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors hover:bg-hover ${
                   s === incident.status ? "font-semibold text-primary" : "text-ink"
                 }`}
               >

@@ -11,7 +11,7 @@ import { colors } from "./theme";
 
 export function Thumb({ photo, size = 96, onPress }: { photo: FormPhoto | { thumbUri: string | null }; size?: number; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ width: size, height: size, borderRadius: 8, overflow: "hidden", backgroundColor: "#dfe2e8" }}>
+    <Pressable onPress={onPress} style={{ width: size, height: size, borderRadius: 8, overflow: "hidden", backgroundColor: colors.border }}>
       {photo.thumbUri ? (
         <Image source={{ uri: photo.thumbUri }} style={{ width: size, height: size }} contentFit="cover" />
       ) : (
@@ -105,9 +105,9 @@ export function PhotoSheet({
           <Button title="Camera" icon="camera" kind="dark" onPress={() => add("camera")} disabled={busy} style={{ flex: 1 }} />
           <Button title="Gallery" icon="images" kind="light" onPress={() => add("library")} disabled={busy} style={{ flex: 1 }} />
         </View>
-        {busy && <ActivityIndicator color={colors.brand} />}
+        {busy && <ActivityIndicator color={colors.primary} />}
         {required !== undefined && required > 0 && (
-          <Text style={{ fontSize: 16, color: photos.length < required ? colors.orange : colors.muted }}>
+          <Text style={{ fontSize: 16, color: photos.length < required ? colors.warningSolid : colors.muted }}>
             {photos.length} / {required} required
           </Text>
         )}

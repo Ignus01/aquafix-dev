@@ -23,7 +23,7 @@ export function ServiceList({ services, timeZone }: { services: ServiceListRow[]
   }, [services, query]);
 
   return (
-    <div className="flex flex-1 flex-col bg-white">
+    <div className="flex flex-1 flex-col bg-card">
       <SearchBox value={query} onChange={setQuery} placeholder="Search Asset, Type or Supplier" />
       {rows.length === 0 ? (
         <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No open services</Empty>
@@ -32,15 +32,15 @@ export function ServiceList({ services, timeZone }: { services: ServiceListRow[]
           {rows.map((s) => {
             const overdue = new Date(s.due_date).getTime() < now;
             return (
-              <li key={s.id} className="border-b border-[#e6e8f0]">
-                <Link href={`/m/services/${s.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#eef0fb]">
+              <li key={s.id} className="border-b border-border">
+                <Link href={`/m/services/${s.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[21px] font-semibold">{s.asset.name}</div>
-                    <div className="text-[17px] text-[#5b6480]">
+                    <div className="text-[17px] text-muted">
                       {SERVICE_TYPE_LABELS[s.service_type]}
                       {s.supplier ? ` · ${s.supplier.name}` : ""}
                     </div>
-                    <div className={`mt-0.5 text-[17px] ${overdue ? "font-semibold text-[#d92d20]" : ""}`}>
+                    <div className={`mt-0.5 text-[17px] ${overdue ? "font-semibold text-danger" : ""}`}>
                       Due {shortDate(s.due_date, timeZone)}
                     </div>
                   </div>

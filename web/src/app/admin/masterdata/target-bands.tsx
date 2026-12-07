@@ -82,7 +82,7 @@ export function BandEditor({
     <div className="flex flex-col gap-2">
       <div className="overflow-hidden rounded-control border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-table-head">
+          <thead className="bg-subtle">
             <tr className="text-left text-[11px] font-semibold tracking-wider text-muted uppercase">
               <th className="w-[92px] px-2 py-1.5 font-semibold">From (%)</th>
               <th className="w-[132px] px-2 py-1.5 font-semibold">Colour</th>
@@ -114,7 +114,7 @@ export function BandEditor({
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="h-4 w-4 shrink-0 rounded-[4px] border border-black/10"
+                      className="h-4 w-4 shrink-0 rounded-[4px] border border-ink/10"
                       style={{ background: b.colour ? BAND_STYLES[b.colour].swatch : "transparent" }}
                     />
                     <select
@@ -149,7 +149,7 @@ export function BandEditor({
                       setDrafts({});
                       set(bands.filter((_, j) => j !== i));
                     }}
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-black/[.05] hover:text-danger"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/[.05] hover:text-danger"
                   >
                     <XIcon className="h-3.5 w-3.5" />
                   </button>

@@ -52,7 +52,7 @@ function Pill({ tone, children }: { tone: "success" | "danger" | "warning" | "mu
     success: "bg-success-bg text-success",
     danger: "bg-danger-bg text-danger",
     warning: "bg-warning-bg text-warning",
-    muted: "bg-black/[.04] text-muted",
+    muted: "bg-neutral-bg text-muted",
   }[tone];
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${styles}`}>
@@ -297,7 +297,7 @@ export function SettingsView({
                       type="button"
                       disabled={isPending}
                       onClick={runRemoveKey}
-                      className="h-[40px] rounded-control border border-danger/30 bg-white px-4 text-sm font-medium text-danger transition-colors hover:bg-danger-bg disabled:opacity-60"
+                      className="h-[40px] rounded-control border border-danger/30 bg-card px-4 text-sm font-medium text-danger transition-colors hover:bg-danger-bg disabled:opacity-60"
                     >
                       Remove key
                     </button>
@@ -529,7 +529,7 @@ function HydrusPassword({ settings }: { settings: SystemSettings }) {
                   type="button"
                   disabled={isPending}
                   onClick={remove}
-                  className="h-[40px] rounded-control border border-danger/30 bg-white px-4 text-sm font-medium text-danger transition-colors hover:bg-danger-bg disabled:opacity-60"
+                  className="h-[40px] rounded-control border border-danger/30 bg-card px-4 text-sm font-medium text-danger transition-colors hover:bg-danger-bg disabled:opacity-60"
                 >
                   Remove password
                 </button>
@@ -786,7 +786,7 @@ function DataMigration({ configured }: { configured: boolean }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-table-head">
+                <tr className="bg-subtle">
                   <th className={`${tableHeadCellClass} !px-3`}>Data</th>
                   <th className={tableHeadCellClass}>Found</th>
                   <th className={tableHeadCellClass}>Created</th>
@@ -1005,7 +1005,7 @@ function EmailLog({ rows, timeZone }: { rows: EmailLogRow[]; timeZone: string })
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-table-head">
+              <tr className="bg-subtle">
                 <th className={`${tableHeadCellClass} !px-5`}>Date</th>
                 <th className={tableHeadCellClass}>Recipient</th>
                 <th className={tableHeadCellClass}>Subject</th>

@@ -82,8 +82,8 @@ export function LocationGrid({
         <div className="overflow-x-auto">
           <table className="text-sm">
             <thead>
-              <tr className="bg-table-head">
-                <th className={`${stickyCell} !bg-table-head px-4 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted uppercase`}>
+              <tr className="bg-subtle">
+                <th className={`${stickyCell} !bg-subtle px-4 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted uppercase`}>
                   Parameter
                 </th>
                 {columns.map((s) => (

@@ -97,7 +97,7 @@ export function MonthEnd({
                   `Close ${monthName(toClose)}? Stock dated in it${through ? "" : " or earlier"} can't be changed until an admin reopens it.`,
                 )
               }
-              className="flex h-[38px] items-center rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
+              className="flex h-[38px] items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
               Close {monthName(toClose)}
             </button>

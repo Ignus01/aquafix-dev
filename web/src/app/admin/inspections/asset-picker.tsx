@@ -80,7 +80,7 @@ export function AssetPicker({
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex h-[38px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3 text-muted">
+          <label className="flex h-[38px] flex-1 items-center gap-2 rounded-full border border-border bg-card px-3 text-muted">
             <SearchIcon className="h-4 w-4 shrink-0" />
             <input
               autoFocus
@@ -101,7 +101,7 @@ export function AssetPicker({
         <div className="max-h-[50vh] overflow-auto rounded-control border border-border">
           <table className="w-full text-sm">
             <thead className="sticky top-0">
-              <tr className="bg-table-head">
+              <tr className="bg-subtle">
                 <th className={`${tableHeadCellClass} w-10`} />
                 <th className={tableHeadCellClass}>Name</th>
                 <th className={tableHeadCellClass}>Code</th>
@@ -125,7 +125,7 @@ export function AssetPicker({
                     key={a.id}
                     onClick={() => toggle(a.id)}
                     className={`border-t border-border transition-colors ${
-                      isLocked ? "" : "cursor-pointer hover:bg-row-hover"
+                      isLocked ? "" : "cursor-pointer hover:bg-hover"
                     } ${picked.has(a.id) ? "bg-primary/[.04]" : ""}`}
                   >
                     <td className="px-3 py-2">
@@ -136,7 +136,7 @@ export function AssetPicker({
                         disabled={isLocked}
                         onChange={() => toggle(a.id)}
                         onClick={(e) => e.stopPropagation()}
-                        className="h-4 w-4 accent-[var(--color-primary)]"
+                        className="h-4 w-4 accent-primary"
                       />
                     </td>
                     <td className="px-3 py-2 font-medium text-ink">
@@ -193,7 +193,7 @@ export function AssetList({
           <button
             type="button"
             onClick={onAdd}
-            className="h-[32px] rounded-control border border-border bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-black/[.03]"
+            className="h-[32px] rounded-control border border-border bg-card px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-ink/[.03]"
           >
             Add assets
           </button>
@@ -205,7 +205,7 @@ export function AssetList({
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-table-head">
+              <tr className="bg-subtle">
                 <th className={tableHeadCellClass}>Name</th>
                 <th className={tableHeadCellClass}>Code</th>
                 <th className={tableHeadCellClass}>Asset type</th>

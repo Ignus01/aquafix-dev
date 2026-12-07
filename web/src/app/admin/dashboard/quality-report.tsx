@@ -152,8 +152,8 @@ export function QualityReport({
           <div className="overflow-x-auto">
             <table className="w-full border-separate border-spacing-0 text-[13px]">
               <thead>
-                <tr className="bg-table-head text-left">
-                  <th className="sticky left-0 z-10 min-w-[160px] border-b border-border bg-table-head px-4 py-2 text-[11px] font-semibold tracking-wider text-muted uppercase">
+                <tr className="bg-subtle text-left">
+                  <th className="sticky left-0 z-10 min-w-[160px] border-b border-border bg-subtle px-4 py-2 text-[11px] font-semibold tracking-wider text-muted uppercase">
                     Site
                   </th>
                   {data.parameters.map((p) => (

@@ -10,7 +10,7 @@ import { dayOf, sevenDayWindowStart, shortDateTime } from "../../domain/dates";
 import { isIncidentAdmin, isIncidentWriter } from "../../domain/permissions";
 import { useApp } from "../../state/app-context";
 import { Empty, Header, HomeBar, NewButton, Row, Screen, SearchBox, StatusPill } from "../../ui/components";
-import { colors } from "../../ui/theme";
+import { colors, size, type } from "../../ui/theme";
 
 type IncidentRow = {
   id: string;
@@ -58,10 +58,18 @@ export default function Incidents() {
     <Screen>
       <Header title="Incidents" back />
       <SearchBox value={query} onChange={setQuery} placeholder="Search Location, Incident Type or Comment" />
-      <Pressable onPress={() => setMine((m) => !m)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingVertical: 8 }}>
-        <Ionicons name={mine ? "checkbox" : "square-outline"} size={24} color={mine ? colors.brand : colors.muted} />
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingRight: 16 }}>
+      <Pressable
+        onPress={() => setMine((m) => !m)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: mine }}
+        style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, minHeight: size.tapField }}
+      >
+        <Ionicons name={mine ? "checkbox" : "square-outline"} size={24} color={mine ? colors.primary : colors.muted} />
         <Text style={{ fontSize: 17, color: colors.ink }}>Only my incidents</Text>
       </Pressable>
+      <Text style={{ fontSize: 15, color: colors.muted }}>{rows.length} shown</Text>
+      </View>
       <View style={{ flex: 1 }}>
         <FlatList
           data={rows}
@@ -69,35 +77,41 @@ export default function Incidents() {
           contentContainerStyle={{ paddingBottom: 96 }}
           ListEmptyComponent={<Empty>No incidents</Empty>}
           renderItem={({ item: i }) => (
-            <Row onPress={() => router.push({ pathname: "/incidents/[id]", params: { id: i.id } })}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-                <View style={{ flex: 1, gap: 8 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <Ionicons name="document-text-outline" size={20} color={colors.ink} />
-                    <Text numberOfLines={1} style={{ fontSize: 21, color: colors.ink, flex: 1 }}>
-                      {i.type_name}
-                    </Text>
-                  </View>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <Ionicons name="person-outline" size={20} color={colors.ink} />
-                    <Text numberOfLines={1} style={{ fontSize: 21, color: colors.ink, flex: 1 }}>
-                      {i.created_by_name ?? "—"}
-                    </Text>
-                  </View>
+            // What, where and how far along first; who and the note after
+            // (same layout as the PWA list).
+            <Row onPress={() => router.push({ pathname: "/incidents/[id]", params: { id: i.id } })} style={{ paddingVertical: 14 }}>
+              <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                  <Ionicons name="document-text-outline" size={20} color={colors.muted} />
+                  <Text numberOfLines={1} style={{ ...type.fieldTitle, fontWeight: "600", color: colors.ink, flex: 1 }}>
+                    {i.type_name}
+                  </Text>
                 </View>
-                <View style={{ alignItems: "flex-end", gap: 6 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Text style={{ fontSize: 18, color: colors.ink }}>{shortDateTime(i.incident_date, timeZone)}</Text>
-                    <Ionicons name="time-outline" size={18} color={colors.ink} />
-                  </View>
-                  <StatusPill status={i.status} />
+                <StatusPill status={i.status} />
+              </View>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 4 }}>
+                <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, fontWeight: "600", letterSpacing: 0.3, color: colors.muted, textTransform: "uppercase" }}>
+                  {i.location_name}
+                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Ionicons name="time-outline" size={16} color={colors.muted} />
+                  <Text style={{ fontSize: 15, color: colors.muted }}>{shortDateTime(i.incident_date, timeZone)}</Text>
                 </View>
               </View>
-              <Text style={{ marginTop: 4, fontSize: 16, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{i.location_name}</Text>
-              <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
-                <Ionicons name="chatbox-outline" size={20} color={colors.ink} style={{ marginTop: 4 }} />
-                <Text style={{ fontSize: 20, color: colors.ink, flex: 1 }}>{i.comment}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
+                <Ionicons name="person-outline" size={20} color={colors.muted} />
+                <Text numberOfLines={1} style={{ ...type.field, color: colors.ink, flex: 1 }}>
+                  {i.created_by_name ?? "—"}
+                </Text>
               </View>
+              {i.comment ? (
+                <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
+                  <Ionicons name="chatbox-outline" size={20} color={colors.muted} style={{ marginTop: 2 }} />
+                  <Text numberOfLines={2} style={{ ...type.field, color: colors.muted, flex: 1 }}>
+                    {i.comment}
+                  </Text>
+                </View>
+              ) : null}
             </Row>
           )}
         />

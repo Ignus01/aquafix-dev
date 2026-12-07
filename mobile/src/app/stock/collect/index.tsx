@@ -77,8 +77,8 @@ export default function CollectList() {
                       paddingVertical: 2,
                       borderRadius: 999,
                       overflow: "hidden",
-                      color: mine ? "#1f7a2e" : "#3b4aa8",
-                      backgroundColor: mine ? "#e6f4e8" : "#eef0fb",
+                      color: mine ? colors.success : colors.primarySoftInk,
+                      backgroundColor: mine ? colors.successBg : colors.primarySoft,
                     }}
                   >
                     {mine ? "For you" : "Anyone"}

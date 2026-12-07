@@ -134,7 +134,7 @@ export function LoadIntakesPanel({
         {canCreate && (
           <Link
             href={`/admin/stock-manager/intakes/new?load=${loadReference}`}
-            className="flex h-[32px] items-center gap-1.5 rounded-control bg-primary px-3 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
+            className="flex h-[32px] items-center gap-1.5 rounded-control bg-primary px-3 text-[13px] font-semibold text-on-primary transition-colors hover:bg-primary-hover"
           >
             <PlusIcon className="h-3.5 w-3.5" />
             New PO intake

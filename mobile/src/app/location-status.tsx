@@ -29,7 +29,7 @@ export default function LocationStatus() {
           <Row style={{ flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 16 }}>
             <Ionicons name="location" size={20} color={colors.ink} />
             <Text style={{ flex: 1, fontSize: 22, color: colors.ink }}>{l.name}</Text>
-            <View style={{ borderRadius: 6, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: l.is_off ? colors.off : colors.done }}>
+            <View style={{ borderRadius: 6, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: l.is_off ? colors.dangerSolid : colors.successSolid }}>
               <Text style={{ color: colors.white, fontSize: 20, fontWeight: "600" }}>{l.is_off ? "Off" : "On"}</Text>
             </View>
             <Pressable onPress={() => router.push("/incidents")} accessibilityLabel={`Incidents for ${l.name}`} hitSlop={8}>

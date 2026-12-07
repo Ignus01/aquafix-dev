@@ -82,7 +82,7 @@ export default async function StockManagerPage(props: PageProps<"/admin/stock-ma
           canCreate && (
             <Link
               href={`/admin/stock-manager/${kind}/new`}
-              className="flex h-[38px] items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              className="flex h-[38px] items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
             >
               <PlusIcon className="h-4 w-4" />
               New {DOC_CONFIG[kind].label.toLowerCase()}

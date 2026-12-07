@@ -62,8 +62,8 @@ export default function InspectionOverview() {
               </View>
               <Text style={{ marginTop: 4, fontSize: 20, fontWeight: "600", color: colors.ink }}>{a.asset_name}</Text>
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={{ fontSize: 17, color: "#3b4150" }}>{a.asset_type_name}</Text>
-                <Text style={{ fontSize: 17, color: "#3b4150" }}>{shortDateTime(a.inspection_date, timeZone)}</Text>
+                <Text style={{ fontSize: 17, color: colors.muted }}>{a.asset_type_name}</Text>
+                <Text style={{ fontSize: 17, color: colors.muted }}>{shortDateTime(a.inspection_date, timeZone)}</Text>
               </View>
               {a.grading_name && (
                 <View style={{ marginTop: 6 }}>

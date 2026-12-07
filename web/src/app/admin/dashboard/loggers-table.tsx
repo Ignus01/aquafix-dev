@@ -92,7 +92,7 @@ export function LoggersTable({
     <>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1000px] text-sm">
-          <thead className="bg-table-head">
+          <thead className="bg-subtle">
             <tr>
               {COLUMNS.map((col) => {
                 const on = sort.key === col.key;
@@ -126,7 +126,7 @@ export function LoggersTable({
               const change = avgChange(l);
               const unit = l.unit ? ` ${l.unit}` : "";
               return (
-                <tr key={l.id} className="border-t border-border hover:bg-row-hover">
+                <tr key={l.id} className="border-t border-border hover:bg-hover">
                   <td className="min-w-[160px] px-3 py-2.5">
                     <Link href={readingsHref(l.id, from, to)} className="font-semibold text-ink hover:underline">
                       {l.name}
@@ -162,7 +162,7 @@ export function LoggersTable({
                           {l.days_with_data}/{l.days_expected}
                         </span>
                       </span>
-                      <span className="h-1.5 w-full overflow-hidden rounded-full bg-black/[.06]">
+                      <span className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-bg">
                         <span
                           className={`block h-full rounded-full ${cov !== null && cov < 0.9 ? "bg-warning" : "bg-primary"}`}
                           style={{ width: `${(cov ?? 0) * 100}%` }}

@@ -44,7 +44,7 @@ const BUCKETS: { key: Bucket; label: string }[] = [
 
 const chipClass = (on: boolean) =>
   `h-[30px] rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
-    on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+    on ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"
   }`;
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -232,7 +232,7 @@ function UsageMatrix<L extends MatrixLocation>({
           <p className="text-[13px] text-muted">{description(bucket)}</p>
         </div>
         {days.length > 0 && locations.length > 0 && (
-          <div className="flex rounded-control bg-black/[.05] p-[3px]" role="group" aria-label={`Show ${title}`}>
+          <div className="flex rounded-control bg-neutral-bg p-[3px]" role="group" aria-label={`Show ${title}`}>
             {BUCKETS.map((b) => (
               <button
                 key={b.key}
@@ -256,9 +256,9 @@ function UsageMatrix<L extends MatrixLocation>({
         <>
           <div className="overflow-x-auto border-t border-border">
             <table className="w-full border-separate border-spacing-0 text-[13px]">
-              <thead className="bg-table-head">
+              <thead className="bg-subtle">
                 <tr className="text-[11px] font-semibold tracking-wider text-muted uppercase">
-                  <th className="sticky left-0 z-10 min-w-[150px] bg-table-head px-3 py-2 text-left font-semibold sm:min-w-[230px]">
+                  <th className="sticky left-0 z-10 min-w-[150px] bg-subtle px-3 py-2 text-left font-semibold sm:min-w-[230px]">
                     Location
                   </th>
                   <th className="px-3 py-2 text-right font-semibold whitespace-nowrap" title={figureTitle}>
@@ -307,7 +307,7 @@ function UsageMatrix<L extends MatrixLocation>({
                   const figure = rule.figure(loc);
                   return (
                     <tr key={loc.id} className="group">
-                      <td className="sticky left-0 z-10 border-t border-border bg-card px-3 py-2 align-top group-hover:bg-row-hover">
+                      <td className="sticky left-0 z-10 border-t border-border bg-card px-3 py-2 align-top group-hover:bg-hover">
                         <div className="font-semibold text-ink">{loc.name}</div>
                         <div className="text-xs text-muted">
                           {loc.region}
@@ -317,7 +317,7 @@ function UsageMatrix<L extends MatrixLocation>({
                       </td>
                       <td
                         title={figureCellTitle?.(loc)}
-                        className="border-t border-border px-3 py-2 text-right align-top font-mono tabular-nums whitespace-nowrap group-hover:bg-row-hover"
+                        className="border-t border-border px-3 py-2 text-right align-top font-mono tabular-nums whitespace-nowrap group-hover:bg-hover"
                       >
                         {figure === null ? (
                           <span className="text-muted">—</span>
@@ -326,7 +326,7 @@ function UsageMatrix<L extends MatrixLocation>({
                         )}
                       </td>
                       {quality && (
-                        <td className="border-t border-border px-3 py-2 align-top whitespace-nowrap group-hover:bg-row-hover">
+                        <td className="border-t border-border px-3 py-2 align-top whitespace-nowrap group-hover:bg-hover">
                           <QualityCell q={quality[loc.id]} />
                         </td>
                       )}
@@ -338,7 +338,7 @@ function UsageMatrix<L extends MatrixLocation>({
                             key={c.start}
                             title={title}
                             style={cellStyle(c, loc, rule)}
-                            className="border-t border-l border-white px-2 py-2 text-right align-top font-mono tabular-nums whitespace-nowrap"
+                            className="border-t border-l border-card px-2 py-2 text-right align-top font-mono tabular-nums whitespace-nowrap"
                           >
                             {link ? (
                               <Link href={link} aria-label={title} className="hover:underline">

@@ -78,7 +78,7 @@ export default function InstructionView() {
                   </Text>
                   <Text style={{ fontSize: 16, color: colors.muted }}>{a.asset_type_name}</Text>
                 </View>
-                <View style={{ borderRadius: 6, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: done ? colors.done : colors.blue }}>
+                <View style={{ borderRadius: 6, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: done ? colors.successSolid : colors.infoSolid }}>
                   <Text style={{ color: colors.white, fontSize: 16, fontWeight: "600" }}>{done ? "Done" : "Inspect"}</Text>
                 </View>
               </Row>

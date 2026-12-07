@@ -46,7 +46,7 @@ export function StatusPill({ status }: { status: ResultStatus }) {
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
-      style={style ? { background: style.bg, color: style.text } : { background: "rgba(0,0,0,.04)", color: "var(--color-muted)" }}
+      style={style ? { background: style.bg, color: style.text } : { background: "var(--ds-neutral-bg)", color: "var(--ds-muted)" }}
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: style?.swatch ?? "#9aa3b5" }} />
       {STATUS_LABELS[status]}

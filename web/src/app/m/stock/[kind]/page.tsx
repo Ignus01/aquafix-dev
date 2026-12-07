@@ -38,7 +38,7 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
   return (
     <>
       <Header title={kind === "loads" ? "Intakes" : cfg.plural} backHref="/m/stock" />
-      <div className="flex-1 bg-white">
+      <div className="flex-1 bg-card">
         {docs.length === 0 ? (
           <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No {cfg.plural.toLowerCase()} yet</Empty>
         ) : (
@@ -61,14 +61,14 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
                 subtitle = areaName.get(d.storage_area_id) ?? "";
               }
               return (
-                <li key={d.id} className="border-b border-[#e6e8f0]">
-                  <Link href={`/m/stock/${kind}/${d.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#eef0fb]">
+                <li key={d.id} className="border-b border-border">
+                  <Link href={`/m/stock/${kind}/${d.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-[21px] font-semibold">{docNumber(kind, d.reference)}</span>
                         <span className="text-[17px]">{when}</span>
                       </div>
-                      {subtitle && <div className="truncate text-[17px] text-[#5b6480]">{subtitle}</div>}
+                      {subtitle && <div className="truncate text-[17px] text-muted">{subtitle}</div>}
                       {d.comment && <div className="truncate text-[17px]">{d.comment}</div>}
                     </div>
                     <ChevronRightIcon className="h-5 w-5 shrink-0" />
@@ -82,7 +82,7 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
       {canDoc(roles, kind, "create") && (
         <Link
           href={`/m/stock/${kind}/new`}
-          className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-[#2fa43f] px-6 text-[19px] font-semibold text-white shadow-lg shadow-[#2fa43f]/30 transition active:scale-95"
+          className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-[19px] font-semibold text-on-primary shadow-dialog transition active:scale-95"
         >
           <PlusIcon className="h-5 w-5" />
           New

@@ -47,13 +47,13 @@ export default function OnHand() {
               <Text style={{ fontSize: 19, fontWeight: "600", color: colors.ink }}>{r.item_name ?? "—"}</Text>
               {r.item_code ? <Text style={{ fontSize: 15, color: colors.muted }}>{r.item_code}</Text> : null}
               {r.next_expiry ? (
-                <Text style={{ fontSize: 15, color: r.next_expiry < today ? "#d92d20" : colors.muted, fontWeight: r.next_expiry < today ? "600" : "400" }}>
+                <Text style={{ fontSize: 15, color: r.next_expiry < today ? colors.danger : colors.muted, fontWeight: r.next_expiry < today ? "600" : "400" }}>
                   {r.next_expiry < today ? "Expired " : "Next expiry "}
                   {String(r.next_expiry).slice(0, 10)}
                 </Text>
               ) : null}
             </View>
-            <Text style={{ fontSize: 21, fontWeight: "600", color: r.qty < 0 ? "#d92d20" : colors.ink }}>{plain(r.qty)}</Text>
+            <Text style={{ fontSize: 21, fontWeight: "600", color: r.qty < 0 ? colors.danger : colors.ink }}>{plain(r.qty)}</Text>
           </Row>
         )}
       />

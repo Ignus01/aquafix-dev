@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Offline · AquaFix</title>
 <style>
-  body{margin:0;font-family:system-ui,sans-serif;background:#f8f8f8;color:#0b1426;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
-  h1{font-size:20px;margin:0 0 8px} p{margin:0 0 20px;color:#555}
-  button{background:#000;color:#fff;border:0;border-radius:8px;padding:12px 24px;font-size:16px}
+  /* Design-system colours (design/tokens.mjs), inlined: this page is served from the cache offline. */
+  :root{color-scheme:light dark;--page:#f4f6f9;--ink:#141a33;--muted:#5b6480;--primary:#0b6e86;--on-primary:#fff}
+  @media (prefers-color-scheme:dark){:root{--page:#0b1020;--ink:#e7eaf3;--muted:#a3abc2;--primary:#6cc3da;--on-primary:#062631}}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--page);color:var(--ink);display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
+  h1{font-size:22px;margin:0 0 8px} p{margin:0 0 24px;color:var(--muted);font-size:17px;line-height:24px}
+  button{background:var(--primary);color:var(--on-primary);border:0;border-radius:12px;min-height:50px;padding:12px 28px;font-size:17px;font-weight:600}
 </style>
 </head>
 <body>

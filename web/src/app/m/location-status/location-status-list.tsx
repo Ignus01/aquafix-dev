@@ -14,16 +14,16 @@ export function LocationStatusList({ locations }: { locations: LocationStatusRow
   }, [locations, query]);
 
   return (
-    <div className="flex flex-1 flex-col bg-white">
+    <div className="flex flex-1 flex-col bg-card">
       <SearchBox value={query} onChange={setQuery} placeholder="Search Location" />
       <ul>
         {rows.map((l) => (
-          <li key={l.location_id} className="flex items-center gap-4 border-b border-[#e6e8f0] px-4 py-4">
+          <li key={l.location_id} className="flex items-center gap-4 border-b border-border px-4 py-4">
             <PinIcon className="h-5 w-5 shrink-0" />
             <span className="flex-1 text-[22px]">{l.name}</span>
             <span
               className={`rounded-[6px] px-3 py-1 text-[20px] font-semibold text-white ${
-                l.is_operational ? "bg-[#3bb54a]" : "bg-[#e5384b]"
+                l.is_operational ? "bg-success-solid" : "bg-danger-solid"
               }`}
             >
               {l.is_operational ? "On" : "Off"}
@@ -33,7 +33,7 @@ export function LocationStatusList({ locations }: { locations: LocationStatusRow
             </Link>
           </li>
         ))}
-        {rows.length === 0 && <li className="px-4 py-6 text-[18px] text-[#5b6480]">No locations found.</li>}
+        {rows.length === 0 && <li className="px-4 py-6 text-[18px] text-muted">No locations found.</li>}
       </ul>
     </div>
   );

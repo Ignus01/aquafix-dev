@@ -39,43 +39,45 @@ export function IncidentList({
   return (
     <div className="flex flex-1 flex-col">
       <SearchBox value={query} onChange={setQuery} placeholder="Search Location, Incident Type or Comment" />
-      <label className="flex items-center gap-3 px-5 py-2 text-[17px]">
-        <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} className="h-5 w-5" />
-        Only my incidents
-      </label>
+      <div className="flex items-center justify-between px-4 pb-1">
+        <label className="flex min-h-12 items-center gap-3 px-1 text-field">
+          <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} className="h-6 w-6 accent-primary" />
+          Only my incidents
+        </label>
+        <span className="text-[15px] text-muted">{rows.length} shown</span>
+      </div>
       {rows.length === 0 ? (
         <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No incidents</Empty>
       ) : (
-        <ul>
+        <ul className={canCreate ? "pb-24" : undefined}>
           {rows.map((i) => (
-            <li key={i.id} className="border-b border-[#e6e8f0]">
-              <Link href={`/m/incidents/${i.reference}`} className="block px-4 py-3 active:bg-[#eef0fb]">
+            <li key={i.id} className="border-b border-border bg-card">
+              {/* What, where and how far along first; who and the note after. */}
+              <Link href={`/m/incidents/${i.reference}`} className="block px-4 py-3.5 active:bg-hover">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-3 text-[21px]">
-                      <FileIcon className="h-5 w-5 shrink-0" />
-                      <span className="truncate">{i.incident_type.name}</span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-3 text-[21px]">
-                      <UserIcon className="h-5 w-5 shrink-0" />
-                      <span className="truncate">{i.created_by_name ?? "—"}</span>
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <div className="flex items-center justify-end gap-2 text-[19px]">
-                      {shortDateTime(i.incident_date, timeZone)}
-                      <ClockIcon className="h-5 w-5" />
-                    </div>
-                    <div className="mt-1">
-                      <StatusPill status={i.status} label={STATUS_LABELS[i.status]} />
-                    </div>
-                  </div>
+                  <span className="flex min-w-0 items-center gap-2.5 text-field-title font-semibold">
+                    <FileIcon className="h-5 w-5 shrink-0 text-muted" />
+                    <span className="truncate">{i.incident_type.name}</span>
+                  </span>
+                  <StatusPill status={i.status} label={STATUS_LABELS[i.status]} />
                 </div>
-                <div className="mt-1 text-[16px] font-semibold text-[#5b6480] uppercase">{i.location.name}</div>
-                <div className="mt-1 flex items-start gap-3 text-[21px] leading-snug">
-                  <CommentIcon className="mt-1.5 h-5 w-5 shrink-0" />
-                  <span>{i.comment}</span>
+                <div className="mt-1 flex items-center justify-between gap-3 text-[15px] text-muted">
+                  <span className="truncate font-semibold tracking-wide uppercase">{i.location.name}</span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <ClockIcon className="h-4 w-4" />
+                    {shortDateTime(i.incident_date, timeZone)}
+                  </span>
                 </div>
+                <div className="mt-2 flex items-center gap-2.5 text-field">
+                  <UserIcon className="h-5 w-5 shrink-0 text-muted" />
+                  <span className="truncate">{i.created_by_name ?? "—"}</span>
+                </div>
+                {i.comment && (
+                  <div className="mt-1.5 flex items-start gap-2.5 text-field leading-snug text-muted">
+                    <CommentIcon className="mt-1 h-5 w-5 shrink-0" />
+                    <span className="line-clamp-2">{i.comment}</span>
+                  </div>
+                )}
               </Link>
             </li>
           ))}
@@ -84,7 +86,7 @@ export function IncidentList({
       {canCreate && (
         <Link
           href="/m/incidents/new"
-          className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-[#2fa43f] px-6 text-[19px] font-semibold text-white shadow-lg shadow-[#2fa43f]/30 transition active:scale-95"
+          className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-[19px] font-semibold text-on-primary shadow-dialog transition active:scale-95"
         >
           <PlusIcon className="h-5 w-5" />
           New

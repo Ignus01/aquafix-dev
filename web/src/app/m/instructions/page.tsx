@@ -17,7 +17,7 @@ export default async function InstructionsPage() {
   return (
     <>
       <Header title="Instructions" backHref="/m" />
-      <div className="flex-1 bg-white">
+      <div className="flex-1 bg-card">
         {instructions.length === 0 ? (
           <Empty icon={<ClipboardCheckIcon className="h-6 w-6 shrink-0" />}>No open instructions</Empty>
         ) : (
@@ -25,13 +25,13 @@ export default async function InstructionsPage() {
             {instructions.map((i) => {
               const overdue = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(i.required_completed_date)) < today;
               return (
-                <li key={i.id} className="border-b border-[#e6e8f0]">
-                  <Link href={`/m/instructions/${i.legacy_uid}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#eef0fb]">
+                <li key={i.id} className="border-b border-border">
+                  <Link href={`/m/instructions/${i.legacy_uid}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[21px] font-semibold">{i.name}</div>
-                      {i.comment && <div className="truncate text-[17px] text-[#5b6480]">{i.comment}</div>}
+                      {i.comment && <div className="truncate text-[17px] text-muted">{i.comment}</div>}
                       <div className="mt-1 flex items-center justify-between text-[17px]">
-                        <span className={overdue ? "font-semibold text-[#d92d20]" : ""}>
+                        <span className={overdue ? "font-semibold text-danger" : ""}>
                           Due {shortDate(i.required_completed_date, timeZone)}
                         </span>
                         <span>

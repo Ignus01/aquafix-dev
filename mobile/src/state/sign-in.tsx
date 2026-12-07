@@ -94,7 +94,7 @@ export function SignIn({
             <Input value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" onSubmitEditing={submit} />
           </View>
           <Button title={busy ? "Signing in…" : "Sign in"} onPress={submit} disabled={busy} />
-          <Text style={{ textAlign: "center", color: colors.subtle, marginTop: 24 }}>Version {APP_VERSION}</Text>
+          <Text style={{ textAlign: "center", color: colors.faint, marginTop: 24 }}>Version {APP_VERSION}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

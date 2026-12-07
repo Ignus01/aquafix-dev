@@ -52,7 +52,7 @@ export default function Services() {
                   {SERVICE_TYPE_LABELS[s.service_type] ?? s.service_type}
                   {s.supplier_name ? ` · ${s.supplier_name}` : ""}
                 </Text>
-                <Text style={{ marginTop: 2, fontSize: 17, color: overdue ? colors.red : colors.ink, fontWeight: overdue ? "600" : "400" }}>
+                <Text style={{ marginTop: 2, fontSize: 17, color: overdue ? colors.danger : colors.ink, fontWeight: overdue ? "600" : "400" }}>
                   Due {shortDate(s.due_date, timeZone)}
                 </Text>
               </View>

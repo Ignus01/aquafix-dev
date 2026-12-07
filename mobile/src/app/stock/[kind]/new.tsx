@@ -204,11 +204,11 @@ export default function NewStockDoc() {
           {lineCfg && (
             <View style={{ marginTop: 20 }}>
               {lines.length > 0 && (
-                <View style={{ marginBottom: 12, borderRadius: 8, borderWidth: 1, borderColor: "#dfe2e8", backgroundColor: colors.white }}>
+                <View style={{ marginBottom: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white }}>
                   {lines.map((l, idx) => (
                     <View
                       key={l.key}
-                      style={{ flexDirection: "row", gap: 12, padding: 10, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: "#dfe2e8" }}
+                      style={{ flexDirection: "row", gap: 12, padding: 10, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}
                     >
                       <View style={{ flex: 1 }}>
                         {lineCfg.fields

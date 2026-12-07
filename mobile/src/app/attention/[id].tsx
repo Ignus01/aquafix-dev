@@ -126,14 +126,14 @@ export default function AttentionItem() {
         <View style={{ backgroundColor: colors.white, borderRadius: 10, padding: 12, gap: 8 }}>
           <Text style={{ fontSize: 16, fontWeight: "600", color: colors.muted }}>THE SERVER SAID</Text>
           {m.kind === "error" ? (
-            <Text style={{ fontSize: 18, color: colors.redText }}>
+            <Text style={{ fontSize: 18, color: colors.danger }}>
               {m.message}
               {"\n"}
               <Text style={{ fontSize: 14, color: colors.muted }}>({m.code})</Text>
             </Text>
           ) : (
             m.messages.map((x, i) => (
-              <Text key={i} style={{ fontSize: 18, color: colors.redText }}>
+              <Text key={i} style={{ fontSize: 18, color: colors.danger }}>
                 • {x.message}
               </Text>
             ))

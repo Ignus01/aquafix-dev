@@ -156,7 +156,7 @@ export function InvoiceView({ detail, timeZone }: { detail: InvoiceDetail; timeZ
               <span className="ml-2 font-mono text-xs text-muted">{line.asset_code}</span>
               <span
                 className={`ml-3 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                  line.meter === "treated" ? "bg-primary/10 text-primary" : "bg-black/[.04] text-muted"
+                  line.meter === "treated" ? "bg-primary/10 text-primary" : "bg-neutral-bg text-muted"
                 }`}
               >
                 {billingMeterLabel(line.meter)}
@@ -279,7 +279,7 @@ function ReadingCard({
 
   return (
     <div className="flex gap-4 rounded-control border border-border p-3">
-      <div className="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-control bg-table-head">
+      <div className="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-control bg-subtle">
         {url ? (
           <a href={url} target="_blank" rel="noreferrer" className="h-full w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}

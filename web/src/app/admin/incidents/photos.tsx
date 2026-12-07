@@ -97,7 +97,7 @@ export function PhotoPicker({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="flex h-[34px] items-center gap-1.5 rounded-control border border-border bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-black/[.03] disabled:opacity-60"
+          className="flex h-[34px] items-center gap-1.5 rounded-control border border-border bg-card px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-ink/[.03] disabled:opacity-60"
         >
           <CameraIcon className="h-4 w-4" />
           Add photo{count > 0 && <span className="text-muted">({count})</span>}
@@ -124,13 +124,13 @@ export function PhotoPicker({
           {images.map((image) => (
             <div
               key={image.key}
-              className="relative aspect-square overflow-hidden rounded-control border border-border bg-table-head"
+              className="relative aspect-square overflow-hidden rounded-control border border-border bg-subtle"
             >
               {image.thumb_url && (
                 <Img src={image.thumb_url} alt="Incident photo" className="h-full w-full object-cover" />
               )}
               {image.uploading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs font-medium text-muted">
+                <div className="absolute inset-0 flex items-center justify-center bg-card/70 text-xs font-medium text-muted">
                   Uploading…
                 </div>
               )}
@@ -144,7 +144,7 @@ export function PhotoPicker({
                   type="button"
                   onClick={() => remove(image)}
                   aria-label="Remove photo"
-                  className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
+                  className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-ink/80"
                 >
                   <XIcon className="h-3.5 w-3.5" />
                 </button>
@@ -204,7 +204,7 @@ export function Gallery({
             key={image.id}
             type="button"
             onClick={() => setOpen(image)}
-            className={`overflow-hidden rounded-control border border-border bg-table-head transition-opacity hover:opacity-90 ${
+            className={`overflow-hidden rounded-control border border-border bg-subtle transition-opacity hover:opacity-90 ${
               small ? "h-16 w-16" : "aspect-square"
             }`}
           >

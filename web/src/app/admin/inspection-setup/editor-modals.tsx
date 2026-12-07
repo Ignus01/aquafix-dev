@@ -217,7 +217,7 @@ export function FeedbackModal({
           }}
         />
         {autoCreate && (
-          <div className="flex flex-col gap-3 rounded-control bg-table-head p-3">
+          <div className="flex flex-col gap-3 rounded-control bg-subtle p-3">
             <p className="text-[13px] text-muted">
               If the number of retries exceeds the maximum then an incident will be logged
               for the selected Incident Type.

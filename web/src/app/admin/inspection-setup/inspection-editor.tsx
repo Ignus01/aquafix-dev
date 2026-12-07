@@ -560,7 +560,7 @@ export function InspectionEditor({
                   return (
                     <li
                       key={a.key}
-                      className="flex h-[30px] items-center gap-1.5 rounded-full border border-border bg-table-head pr-1.5 pl-3 text-[13px] text-ink"
+                      className="flex h-[30px] items-center gap-1.5 rounded-full border border-border bg-subtle pr-1.5 pl-3 text-[13px] text-ink"
                     >
                       {at?.name ?? "Unknown asset type"}
                       {at && !at.active && (
@@ -574,7 +574,7 @@ export function InspectionEditor({
                               allocations: draft.allocations.filter((x) => x.key !== a.key),
                             })
                           }
-                          className="rounded-full p-1 text-muted transition-colors hover:bg-black/[.06] hover:text-danger"
+                          className="rounded-full p-1 text-muted transition-colors hover:bg-ink/[.06] hover:text-danger"
                         >
                           <XIcon className="h-3 w-3" />
                         </button>
@@ -607,7 +607,7 @@ export function InspectionEditor({
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-table-head">
+                    <tr className="bg-subtle">
                       <th className={`${tableHeadCellClass} w-20`}>Order</th>
                       <th className={tableHeadCellClass}>Name</th>
                       <th className={`${tableHeadCellClass} w-28`}>Images</th>
@@ -717,7 +717,7 @@ export function InspectionEditor({
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-table-head">
+                    <tr className="bg-subtle">
                       <th className={`${tableHeadCellClass} w-32`}>Lower limit</th>
                       <th className={`${tableHeadCellClass} w-28`}>Upper limit</th>
                       <th className={`${tableHeadCellClass} w-24`}>Images</th>
@@ -940,7 +940,7 @@ function IconButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="rounded-control p-1 text-muted transition-colors hover:bg-black/[.05] hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
+      className="rounded-control p-1 text-muted transition-colors hover:bg-ink/[.05] hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
     >
       {children}
     </button>

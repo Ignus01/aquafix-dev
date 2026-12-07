@@ -33,10 +33,10 @@ export default function StockHome() {
               alignItems: "center",
               gap: 8,
               borderRadius: 18,
-              backgroundColor: pressed ? colors.pressed : colors.white,
+              backgroundColor: pressed ? colors.hover : colors.white,
               paddingVertical: 20,
               borderWidth: 1,
-              borderColor: colors.line,
+              borderColor: colors.divider,
             })}
           >
             <Ionicons name="cube-outline" size={60} color={colors.ink} />
@@ -51,10 +51,10 @@ export default function StockHome() {
             alignItems: "center",
             gap: 8,
             borderRadius: 18,
-            backgroundColor: pressed ? colors.pressed : colors.white,
+            backgroundColor: pressed ? colors.hover : colors.white,
             paddingVertical: 20,
             borderWidth: 1,
-            borderColor: colors.line,
+            borderColor: colors.divider,
           })}
         >
           <Ionicons name="layers-outline" size={60} color={colors.ink} />
@@ -69,10 +69,10 @@ export default function StockHome() {
               alignItems: "center",
               gap: 8,
               borderRadius: 18,
-              backgroundColor: pressed ? colors.pressed : colors.white,
+              backgroundColor: pressed ? colors.hover : colors.white,
               paddingVertical: 20,
               borderWidth: 1,
-              borderColor: colors.line,
+              borderColor: colors.divider,
             })}
           >
             <Ionicons name={t.icon} size={60} color={colors.ink} />

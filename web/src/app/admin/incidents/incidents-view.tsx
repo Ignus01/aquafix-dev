@@ -195,7 +195,7 @@ export function LocationStatusList({
                 type="button"
                 onClick={() => setExpanded(isOpen ? null : loc.location_id)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-row-hover"
+                className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-hover"
               >
                 <ChevronRightIcon
                   className={`h-4 w-4 shrink-0 text-muted transition-transform ${isOpen ? "rotate-90" : ""}`}
@@ -214,7 +214,7 @@ export function LocationStatusList({
                 )}
               </button>
               {isOpen && (
-                <div className="bg-table-head px-4 py-3 md:pl-11">
+                <div className="bg-subtle px-4 py-3 md:pl-11">
                   {open.length === 0 ? (
                     <p className="text-[13px] text-muted">{loc.name} is Operational.</p>
                   ) : (

@@ -41,7 +41,7 @@ export default async function InstructionPage(props: PageProps<"/admin/inspectio
           backOffice && (
             <Link
               href={`/admin/inspections/instructions/${instruction.legacy_uid}/report`}
-              className="flex h-[38px] items-center rounded-control border border-border bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-black/[.02]"
+              className="flex h-[38px] items-center rounded-control border border-border bg-card px-4 text-sm font-medium text-ink transition-colors hover:bg-ink/[.02]"
             >
               Report (PDF)
             </Link>

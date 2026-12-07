@@ -30,13 +30,13 @@ export default function NeedsAttention() {
               onPress={() => router.push({ pathname: "/attention/[id]", params: { id: item.id } })}
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >
-              <Ionicons name="alert-circle" size={24} color={colors.orange} />
+              <Ionicons name="alert-circle" size={24} color={colors.warningSolid} />
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                   <Text style={{ fontSize: 19, fontWeight: "600", color: colors.ink }}>{COMMAND_LABELS[item.command] ?? item.command}</Text>
                   <Text style={{ fontSize: 15, color: colors.muted }}>{shortDateTime(item.failed_at, timeZone)}</Text>
                 </View>
-                <Text numberOfLines={2} style={{ fontSize: 16, color: colors.redText }}>
+                <Text numberOfLines={2} style={{ fontSize: 16, color: colors.danger }}>
                   {attentionSummary(m)}
                 </Text>
               </View>

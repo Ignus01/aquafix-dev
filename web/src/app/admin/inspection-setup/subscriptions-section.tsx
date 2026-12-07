@@ -132,7 +132,7 @@ export function SubscriptionsSection({
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-table-head">
+            <tr className="bg-subtle">
               <th className={tableHeadCellClass}>Name</th>
               <th className={tableHeadCellClass}>Email</th>
               <th className={tableHeadCellClass}>Changed</th>

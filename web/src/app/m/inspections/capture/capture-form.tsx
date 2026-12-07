@@ -17,7 +17,7 @@ import { PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { shortDateTime } from "../../format";
 import { CameraIcon, InfoIcon, PinIcon } from "../../icons";
-import { ErrorLine, FormFooter, mBtnGreen, mBtnLight, mInput } from "../../ui";
+import { ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput } from "../../ui";
 
 const BUCKET = "inspection-images";
 
@@ -145,32 +145,32 @@ export function CaptureForm({
 
   return (
     <div className="flex-1 pb-[88px]">
-      <div className="flex items-center gap-3 px-4 pt-3 text-[20px] font-semibold text-[#5b6480] uppercase">
-        <PinIcon className="h-5 w-5 text-[#0b1426]" />
+      <div className="flex items-center gap-3 px-4 pt-3 text-[20px] font-semibold text-muted uppercase">
+        <PinIcon className="h-5 w-5 text-ink" />
         {context.asset.location.name}
       </div>
 
       <div className="grid grid-cols-[1fr_1fr] gap-4 px-4 pt-2">
         <div>
           <label className="mb-1.5 block text-[19px] font-semibold">Asset</label>
-          <div className="rounded-[8px] border border-[#dfe2e8] bg-[#f0f1f4] px-3.5 py-3.5 text-[19px]">{context.asset.name}</div>
+          <div className="rounded-[8px] border border-border bg-sunken px-3.5 py-3.5 text-[19px]">{context.asset.name}</div>
         </div>
         <div>
           <label className="mb-1.5 block text-[19px] font-semibold">Inspection Date</label>
-          <div className="rounded-[8px] border border-[#dfe2e8] bg-[#f0f1f4] px-3 py-2 text-center text-[18px] leading-tight">
+          <div className="rounded-[8px] border border-border bg-sunken px-3 py-2 text-center text-[18px] leading-tight">
             {shortDateTime(context.activity?.inspection_date ?? openedAt, timeZone)}
           </div>
         </div>
       </div>
       {context.instruction && (
-        <p className="px-4 pt-3 text-[16px] text-[#5b6480]">Instruction: {context.instruction.name}</p>
+        <p className="px-4 pt-3 text-[16px] text-muted">Instruction: {context.instruction.name}</p>
       )}
 
-      {error && <p className="mx-4 mt-3 rounded-[8px] bg-[#fdedec] px-3 py-2 text-[16px] text-[#b42318]">{error}</p>}
+      {error && <p className="mx-4 mt-3 rounded-[8px] bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
-      <div className="mt-4 bg-white">
+      <div className="mt-4 bg-card">
         {values.length === 0 && (
-          <p className="border-y border-[#e6e8f0] px-4 py-6 text-[17px] text-[#5b6480]">
+          <p className="border-y border-border px-4 py-6 text-[17px] text-muted">
             No inspections are allocated to {context.asset.asset_type.name}. You can still save this inspection.
           </p>
         )}
@@ -189,10 +189,10 @@ export function CaptureForm({
       </div>
 
       <FormFooter>
-        <button type="button" className={mBtnLight} disabled={isPending} onClick={() => setConfirmCancel(true)}>
+        <button type="button" className={mBtnSecondary} disabled={isPending} onClick={() => setConfirmCancel(true)}>
           Cancel
         </button>
-        <button type="button" className={mBtnGreen} disabled={isPending || uploading} onClick={save}>
+        <button type="button" className={mBtnPrimary} disabled={isPending || uploading} onClick={save}>
           {isPending ? "Saving…" : uploading ? "Uploading…" : "Save"}
         </button>
       </FormFooter>
@@ -204,7 +204,7 @@ export function CaptureForm({
           title={inspections.get(photoValue.inspection_id)!.name}
           onClose={() => setPhotosFor(null)}
           footer={
-            <button type="button" className={`${mBtnGreen} w-full`} onClick={() => setPhotosFor(null)}>
+            <button type="button" className={`${mBtnPrimary} w-full`} onClick={() => setPhotosFor(null)}>
               Save &amp; Close
             </button>
           }
@@ -217,7 +217,7 @@ export function CaptureForm({
                 setValues((prev) => prev.map((v) => (v.id === photoValue.id ? { ...v, images: fn(v.images) } : v)))
               }
             />
-            {photoValue.images.length === 0 && <p className="mt-3 text-[16px] text-[#5b6480]">No Images Taken</p>}
+            {photoValue.images.length === 0 && <p className="mt-3 text-[16px] text-muted">No Images Taken</p>}
           </div>
         </Sheet>
       )}
@@ -227,14 +227,14 @@ export function CaptureForm({
           title="Please check"
           onClose={() => setPopups([])}
           footer={
-            <button type="button" className={`${mBtnGreen} w-full`} onClick={() => setPopups([])}>
+            <button type="button" className={`${mBtnPrimary} w-full`} onClick={() => setPopups([])}>
               OK
             </button>
           }
         >
           <ul className="flex flex-col gap-3 p-4">
             {popups.map((p, i) => (
-              <li key={i} className="border-l-4 border-[#d97706] bg-white py-2 pl-3 text-[18px] whitespace-pre-line">
+              <li key={i} className="border-l-4 border-warning bg-card py-2 pl-3 text-[18px] whitespace-pre-line">
                 {p}
               </li>
             ))}
@@ -271,7 +271,7 @@ function ValueRow({
   const needsPhotos = photoCount < inspection.nr_of_images_required;
 
   return (
-    <section className={`border-y border-[#e6e8f0] px-4 py-3 ${superseded ? "bg-[#f4f4f6] opacity-80" : ""}`} style={{ marginTop: -1 }}>
+    <section className={`border-y border-border px-4 py-3 ${superseded ? "bg-sunken opacity-80" : ""}`} style={{ marginTop: -1 }}>
       <div className="grid grid-cols-[1fr_auto] items-end gap-3">
         <div>
           <div className="flex items-start justify-between gap-2">
@@ -286,11 +286,11 @@ function ValueRow({
               aria-expanded={showInfo}
               className="shrink-0"
             >
-              <InfoIcon className="h-6 w-6 text-black" />
+              <InfoIcon className="h-6 w-6 text-ink" />
             </button>
           </div>
-          {showInfo && <p className="mt-1 text-[16px] text-[#5b6480]">{inspection.description || "NA"}</p>}
-          {superseded && <p className="mt-1 text-[14px] font-medium text-[#a4570a]">Earlier attempt — kept for the record.</p>}
+          {showInfo && <p className="mt-1 text-[16px] text-muted">{inspection.description || "NA"}</p>}
+          {superseded && <p className="mt-1 text-[14px] font-medium text-warning">Earlier attempt — kept for the record.</p>}
 
           <div className="mt-2">
             {inspection.value_type === "TEXT" && (
@@ -329,7 +329,7 @@ function ValueRow({
               <div className="flex items-center gap-2">
                 <select
                   id={inputId}
-                  className={`${mInput} bg-[#f0f1f4]`}
+                  className={`${mInput} bg-sunken`}
                   value={value.drop_down_option_id}
                   disabled={disabled}
                   onChange={(e) => onChange({ drop_down_option_id: e.target.value })}
@@ -364,7 +364,7 @@ function ValueRow({
             disabled={disabled}
             aria-label="Photos"
             className={`flex h-[72px] w-[84px] items-center justify-center rounded-[6px] text-white disabled:opacity-60 ${
-              needsPhotos ? "bg-[#0b86d8]" : "bg-[#3bb54a]"
+              needsPhotos ? "bg-info-solid" : "bg-success-solid"
             }`}
           >
             <CameraIcon className="h-8 w-8" />

@@ -52,7 +52,7 @@ export function Tooltip({ tip, width }: { tip: Tip | null; width: number }) {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute z-10 rounded-control bg-ink px-3 py-2 text-xs leading-relaxed text-white shadow-lg"
+      className="pointer-events-none absolute z-10 rounded-control bg-ink px-3 py-2 text-xs leading-relaxed text-card shadow-lg"
       style={{ left, top: Math.max(tip.y - 8, 0), width: boxWidth, transform: "translateY(-100%)" }}
     >
       <div className="mb-1 font-semibold">{tip.title}</div>
@@ -61,7 +61,7 @@ export function Tooltip({ tip, width }: { tip: Tip | null; width: number }) {
           {row.colour && (
             <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: row.colour }} />
           )}
-          <span className="flex-1 text-white/75">{row.label}</span>
+          <span className="flex-1 text-card/75">{row.label}</span>
           <span className="font-mono tabular-nums">{row.value}</span>
         </div>
       ))}
@@ -332,7 +332,7 @@ export type Segment = { key: string; label: string; value: number; colour: strin
 export function SegmentBar({ segments, ariaLabel }: { segments: Segment[]; ariaLabel: string }) {
   const total = segments.reduce((sum, s) => sum + s.value, 0);
   const visible = segments.filter((s) => s.value > 0);
-  if (!total) return <div className="h-3.5 rounded-[4px] bg-table-head" aria-label={ariaLabel} />;
+  if (!total) return <div className="h-3.5 rounded-[4px] bg-subtle" aria-label={ariaLabel} />;
   return (
     <div className="flex h-3.5 w-full gap-[2px]" role="img" aria-label={ariaLabel}>
       {visible.map((s, i) => (

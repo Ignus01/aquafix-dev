@@ -156,7 +156,7 @@ export function SchedulesPanel({
             <button
               type="button"
               onClick={() => setHolidaysOpen(true)}
-              className="flex h-[38px] items-center rounded-control border border-border bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:bg-black/[.02]"
+              className="flex h-[38px] items-center rounded-control border border-border bg-card px-3.5 text-sm font-medium text-ink transition-colors hover:bg-ink/[.02]"
             >
               Public holidays
             </button>
