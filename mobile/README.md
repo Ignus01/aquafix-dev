@@ -50,6 +50,8 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleRelease
 ```
 
+Client (production) APK: same commands with `APP_ENV=production`. It is signed with the release key by `plugins/with-release-signing.js`, which reads the keystore path, alias and passwords from `~/.aquafix/signing/signing.properties` (or the file named by `AQUAFIX_SIGNING_PROPERTIES`). Neither the keystore nor that file is ever committed. Production builds fail without it; staging builds fall back to the debug key. Every update must be signed with the same key and have a higher `versionCode`, or phones refuse to install it over the old one.
+
 Checks:
 
 ```bash

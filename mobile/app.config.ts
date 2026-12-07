@@ -64,6 +64,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-image",
     // Windows: keep native object paths under ninja's 260-character limit.
     "./plugins/with-cmake-object-path-max",
+    // Release key from outside the repo; required for production builds.
+    ["./plugins/with-release-signing", { required: APP_ENV === "production" }],
   ],
   extra: {
     appEnv: APP_ENV,
