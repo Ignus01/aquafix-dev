@@ -27,7 +27,7 @@ with params as (
 capture_user as (
   select p.user_id
   from params p
-  where p.user_id in (select user_id from public.user_masterdata_roles where role in ('system_admin', 'admin', 'user'))
+  where p.user_id in (select user_id from public.user_masterdata_roles where role not in ('viewer', 'usermanagement_admin'))
 ),
 
 -- id is text: my_roles makes its own (user_id:role).
