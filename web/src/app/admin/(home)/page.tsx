@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { requireRole } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { WORK_HOME, isWorkOnly, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayInZone } from "@/lib/inspections/dates";
 import { addDays, isYmd } from "@/lib/dashboard/format";
@@ -123,6 +124,9 @@ export default async function HomePage(props: PageProps<"/admin">) {
     props.searchParams,
     supabase.rpc("app_time_zone"),
   ]);
+
+  // The `user` role only has the Work section: no dashboard.
+  if (isWorkOnly(roles)) redirect(WORK_HOME);
 
   // Logger data is readable by system admins only, water usage by system
   // admins and admins (RLS).

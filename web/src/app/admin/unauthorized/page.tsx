@@ -4,8 +4,7 @@ export default function UnauthorizedPage() {
       <div className="text-center">
         <h1 className="mb-2 text-xl font-bold text-ink">Not authorized</h1>
         <p className="text-sm text-muted">
-          Your account doesn&apos;t have the system_admin role required for
-          this page.
+          Your account doesn&apos;t have access to this page.
         </p>
       </div>
     </div>

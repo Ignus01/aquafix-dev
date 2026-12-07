@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { BACK_OFFICE_ROLES, requireRole } from "@/lib/auth";
 import { withChanged } from "@/lib/grid/changed";
 import { PageHeader } from "../page-header";
 import {
@@ -17,7 +17,7 @@ import { MasterdataTabs, type TabKey } from "./tabs-client";
 const TAB_KEYS: TabKey[] = ["asset", "asset_type", "location", "organisation", "region", "grading"];
 
 export default async function MasterdataPage(props: PageProps<"/admin/masterdata">) {
-  const roles = await requireRole(["system_admin", "admin", "user", "viewer"]);
+  const roles = await requireRole(BACK_OFFICE_ROLES);
   const { tab: tabParam } = await props.searchParams;
   const initialTab = TAB_KEYS.find((t) => t === tabParam);
 
