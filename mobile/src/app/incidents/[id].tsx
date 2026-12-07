@@ -1,7 +1,6 @@
 // Incident detail (web/src/app/m/incidents/[reference]/incident-detail.tsx):
 // type, status, location, comment, photos, notes oldest first. Start /
 // Complete and Add Note work offline. ?attention=… re-opens a rejected note.
-import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync, useQuery } from "@powersync/react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -14,9 +13,10 @@ import { shortDateTime } from "../../domain/dates";
 import { canAddNote, canAdvanceStatus } from "../../domain/permissions";
 import { discardFreshPhotos, type FormPhoto, payloadToFormPhotos } from "../../photos/photos";
 import { useApp } from "../../state/app-context";
-import { Button, ConfirmDialog, Empty, ErrorLine, Header, HomeBar, Input, Screen, Sheet, StatusPill } from "../../ui/components";
+import { Button, ConfirmDialog, Empty, ErrorLine, Header, HomeBar, Input, Label, RecordId, Screen, Section, Sheet, StatusPill } from "../../ui/components";
+import { FadeIn } from "../../ui/motion";
 import { FullImage, PhotoSheet, Thumb } from "../../ui/photo-sheet";
-import { colors } from "../../ui/theme";
+import { colors, type } from "../../ui/theme";
 
 type Img = { id: string; incident_id: string | null; incident_note_id: string | null; storage_path: string; thumb_uri: string | null };
 
@@ -144,7 +144,7 @@ export default function IncidentDetail() {
 
   const gallery = (list: Img[]) =>
     list.length > 0 && (
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
         {list.map((img) => (
           <Thumb key={img.id} photo={{ thumbUri: img.thumb_uri }} size={80} onPress={() => setViewing(img.storage_path)} />
         ))}
@@ -155,19 +155,29 @@ export default function IncidentDetail() {
     <Screen>
       <Header title={incident.reference ? `Incident ${incident.reference}` : "Incident"} back />
       <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
-        <View style={{ backgroundColor: colors.white, padding: 16 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-            <Text style={{ fontSize: 22, fontWeight: "600", color: colors.ink, flex: 1 }}>{incident.type_name}</Text>
+        <FadeIn style={{ backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, padding: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+            <Text style={{ flex: 1, ...type.fieldTitle, fontWeight: "600", color: colors.ink }} accessibilityRole="header">
+              {incident.type_name}
+            </Text>
             <StatusPill status={status} />
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}>
-            <Ionicons name="location" size={16} color={colors.ink} />
-            <Text style={{ fontSize: 17, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{incident.location_name}</Text>
+          <View style={{ marginTop: 4, flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+            <Text numberOfLines={1} style={{ flex: 1, ...type.fieldMeta, fontWeight: "600", letterSpacing: 0.45, textTransform: "uppercase", color: colors.muted }}>
+              {incident.location_name}
+            </Text>
+            <Text style={{ ...type.fieldMeta, color: colors.muted }}>{shortDateTime(incident.incident_date, timeZone)}</Text>
           </View>
-          <Text style={{ marginTop: 4, fontSize: 16, color: colors.muted }}>
-            {incident.created_by_name ?? "—"} · {shortDateTime(incident.incident_date, timeZone)}
+          <Text style={{ marginTop: 6, ...type.field, color: colors.ink }}>
+            {incident.created_by_name ?? "—"}
+            {incident.reference !== null ? (
+              <>
+                {" · "}
+                <RecordId>{incident.reference}</RecordId>
+              </>
+            ) : null}
           </Text>
-          <Text style={{ marginTop: 12, fontSize: 20, color: colors.ink }}>{incident.comment}</Text>
+          {!!incident.comment && <Text style={{ marginTop: 12, ...type.field, color: colors.ink }}>{incident.comment}</Text>}
           {gallery(images.filter((i) => i.incident_id === incident.id))}
           <ErrorLine>{error}</ErrorLine>
           <View style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>
@@ -178,25 +188,23 @@ export default function IncidentDetail() {
                 onPress={() => (status === "in_progress" ? setConfirmComplete(true) : advance())}
               />
             )}
-            {canAddNote(roles, status) && <Button title="Add Note" kind="dark" disabled={captureBlocked} onPress={() => setNoteOpen(true)} />}
+            {canAddNote(roles, status) && <Button title="Add note" kind="strong" disabled={captureBlocked} onPress={() => setNoteOpen(true)} />}
           </View>
-        </View>
+        </FadeIn>
 
-        <Text style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4, fontSize: 16, fontWeight: "600", color: colors.muted, letterSpacing: 1 }}>
-          NOTES ({notes.length})
-        </Text>
-        <View style={{ backgroundColor: colors.white }}>
-          {notes.length === 0 && <Text style={{ padding: 16, fontSize: 17, color: colors.muted }}>No notes yet.</Text>}
-          {notes.map((n) => (
-            <View key={n.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, padding: 16 }}>
-              <Text style={{ fontSize: 19, color: colors.ink }}>{n.body}</Text>
-              <Text style={{ marginTop: 4, fontSize: 14, color: colors.muted }}>
+        <Section>Notes ({notes.length})</Section>
+        <FadeIn style={{ backgroundColor: colors.card, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border }}>
+          {notes.length === 0 && <Text style={{ padding: 16, ...type.field, color: colors.muted }}>No notes yet.</Text>}
+          {notes.map((n, idx) => (
+            <View key={n.id} style={[{ paddingHorizontal: 16, paddingVertical: 12 }, idx > 0 && { borderTopWidth: 1, borderTopColor: colors.divider }]}>
+              <Text style={{ ...type.field, color: colors.ink }}>{n.body}</Text>
+              <Text style={{ marginTop: 4, ...type.caption, color: colors.muted }}>
                 {n.created_by_name ?? "—"} · {shortDateTime(n.created_at, timeZone)}
               </Text>
               {gallery(images.filter((i) => i.incident_note_id === n.id))}
             </View>
           ))}
-        </View>
+        </FadeIn>
       </ScrollView>
       <HomeBar />
 
@@ -210,19 +218,22 @@ export default function IncidentDetail() {
 
       <Sheet
         open={noteOpen}
-        title="Add Note"
+        title="Add note"
         onClose={closeNote}
         footer={
-          <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-between" }}>
-            <Button title="Cancel" kind="light" onPress={closeNote} />
+          <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+            <Button title="Cancel" kind="secondary" onPress={closeNote} />
             <Button title={busy ? "Saving…" : "Save"} disabled={busy || captureBlocked} onPress={saveNote} />
           </View>
         }
       >
         <View style={{ padding: 16, gap: 16 }}>
-          <Input multiline placeholder="Note" value={body} onChangeText={setBody} />
-          <ErrorLine>{noteError}</ErrorLine>
-          <Button title={`Photos (${notePhotos.length})`} icon="camera" kind="dark" onPress={() => setNotePhotosOpen(true)} />
+          <View>
+            <Label>Note</Label>
+            <Input multiline placeholder="What happened, what was done" value={body} onChangeText={setBody} accessibilityLabel="Note" />
+            <ErrorLine>{noteError}</ErrorLine>
+          </View>
+          <Button title={`Photos (${notePhotos.length})`} icon="camera-outline" kind="secondary" onPress={() => setNotePhotosOpen(true)} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {notePhotos.map((p) => (
               <Thumb key={p.key} photo={p} size={72} />

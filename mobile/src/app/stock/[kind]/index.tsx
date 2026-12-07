@@ -1,17 +1,15 @@
 // A stock document list (web/src/app/m/stock/[kind]/page.tsx): my documents
 // dated today or in the 6 days before (future dates too), newest first.
-import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { docNumber, isStockKind, STOCK_CONFIG, TRANSFER_TYPE_LABELS } from "../../../commands/stock";
 import { dayOf, sevenDayWindowStart, shortDate, shortDateTime, toDate } from "../../../domain/dates";
 import { canDoc } from "../../../domain/permissions";
 import { useApp } from "../../../state/app-context";
-import { CardList, Empty, Header, HomeBar, NewButton, Row, Screen } from "../../../ui/components";
+import { CardList, Empty, Header, HomeBar, ListRow, NewButton, RecordId, RowNote, Screen } from "../../../ui/components";
 import { useStockOptions } from "../../../ui/stock-fields";
-import { colors } from "../../../ui/theme";
 
 type Doc = Record<string, string | number | null> & { id: string; reference: number | null; comment: string | null };
 
@@ -59,33 +57,20 @@ export default function StockList() {
           data={rows}
           keyExtractor={(d) => d.id}
           contentContainerStyle={{ paddingBottom: 96 }}
-          ListEmptyComponent={<Empty>No {cfg.plural.toLowerCase()} yet</Empty>}
+          ListEmptyComponent={<Empty icon="document-text-outline">No {cfg.plural.toLowerCase()} yet</Empty>}
           renderItem={({ item: d }) => {
             const when = cfg.dateHasTime ? shortDateTime(String(d[cfg.dateKey]), timeZone) : shortDate(String(d[cfg.dateKey]), timeZone);
             const sub = subtitle(d);
             return (
-              <Row
+              <ListRow
                 onPress={() => router.push({ pathname: "/stock/[kind]/[id]", params: { kind, id: d.id } })}
-                style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
+                title={<RecordId large>{docNumber(kind, d.reference)}</RecordId>}
+                location={sub || null}
+                time={when}
+                chevron
               >
-                <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-                    <Text style={{ fontSize: 17, fontWeight: "600", color: colors.ink }}>{docNumber(kind, d.reference)}</Text>
-                    <Text style={{ fontSize: 17, color: colors.ink }}>{when}</Text>
-                  </View>
-                  {!!sub && (
-                    <Text numberOfLines={1} style={{ fontSize: 15, color: colors.muted }}>
-                      {sub}
-                    </Text>
-                  )}
-                  {!!d.comment && (
-                    <Text numberOfLines={1} style={{ fontSize: 17, color: colors.ink }}>
-                      {d.comment}
-                    </Text>
-                  )}
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={colors.ink} />
-              </Row>
+                {!!d.comment && <RowNote>{d.comment}</RowNote>}
+              </ListRow>
             );
           }}
         />

@@ -1,15 +1,12 @@
 // Services (web/src/app/m/services/service-list.tsx): open services,
 // soonest due first, read-only.
-import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
 import { shortDate, toDate } from "../../domain/dates";
 import { SERVICE_TYPE_LABELS } from "../../queries";
 import { useApp } from "../../state/app-context";
-import { CardList, Empty, Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
-import { colors } from "../../ui/theme";
+import { CardList, Empty, Header, HomeBar, ListRow, RecordId, RowLine, Screen, SearchBox, Section, StatusPill } from "../../ui/components";
 
 type ServiceRow = { id: string; service_type: string; due_date: string | null; asset_name: string | null; asset_code: string | null; supplier_name: string | null };
 
@@ -34,30 +31,31 @@ export default function Services() {
 
   return (
     <Screen>
-      <Header title="Services" subtitle="Open services" large />
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Asset, Type or Supplier" />
+      <Header title="Services" back />
+      <SearchBox value={query} onChange={setQuery} placeholder="Asset, type or supplier" />
       <CardList
         data={rows}
         keyExtractor={(s) => s.id}
-        ListEmptyComponent={<Empty>No open services</Empty>}
+        ListHeaderComponent={rows.length > 0 ? <Section>Open, soonest due first</Section> : undefined}
+        ListEmptyComponent={<Empty icon="construct-outline">No open services</Empty>}
         renderItem={({ item: s }) => {
           const overdue = !!s.due_date && toDate(s.due_date).getTime() < now;
           return (
-            <Row onPress={() => router.push({ pathname: "/services/[id]", params: { id: s.id } })} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: "600", color: colors.ink }}>
-                  {s.asset_name}
-                </Text>
-                <Text style={{ fontSize: 15, color: colors.muted }}>
-                  {SERVICE_TYPE_LABELS[s.service_type] ?? s.service_type}
-                  {s.supplier_name ? ` · ${s.supplier_name}` : ""}
-                </Text>
-                <Text style={{ marginTop: 2, fontSize: 17, color: overdue ? colors.danger : colors.ink, fontWeight: overdue ? "600" : "400" }}>
-                  Due {shortDate(s.due_date, timeZone)}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.ink} />
-            </Row>
+            <ListRow
+              onPress={() => router.push({ pathname: "/services/[id]", params: { id: s.id } })}
+              title={s.asset_name ?? "—"}
+              trailing={overdue ? <StatusPill status="overdue" /> : <StatusPill status="open" />}
+              location={SERVICE_TYPE_LABELS[s.service_type] ?? s.service_type}
+              time={`Due ${shortDate(s.due_date, timeZone)}`}
+            >
+              {(s.asset_code || s.supplier_name) && (
+                <RowLine muted>
+                  {s.asset_code ? <RecordId>{s.asset_code}</RecordId> : null}
+                  {s.asset_code && s.supplier_name ? " · " : ""}
+                  {s.supplier_name ?? ""}
+                </RowLine>
+              )}
+            </ListRow>
           );
         }}
       />

@@ -73,9 +73,9 @@ export function SignIn({
       <Header title={existing ? "Sign in again" : "Sign in"} brand={!onCancel} back={onCancel} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 16 + insets.bottom, gap: 16 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ fontSize: 22, fontWeight: "600", color: colors.ink, textAlign: "center", marginTop: 16 }}>AquaFix Capture</Text>
+          <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.ink, textAlign: "center", marginTop: 16 }}>AquaFix Capture</Text>
           {existing && (
-            <Text style={{ fontSize: 16, color: colors.muted, textAlign: "center" }}>
+            <Text style={{ fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: "center" }}>
               Your session has expired. Sign in again to upload your saved work. Nothing on the phone is lost.
             </Text>
           )}
@@ -96,7 +96,7 @@ export function SignIn({
             <Input value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" onSubmitEditing={submit} />
           </View>
           <Button title={busy ? "Signing in…" : "Sign in"} onPress={submit} disabled={busy} />
-          <Text style={{ textAlign: "center", color: colors.faint, marginTop: 24 }}>Version {APP_VERSION}</Text>
+          <Text style={{ textAlign: "center", color: colors.faint, fontSize: 13, lineHeight: 18, marginTop: 24 }}>Version {APP_VERSION}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

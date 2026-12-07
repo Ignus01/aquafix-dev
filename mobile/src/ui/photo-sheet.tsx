@@ -8,11 +8,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { capturePhoto, type FormPhoto, PhotoPermissionError } from "../photos/photos";
 import { fullImageUrl } from "../sync/photo-sync";
 import { Button, SafeModal, Sheet } from "./components";
-import { colors } from "./theme";
+import { colors, radius } from "./theme";
 
 export function Thumb({ photo, size = 96, onPress }: { photo: FormPhoto | { thumbUri: string | null }; size?: number; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ width: size, height: size, borderRadius: 8, overflow: "hidden", backgroundColor: colors.border }}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="imagebutton"
+      accessibilityLabel="Photo"
+      style={{ width: size, height: size, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.sunken }}
+    >
       {photo.thumbUri ? (
         <Image source={{ uri: photo.thumbUri }} style={{ width: size, height: size }} contentFit="cover" />
       ) : (
@@ -110,12 +115,12 @@ export function PhotoSheet({
     <Sheet open={open} title={title} onClose={onClose} footer={<Button title="Save & Close" onPress={onClose} style={{ flex: 1 }} />}>
       <View style={{ padding: 16, gap: 16 }}>
         <View style={{ flexDirection: "row", gap: 12 }}>
-          <Button title="Camera" icon="camera" kind="dark" onPress={() => add("camera")} disabled={busy} style={{ flex: 1 }} />
-          <Button title="Gallery" icon="images" kind="light" onPress={() => add("library")} disabled={busy} style={{ flex: 1 }} />
+          <Button title="Camera" icon="camera-outline" kind="strong" onPress={() => add("camera")} disabled={busy} style={{ flex: 1 }} />
+          <Button title="Gallery" icon="images-outline" kind="secondary" onPress={() => add("library")} disabled={busy} style={{ flex: 1 }} />
         </View>
         {busy && <ActivityIndicator color={colors.primary} />}
         {required !== undefined && required > 0 && (
-          <Text style={{ fontSize: 16, color: photos.length < required ? colors.warningSolid : colors.muted }}>
+          <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: photos.length < required ? colors.warning : colors.muted }}>
             {photos.length} / {required} required
           </Text>
         )}
@@ -126,14 +131,14 @@ export function PhotoSheet({
               <Pressable
                 onPress={() => remove(p)}
                 accessibilityLabel="Remove photo"
-                style={{ position: "absolute", top: 4, right: 4, backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 12, padding: 2 }}
+                style={{ position: "absolute", top: 4, right: 4, backgroundColor: colors.overlay, borderRadius: 14, padding: 4 }}
               >
                 <Ionicons name="close" size={18} color="#fff" />
               </Pressable>
             </View>
           ))}
         </View>
-        {photos.length === 0 && <Text style={{ fontSize: 16, color: colors.muted }}>No Images Taken</Text>}
+        {photos.length === 0 && <Text style={{ fontSize: 15, lineHeight: 20, color: colors.muted }}>No photos taken</Text>}
       </View>
       <FullImage bucket={bucket} path={viewing} onClose={() => setViewing(null)} />
     </Sheet>

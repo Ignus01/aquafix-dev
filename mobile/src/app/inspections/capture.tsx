@@ -9,7 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { INSPECTION_BUCKET } from "../../config";
 import {
   applyRetries,
@@ -28,6 +28,7 @@ import { discardFreshPhotos, type FormPhoto } from "../../photos/photos";
 import { useApp } from "../../state/app-context";
 import {
   Button,
+  Card,
   ConfirmDialog,
   ErrorBox,
   ErrorLine,
@@ -35,14 +36,19 @@ import {
   GradingPill,
   Header,
   Input,
+  Label,
   Loading,
+  ReadOnly,
   Screen,
+  Section,
   SelectField,
   Sheet,
+  SmallDisc,
 } from "../../ui/components";
 import { DateTimeField } from "../../ui/date-field";
 import { PhotoSheet } from "../../ui/photo-sheet";
-import { colors } from "../../ui/theme";
+import { FadeIn, PressScale } from "../../ui/motion";
+import { colors, radius, type } from "../../ui/theme";
 
 type FieldErrors = Record<string, Partial<Record<NonNullable<SaveMessage["field"]>, string>>>;
 
@@ -182,15 +188,15 @@ export default function Capture() {
     router.back();
   }
 
-  const title = params.attention ? "Fix Inspection" : ctx?.activity || params.activity ? "Edit Inspection" : "New Inspection";
+  const title = params.attention ? "Fix inspection" : ctx?.activity || params.activity ? "Edit inspection" : "New inspection";
 
   if (loadError) {
     return (
       <Screen>
         <Header title={title} back />
         <View style={{ padding: 24, alignItems: "center", gap: 16 }}>
-          <Text style={{ fontSize: 19, textAlign: "center" }}>{loadError}</Text>
-          <Button title="Back" kind="light" onPress={() => router.back()} />
+          <Text style={{ ...type.field, color: colors.ink, textAlign: "center" }}>{loadError}</Text>
+          <Button title="Back" kind="secondary" onPress={() => router.back()} />
         </View>
       </Screen>
     );
@@ -211,46 +217,43 @@ export default function Capture() {
       <Header title={title} back={() => setConfirmCancel(true)} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 12 }}>
-            <Ionicons name="location" size={20} color={colors.ink} />
-            <Text style={{ fontSize: 20, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{ctx.asset.location_name}</Text>
-          </View>
-          <View style={{ flexDirection: "row", gap: 16, paddingHorizontal: 16, paddingTop: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 19, fontWeight: "600", marginBottom: 6 }}>Asset</Text>
-              <Text style={readonlyBox}>{ctx.asset.name}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 19, fontWeight: "600", marginBottom: 6 }}>Inspection Date</Text>
-              <Text style={[readonlyBox, { textAlign: "center" }]}>{shortDateTime(ctx.activity?.inspection_date ?? openedAt, timeZone)}</Text>
-            </View>
-          </View>
-          {ctx.instruction && (
-            <Text style={{ paddingHorizontal: 16, paddingTop: 12, fontSize: 16, color: colors.muted }}>
-              Instruction: {ctx.instruction.name || "(no longer on this phone)"}
-            </Text>
-          )}
-          {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
-          {error && (
-            <View style={{ marginHorizontal: 16 }}>
-              <ErrorBox>{error}</ErrorBox>
-            </View>
-          )}
-          {alreadyInspected && ctx.instruction && !ctx.activity && (
-            <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-              <Button title="Save as ad-hoc inspection" kind="dark" onPress={() => setConfirmAdHoc(true)} />
-            </View>
-          )}
+          <FadeIn style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+            <Card style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}>
+              <SmallDisc icon="location-outline" />
+              <View style={{ flex: 1 }}>
+                <Text style={{ ...type.fieldTitle, fontWeight: "600", color: colors.ink }}>{ctx.asset.name}</Text>
+                <Text style={{ ...type.fieldMeta, color: colors.muted }}>
+                  {[ctx.asset.location_name, ctx.asset.asset_type_name].filter(Boolean).join(" · ")}
+                </Text>
+              </View>
+            </Card>
+            <Label style={{ marginTop: 16 }}>Inspection date</Label>
+            <ReadOnly>{shortDateTime(ctx.activity?.inspection_date ?? openedAt, timeZone)}</ReadOnly>
+            {ctx.instruction && (
+              <Text style={{ marginTop: 8, ...type.fieldMeta, color: colors.muted }}>
+                Instruction: {ctx.instruction.name || "(no longer on this phone)"}
+              </Text>
+            )}
+            {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
+            <ErrorBox>{error}</ErrorBox>
+            {alreadyInspected && ctx.instruction && !ctx.activity && (
+              <View style={{ paddingTop: 12 }}>
+                <Button title="Save as ad-hoc inspection" kind="strong" onPress={() => setConfirmAdHoc(true)} />
+              </View>
+            )}
+          </FadeIn>
 
-          <View style={{ marginTop: 16, backgroundColor: colors.white }}>
+          <Section>Readings</Section>
+          <FadeIn style={{ backgroundColor: colors.card, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border }}>
             {values.length === 0 && (
-              <Text style={{ padding: 16, fontSize: 17, color: colors.muted, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.divider }}>
+              <Text style={{ paddingHorizontal: 16, paddingVertical: 24, ...type.field, color: colors.muted }}>
                 No inspections are allocated to {ctx.asset.asset_type_name}. You can still save this inspection.
               </Text>
             )}
-            {values.map((v) => (
+            {values.map((v, idx) => (
               <ValueRow
                 key={v.id}
+                first={idx === 0}
                 value={v}
                 inspection={inspections.get(v.inspection_id)!}
                 errors={fieldErrors[v.id] ?? {}}
@@ -260,12 +263,12 @@ export default function Capture() {
                 onPhotos={() => setPhotosFor(v.id)}
               />
             ))}
-          </View>
+          </FadeIn>
         </ScrollView>
       </KeyboardAvoidingView>
 
       <FormFooter>
-        <Button title="Cancel" kind="light" disabled={saving} onPress={() => setConfirmCancel(true)} />
+        <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />
         <Button title={saving ? "Saving…" : "Save"} disabled={saving || captureBlocked} onPress={save} />
       </FormFooter>
 
@@ -305,7 +308,20 @@ export default function Capture() {
       >
         <View style={{ padding: 16, gap: 12 }}>
           {popups.map((p, i) => (
-            <Text key={i} style={{ borderLeftWidth: 4, borderLeftColor: colors.warningSolid, backgroundColor: colors.white, padding: 10, fontSize: 18 }}>
+            <Text
+              key={i}
+              style={{
+                borderLeftWidth: 4,
+                borderLeftColor: colors.warning,
+                borderRadius: radius.card,
+                backgroundColor: colors.warningBg,
+                paddingVertical: 10,
+                paddingLeft: 14,
+                paddingRight: 12,
+                ...type.field,
+                color: colors.ink,
+              }}
+            >
               {p}
             </Text>
           ))}
@@ -315,18 +331,8 @@ export default function Capture() {
   );
 }
 
-const readonlyBox = {
-  borderRadius: 8,
-  borderWidth: 1,
-  borderColor: colors.border,
-  backgroundColor: colors.sunken,
-  paddingHorizontal: 12,
-  paddingVertical: 12,
-  fontSize: 18,
-  color: colors.ink,
-} as const;
-
 function ValueRow({
+  first,
   value,
   inspection,
   errors,
@@ -335,6 +341,7 @@ function ValueRow({
   onChange,
   onPhotos,
 }: {
+  first: boolean;
   value: CaptureValue;
   inspection: CaptureInspection;
   errors: FieldErrors[string];
@@ -354,43 +361,49 @@ function ValueRow({
   return (
     <View
       style={{
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: colors.divider,
-        marginTop: -1,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: colors.divider,
         paddingHorizontal: 16,
-        paddingVertical: 12,
-        backgroundColor: superseded ? colors.sunken : colors.white,
-        opacity: superseded ? 0.85 : 1,
+        paddingVertical: 14,
+        backgroundColor: superseded ? colors.sunken : colors.card,
+        opacity: superseded ? 0.8 : 1,
         flexDirection: "row",
         gap: 12,
         alignItems: "flex-end",
       }}
     >
       <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-          <Text style={{ fontSize: 20, flex: 1, color: colors.ink }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 4 }}>
+          <Text style={{ flex: 1, paddingTop: 12, ...type.lead, fontWeight: "600", color: colors.ink }}>
             {inspection.name}
-            {inspection.is_required ? " *" : ""}
+            {inspection.is_required ? <Text style={{ color: colors.danger }}> *</Text> : null}
           </Text>
-          <Pressable onPress={() => setShowInfo((s) => !s)} accessibilityLabel={`About ${inspection.name}`} hitSlop={8}>
-            <Ionicons name="information-circle-outline" size={26} color={colors.ink} />
-          </Pressable>
+          <PressScale
+            onPress={() => setShowInfo((s) => !s)}
+            accessibilityRole="button"
+            accessibilityLabel={`About ${inspection.name}`}
+            style={{ width: 48, height: 48, marginRight: -8, borderRadius: radius.card, alignItems: "center", justifyContent: "center" }}
+            pressedStyle={{ backgroundColor: colors.hover }}
+          >
+            <Ionicons name="information-circle-outline" size={22} color={colors.muted} />
+          </PressScale>
         </View>
-        {showInfo && <Text style={{ marginTop: 4, fontSize: 16, color: colors.muted }}>{inspection.description || "NA"}</Text>}
-        {superseded && <Text style={{ marginTop: 4, fontSize: 14, fontWeight: "500", color: colors.warning }}>Earlier attempt — kept for the record.</Text>}
+        {showInfo && <Text style={{ marginBottom: 4, ...type.fieldMeta, color: colors.muted }}>{inspection.description || "NA"}</Text>}
+        {superseded && <Text style={{ marginBottom: 4, ...type.caption, fontWeight: "600", color: colors.warning }}>Earlier attempt — kept for the record.</Text>}
 
-        <View style={{ marginTop: 8 }}>
+        <View style={{ marginTop: 4 }}>
           {inspection.value_type === "TEXT" && (
-            <Input value={value.text_value} editable={!disabled} invalid={invalid} onChangeText={(t) => onChange({ text_value: t })} />
+            <Input value={value.text_value} editable={!disabled} invalid={invalid} accessibilityLabel={inspection.name} onChangeText={(t) => onChange({ text_value: t })} />
           )}
           {(inspection.value_type === "DECIMAL_VALUE" || inspection.value_type === "CUMULATIVE_VALUE") && (
             <Input
               value={value.decimal_value}
               keyboardType="decimal-pad"
               selectTextOnFocus
+              accessibilityLabel={inspection.name}
               editable={!disabled && !superseded}
               invalid={invalid}
+              style={{ fontVariant: ["tabular-nums"] }}
               onChangeText={(t) => onChange({ decimal_value: t.replace(",", ".") })}
             />
           )}
@@ -409,7 +422,7 @@ function ValueRow({
                   onChange={(id) => onChange({ drop_down_option_id: id })}
                 />
               </View>
-              {chosen?.grading && <GradingPill name={chosen.grading.name} hex={chosen.grading.hex} small />}
+              {chosen?.grading && <GradingPill name={chosen.grading.name} hex={chosen.grading.hex} />}
             </View>
           )}
           {Object.values(errors).map((m, i) => (
@@ -418,27 +431,35 @@ function ValueRow({
         </View>
       </View>
 
-      <View style={{ alignItems: "center", gap: 4, paddingBottom: 4 }}>
-        <Pressable
-          onPress={onPhotos}
-          disabled={disabled}
-          accessibilityLabel="Photos"
-          style={{
-            width: 76,
-            height: 64,
-            borderRadius: 6,
+      <PressScale
+        onPress={onPhotos}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={`Photos for ${inspection.name}: ${photoCount} of ${inspection.nr_of_images_required}`}
+        style={[
+          {
+            height: 54,
+            minWidth: 76,
+            paddingHorizontal: 10,
+            borderRadius: radius.card,
+            borderWidth: 1,
+            flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: needsPhotos ? colors.infoSolid : colors.successSolid,
+            gap: 6,
             opacity: disabled ? 0.6 : 1,
-          }}
-        >
-          <Ionicons name="camera" size={30} color={colors.white} />
-        </Pressable>
-        <Text style={{ fontSize: 20 }}>
-          {photoCount} / {inspection.nr_of_images_required}
+          },
+          !needsPhotos && photoCount > 0
+            ? { borderColor: "transparent", backgroundColor: colors.successBg }
+            : { borderStyle: "dashed", borderColor: colors.borderStrong, backgroundColor: colors.card },
+        ]}
+        pressedStyle={{ backgroundColor: colors.hover }}
+      >
+        <Ionicons name="camera-outline" size={20} color={!needsPhotos && photoCount > 0 ? colors.success : colors.primary} />
+        <Text style={{ fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"], color: !needsPhotos && photoCount > 0 ? colors.success : colors.primary }}>
+          {photoCount}/{inspection.nr_of_images_required}
         </Text>
-      </View>
+      </PressScale>
     </View>
   );
 }
