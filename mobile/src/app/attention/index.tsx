@@ -1,14 +1,12 @@
 // Needs attention (new): saves the server rejected, oldest first, with the
 // server's messages. Open re-opens the original form; Discard deletes the
 // item and its photo files after a confirmation.
-import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
 import { attentionSummary, type AttentionMessages, COMMAND_LABELS, type CommandName } from "../../commands/types";
 import { shortDateTime } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { CardList, Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
+import { CardList, Empty, Header, HomeBar, ListRow, RowLine, Screen, Section, SmallDisc } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 export default function NeedsAttention() {
@@ -22,26 +20,20 @@ export default function NeedsAttention() {
       <CardList
         data={data}
         keyExtractor={(r) => r.id}
+        ListHeaderComponent={data.length > 0 ? <Section>Oldest first</Section> : undefined}
         ListEmptyComponent={<Empty icon="checkmark-circle-outline">Nothing needs attention.</Empty>}
         renderItem={({ item }) => {
           const m = JSON.parse(item.messages) as AttentionMessages;
           return (
-            <Row
+            <ListRow
               onPress={() => router.push({ pathname: "/attention/[id]", params: { id: item.id } })}
-              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
+              leading={<SmallDisc icon="alert-circle-outline" tone="warning" />}
+              title={COMMAND_LABELS[item.command] ?? item.command}
+              time={`Refused ${shortDateTime(item.failed_at, timeZone)}`}
+              chevron
             >
-              <Ionicons name="alert-circle" size={24} color={colors.warningSolid} />
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={{ fontSize: 19, fontWeight: "600", color: colors.ink }}>{COMMAND_LABELS[item.command] ?? item.command}</Text>
-                  <Text style={{ fontSize: 15, color: colors.muted }}>{shortDateTime(item.failed_at, timeZone)}</Text>
-                </View>
-                <Text numberOfLines={2} style={{ fontSize: 16, color: colors.danger }}>
-                  {attentionSummary(m)}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.ink} />
-            </Row>
+              <RowLine color={colors.danger}>{attentionSummary(m)}</RowLine>
+            </ListRow>
           );
         }}
       />

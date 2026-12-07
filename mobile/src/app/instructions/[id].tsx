@@ -1,14 +1,13 @@
 // Instruction view (web/src/app/m/instructions/[uid]/page.tsx): its assets,
 // not done first, then location, then asset name. Inspect opens the capture
 // form with the instruction; Done rows don't open.
-import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 import { shortDate } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { CardList, Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
-import { colors } from "../../ui/theme";
+import { Card, CardList, Chip, Empty, Header, HomeBar, ListRow, RecordId, RowLine, Screen, Section } from "../../ui/components";
+import { colors, type } from "../../ui/theme";
 
 type AllocationRow = {
   id: string;
@@ -23,12 +22,13 @@ export default function InstructionView() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { timeZone, captureBlocked } = useApp();
   const { data: instr } = useQuery<{
+    legacy_uid: number | null;
     name: string;
     comment: string | null;
     required_completed_date: string | null;
     nr_completed: number | null;
     nr_of_allocations: number | null;
-  }>("SELECT name, comment, required_completed_date, nr_completed, nr_of_allocations FROM instruction WHERE id = ?", [id]);
+  }>("SELECT legacy_uid, name, comment, required_completed_date, nr_completed, nr_of_allocations FROM instruction WHERE id = ?", [id]);
   const { data: allocations } = useQuery<AllocationRow>(
     `SELECT x.id, x.asset_id, x.is_completed, a.name AS asset_name, l.name AS location_name, t.name AS asset_type_name
        FROM instruction_asset_allocation x
@@ -51,37 +51,44 @@ export default function InstructionView() {
           data={allocations}
           keyExtractor={(a) => a.id}
           ListHeaderComponent={
-            <View style={{ backgroundColor: colors.white, padding: 16, marginBottom: 8 }}>
-              <Text style={{ fontSize: 22, fontWeight: "600", color: colors.ink }}>{i.name}</Text>
-              {!!i.comment && <Text style={{ marginTop: 4, fontSize: 18, color: colors.ink }}>{i.comment}</Text>}
-              <Text style={{ marginTop: 8, fontSize: 17, color: colors.muted }}>
-                Due {shortDate(i.required_completed_date, timeZone)} · {i.nr_completed ?? 0} / {i.nr_of_allocations ?? 0} done
-              </Text>
-            </View>
+            <>
+              <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+                <Card style={{ padding: 16 }}>
+                  <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+                    <Text style={{ flex: 1, ...type.fieldTitle, fontWeight: "600", color: colors.ink }} accessibilityRole="header">
+                      {i.name}
+                    </Text>
+                    {i.legacy_uid !== null && (
+                      <Text style={{ paddingTop: 4 }}>
+                        <RecordId>{i.legacy_uid}</RecordId>
+                      </Text>
+                    )}
+                  </View>
+                  {!!i.comment && <Text style={{ marginTop: 4, ...type.field, color: colors.muted }}>{i.comment}</Text>}
+                  <Text style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.divider, ...type.fieldMeta, color: colors.muted }}>
+                    Due {shortDate(i.required_completed_date, timeZone)} · {i.nr_completed ?? 0} / {i.nr_of_allocations ?? 0} done
+                  </Text>
+                </Card>
+              </View>
+              <Section>Assets</Section>
+            </>
           }
           renderItem={({ item: a }) => {
             const done = a.is_completed === 1;
             return (
-              <Row
-                style={{ flexDirection: "row", alignItems: "center", gap: 12, opacity: done ? 0.7 : 1 }}
+              <ListRow
+                dim={done}
                 onPress={
                   done || captureBlocked
                     ? undefined
                     : () => router.push({ pathname: "/inspections/capture", params: { asset: a.asset_id, instruction: id } })
                 }
+                title={a.asset_name ?? "—"}
+                trailing={done ? <Chip tone="success">Done</Chip> : <Chip tone="info">Inspect</Chip>}
+                location={a.location_name}
               >
-                <Ionicons name="location" size={20} color={colors.ink} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: colors.muted, textTransform: "uppercase" }}>{a.location_name}</Text>
-                  <Text numberOfLines={1} style={{ fontSize: 20, color: colors.ink }}>
-                    {a.asset_name}
-                  </Text>
-                  <Text style={{ fontSize: 16, color: colors.muted }}>{a.asset_type_name}</Text>
-                </View>
-                <View style={{ borderRadius: 6, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: done ? colors.successSolid : colors.infoSolid }}>
-                  <Text style={{ color: colors.white, fontSize: 16, fontWeight: "600" }}>{done ? "Done" : "Inspect"}</Text>
-                </View>
-              </Row>
+                {!!a.asset_type_name && <RowLine muted>{a.asset_type_name}</RowLine>}
+              </ListRow>
             );
           }}
         />

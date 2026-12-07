@@ -14,9 +14,10 @@ import { getSetting, LAST_SITE_KEY, setSetting } from "../../../db/database";
 import { nowIso, todayInZone } from "../../../domain/dates";
 import { canDoc } from "../../../domain/permissions";
 import { useApp } from "../../../state/app-context";
-import { Button, ConfirmDialog, ErrorBox, FormFooter, Header, Screen, Sheet } from "../../../ui/components";
+import { Button, Card, ConfirmDialog, Empty, ErrorBox, FormFooter, Header, Screen, Section, Sheet } from "../../../ui/components";
+import { FadeIn } from "../../../ui/motion";
 import { FieldInput, useMyKit, useOnHand, useStockOptions } from "../../../ui/stock-fields";
-import { colors } from "../../../ui/theme";
+import { colors, radius, type } from "../../../ui/theme";
 
 type Values = Record<string, string>;
 
@@ -171,7 +172,7 @@ export default function NewStockDoc() {
     return (
       <Screen>
         <Header title={cfg.newTitle} back />
-        <Text style={{ padding: 24, fontSize: 18, textAlign: "center" }}>{"Your role can't create this document."}</Text>
+        <Empty icon="lock-closed-outline">{"Your role can't create this document."}</Empty>
       </Screen>
     );
   }
@@ -180,7 +181,8 @@ export default function NewStockDoc() {
     <Screen>
       <Header title={attention ? `Fix ${cfg.label}` : cfg.newTitle} back={() => setConfirmCancel(true)} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          <FadeIn>
           <ErrorBox>{error}</ErrorBox>
           {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
           {cfg.header
@@ -202,37 +204,43 @@ export default function NewStockDoc() {
             ))}
 
           {lineCfg && (
-            <View style={{ marginTop: 20 }}>
+            <View>
+              <Section style={{ paddingHorizontal: 0 }}>{`${lineCfg.plural} (${lines.length})`}</Section>
               {lines.length > 0 && (
-                <View style={{ marginBottom: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white }}>
+                <Card style={{ marginBottom: 12 }}>
                   {lines.map((l, idx) => (
                     <View
                       key={l.key}
-                      style={{ flexDirection: "row", gap: 12, padding: 10, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}
+                      style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, paddingLeft: 14, paddingRight: 4, paddingVertical: 8, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.divider }}
                     >
-                      <View style={{ flex: 1 }}>
+                      <View style={{ flex: 1, paddingTop: 4 }}>
                         {lineCfg.fields
                           .filter((f) => (f.type !== "bool" || l.values[f.key] === "true") && f.type !== "datetime")
                           .map((f) => (
                             <View key={f.key} style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-                              <Text style={{ fontSize: 18, color: colors.muted }}>{f.type === "bool" ? "" : f.label}</Text>
-                              <Text style={{ fontSize: 18, color: colors.ink, flexShrink: 1, textAlign: "right" }}>
+                              <Text style={{ fontSize: 15, lineHeight: 24, color: colors.muted }}>{f.type === "bool" ? "" : f.label}</Text>
+                              <Text style={{ ...type.field, color: colors.ink, flexShrink: 1, textAlign: "right" }}>
                                 {f.type === "bool" ? f.label : label(f, l.values[f.key])}
                               </Text>
                             </View>
                           ))}
                       </View>
-                      <Pressable onPress={() => setLines((prev) => prev.filter((p) => p.key !== l.key))} accessibilityLabel="Remove item" hitSlop={8}>
-                        <Ionicons name="close" size={22} color={colors.ink} />
+                      <Pressable
+                        onPress={() => setLines((prev) => prev.filter((p) => p.key !== l.key))}
+                        accessibilityRole="button"
+                        accessibilityLabel="Remove item"
+                        style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.card, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? colors.hover : "transparent" })}
+                      >
+                        <Ionicons name="close" size={22} color={colors.muted} />
                       </Pressable>
                     </View>
                   ))}
-                </View>
+                </Card>
               )}
               <Button
-                title="Add Item"
+                title="Add item"
                 icon="add"
-                kind="dark"
+                kind="strong"
                 disabled={saving}
                 style={{ alignSelf: "flex-start" }}
                 onPress={() => {
@@ -242,12 +250,13 @@ export default function NewStockDoc() {
               />
             </View>
           )}
+          </FadeIn>
         </ScrollView>
       </KeyboardAvoidingView>
 
       <FormFooter>
-        <Button title="Cancel" kind="light" disabled={saving} onPress={() => setConfirmCancel(true)} />
-        <Button title={saving ? "Saving…" : "Save"} kind={kind === "transfers" ? "dark" : "green"} disabled={saving || captureBlocked} onPress={save} />
+        <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />
+        <Button title={saving ? "Saving…" : "Save"} kind={kind === "transfers" ? "strong" : "primary"} disabled={saving || captureBlocked} onPress={save} />
       </FormFooter>
       <ConfirmDialog
         open={confirmCancel}
@@ -264,8 +273,8 @@ export default function NewStockDoc() {
           title={`Add ${lineCfg.label}`}
           onClose={() => setAdding(null)}
           footer={
-            <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-between" }}>
-              <Button title="Cancel" kind="light" onPress={() => setAdding(null)} />
+            <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+              <Button title="Cancel" kind="secondary" onPress={() => setAdding(null)} />
               <Button title="Add" onPress={addLine} />
             </View>
           }

@@ -94,15 +94,20 @@ export function FieldInput({
     <View style={{ marginTop: 16 }}>
       {field.type !== "bool" && <Label>{field.label}</Label>}
       {field.type === "textarea" ? (
-        <Input multiline value={value} onChangeText={onChange} invalid={!!error} />
+        <Input multiline value={value} onChangeText={onChange} invalid={!!error} accessibilityLabel={field.label} />
       ) : field.type === "select" ? (
         <SelectField title={field.label} value={value} options={options[field.options!]} onChange={onChange} invalid={!!error} />
       ) : field.type === "bool" ? (
-        <Pressable onPress={() => onChange(value === "true" ? "false" : "true")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Ionicons name={value === "true" ? "checkbox" : "square-outline"} size={26} color={value === "true" ? colors.primary : colors.muted} />
+        <Pressable
+          onPress={() => onChange(value === "true" ? "false" : "true")}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: value === "true" }}
+          style={{ minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12 }}
+        >
+          <Ionicons name={value === "true" ? "checkbox" : "square-outline"} size={26} color={value === "true" ? colors.primary : colors.borderStrong} />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 19, color: colors.ink }}>{field.label}</Text>
-            {field.hint && <Text style={{ fontSize: 14, color: colors.muted }}>{field.hint}</Text>}
+            <Text style={{ fontSize: 17, lineHeight: 24, fontWeight: "600", color: colors.ink }}>{field.label}</Text>
+            {field.hint && <Text style={{ fontSize: 15, lineHeight: 20, color: colors.muted }}>{field.hint}</Text>}
           </View>
         </Pressable>
       ) : field.type === "date" || field.type === "datetime" ? (
@@ -113,6 +118,7 @@ export function FieldInput({
           keyboardType={field.type === "number" ? "decimal-pad" : "default"}
           onChangeText={(t) => onChange(field.type === "number" ? t.replace(",", ".") : t)}
           invalid={!!error}
+          accessibilityLabel={field.label}
         />
       )}
       <ErrorLine>{error}</ErrorLine>

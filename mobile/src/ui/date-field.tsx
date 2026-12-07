@@ -87,7 +87,7 @@ export function DateTimeField({
   return (
     <>
       <Pressable disabled={disabled} onPress={open} style={[s.input, s.select, disabled && s.inputDisabled, invalid && { borderColor: colors.danger }]}>
-        <Text style={{ flex: 1, fontSize: 17, color: wall ? colors.ink : colors.faint }}>{wall ? show(wall, mode) : "Select…"}</Text>
+        <Text style={{ flex: 1, fontSize: 17, lineHeight: 24, color: wall ? colors.ink : colors.faint }}>{wall ? show(wall, mode) : "Select…"}</Text>
         {value && !disabled ? (
           <Pressable onPress={() => onChange("")} hitSlop={10} accessibilityLabel="Clear">
             <Ionicons name="close-circle" size={20} color={colors.muted} />
@@ -106,8 +106,8 @@ export function DateTimeField({
                 display="inline"
                 onValueChange={(_e, d) => setDraft(d)}
               />
-              <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 12 }}>
-                <Button title="Cancel" kind="light" onPress={() => setIosOpen(false)} />
+              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: 12 }}>
+                <Button title="Cancel" kind="secondary" onPress={() => setIosOpen(false)} />
                 <Button
                   title="Done"
                   onPress={() => {
