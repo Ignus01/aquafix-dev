@@ -66,3 +66,32 @@ export type KeyCheckResult = {
   account: string | null;
   message: string | null;
 };
+
+// Admin → System Settings → Mobile app (20261207140000_mobile_app_releases).
+export type MobileAppRelease = {
+  id: string;
+  version: string;
+  version_code: number;
+  size_bytes: number;
+  release_notes: string | null;
+  required: boolean;
+  published_at: string;
+  published_by_name: string | null;
+};
+
+export type MobileAppStatus = {
+  min_app_version: string;
+  latest_version: string | null;
+  latest_version_code: number | null;
+  releases: MobileAppRelease[];
+};
+
+export type PublishReleaseInput = {
+  version: string;
+  version_code: number;
+  storage_path: string;
+  sha256: string;
+  size_bytes: number;
+  release_notes: string;
+  required: boolean;
+};

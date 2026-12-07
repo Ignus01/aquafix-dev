@@ -45,7 +45,7 @@ function useWaiting(): number {
 
 export default function Home() {
   const db = usePowerSync();
-  const { user, roles, rolesLoaded, timeZone, captureBlocked, needsSignIn } = useApp();
+  const { user, roles, rolesLoaded, timeZone, captureBlocked, needsSignIn, update } = useApp();
   const status = useStatus();
   const writer = isInspectionWriter(roles);
   const { data: instr } = useQuery(OPEN_INSTRUCTIONS_SQL, [user.id]);
@@ -102,9 +102,19 @@ export default function Home() {
           </Pressable>
         )}
         {captureBlocked && (
-          <View style={banner(colors.dangerSolid)}>
-            <Text style={bannerText}>This version of the app is too old. Update it to capture again. Saved work still uploads.</Text>
-          </View>
+          <Pressable onPress={update ? () => router.push("/update") : undefined} disabled={!update} style={banner(colors.dangerSolid)}>
+            <Text style={[bannerText, { flex: 1 }]}>
+              This version of the app is too old. {update ? "Tap to update it" : "Update it"} to capture again. Saved work still uploads.
+            </Text>
+            {update && <Ionicons name="chevron-forward" size={20} color={colors.white} />}
+          </Pressable>
+        )}
+        {update && !captureBlocked && (
+          <Pressable onPress={() => router.push("/update")} style={banner(colors.infoSolid)} accessibilityRole="button">
+            <Ionicons name="cloud-download-outline" size={22} color={colors.white} />
+            <Text style={[bannerText, { flex: 1 }]}>Update available: version {update.version}. Tap to install.</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.white} />
+          </Pressable>
         )}
         {attentionCount > 0 && (
           <Pressable onPress={() => router.push("/attention")} style={banner(colors.warningSolid)}>

@@ -49,7 +49,8 @@ streams:
   # app, so nothing here is narrower in RLS.
   #
   # Also: incident types (incident form), storage areas and items (stock
-  # documents), mobile_app_config (one row: min_app_version) and every
+  # documents), mobile_app_config (one row: min_app_version and the latest
+  # APK release, 20261207140000_mobile_app_releases.sql) and every
   # user's name, for "created by" offline. profiles sends id and username
   # only, never the phone number. That is wider than the web app's RLS on
   # profiles (own row, or all for admins), where other users' names come

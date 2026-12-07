@@ -14,9 +14,14 @@ export const APP_ENV: string = (Constants.expoConfig?.extra?.appEnv as string | 
 // mobile_app_config.min_app_version.
 export const APP_VERSION: string = Constants.expoConfig?.version ?? "0.0.0";
 
+// android.versionCode from app.config.ts, compared with the latest published
+// APK (mobile_app_config.latest_version_code) to offer updates.
+export const APP_VERSION_CODE: number = Number(Constants.expoConfig?.android?.versionCode ?? 0);
+
 export const INSPECTION_BUCKET = "inspection-images";
 export const INCIDENT_BUCKET = "incident-images";
 export const STOCK_DOCUMENT_BUCKET = "stock-documents";
+export const APP_RELEASE_BUCKET = "app-releases";
 
 export function missingConfig(): string[] {
   const missing: string[] = [];
