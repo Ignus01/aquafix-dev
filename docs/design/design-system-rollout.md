@@ -25,5 +25,5 @@ No behaviour, data access or schema changed.
 ## Not done / follow-ups
 
 - Native dark mode: tokens exist (`darkColors`); the app stays `userInterfaceStyle: "light"` until screens are checked on a device.
-- Native release APK not rebuilt here (the JS bundle was compiled with `expo export --platform android`).
+- Native release APK not built, at the user's request: the native app was verified with typecheck, lint and unit tests (the JS bundle also compiles with `expo export --platform android`).
 - Remaining per-screen polish in less-used back-office pages (billing, logger data) only got the token migration.
