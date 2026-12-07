@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Option } from "@/lib/stock-manager/docs";
 import type { OnHand } from "../../../admin/stock-manager/actions";
 import { BanIcon } from "../../icons";
-import { Empty, mInput, mLabel } from "../../ui";
+import { Chip, Empty, FieldList, FieldListRow, mInput, mLabel, Overline, RowLine } from "../../ui";
 
 const plain = (n: number) => Number(n).toLocaleString("en-ZA", { maximumFractionDigits: 3 });
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -31,8 +31,8 @@ export function OnHandList({
   const ordered = [...areas].sort((a, b) => Number(b.value === myKit) - Number(a.value === myKit) || a.label.localeCompare(b.label));
 
   return (
-    <div className="flex-1 bg-card">
-      <div className="px-4 pt-3 pb-2">
+    <div className="flex-1">
+      <div className="px-4 pt-4">
         <label htmlFor="area" className={mLabel}>
           Storage area
         </label>
@@ -46,26 +46,35 @@ export function OnHandList({
         </select>
       </div>
       {!area ? (
-        <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>Choose a storage area</Empty>
+        <Empty icon={<BanIcon />}>Choose a storage area</Empty>
       ) : rows.length === 0 ? (
-        <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>Nothing in stock here</Empty>
+        <Empty icon={<BanIcon />}>Nothing in stock here</Empty>
       ) : (
-        <ul>
-          {rows.map((r) => (
-            <li key={r.item_id} className="flex items-baseline justify-between gap-3 border-b border-border px-4 py-3.5">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[19px] font-semibold">{itemName.get(r.item_id) ?? "—"}</span>
-                {r.next_expiry && (
-                  <span className={`text-[16px] ${r.next_expiry < todayIso() ? "font-semibold text-danger" : "text-muted"}`}>
-                    {r.next_expiry < todayIso() ? "Expired " : "Next expiry "}
-                    {r.next_expiry}
-                  </span>
-                )}
-              </span>
-              <span className={`shrink-0 text-[21px] font-semibold tabular-nums ${r.qty < 0 ? "text-danger" : ""}`}>{plain(r.qty)}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <Overline>{rows.length === 1 ? "1 item" : `${rows.length} items`}</Overline>
+          <FieldList>
+            {rows.map((r) => (
+              <FieldListRow
+                key={r.item_id}
+                title={itemName.get(r.item_id) ?? "—"}
+                trailing={
+                  <span className={`shrink-0 text-field-title font-semibold tabular-nums ${r.qty < 0 ? "text-danger" : ""}`}>{plain(r.qty)}</span>
+                }
+              >
+                {r.next_expiry &&
+                  (r.next_expiry < todayIso() ? (
+                    <div className="mt-1.5">
+                      <Chip tone="danger">Expired {r.next_expiry}</Chip>
+                    </div>
+                  ) : (
+                    <RowLine muted>
+                      <span className="text-[15px]">Next expiry {r.next_expiry}</span>
+                    </RowLine>
+                  ))}
+              </FieldListRow>
+            ))}
+          </FieldList>
+        </>
       )}
     </div>
   );

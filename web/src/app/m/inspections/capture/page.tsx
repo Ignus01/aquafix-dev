@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { INSPECTION_WRITERS } from "@/lib/inspections/permissions";
 import { getAppTimeZone, getEditCaptureContext, getNewCaptureContext } from "../../../admin/inspections/actions";
-import { Header } from "../../ui";
+import { Header, mBtnSecondary } from "../../ui";
 import { CaptureForm } from "./capture-form";
 
 export const metadata = { title: "Inspection · AquaFix" };
@@ -27,11 +27,11 @@ export default async function CapturePage(props: PageProps<"/m/inspections/captu
 
   return (
     <>
-      <Header title={Number.isInteger(activityUid) ? "Edit Inspection" : "New Inspection"} />
+      <Header title={Number.isInteger(activityUid) ? "Edit inspection" : "New inspection"} />
       {"error" in context ? (
-        <div className="px-4 py-8 text-center">
-          <p className="text-[19px]">{context.error}</p>
-          <Link href="/m/inspections" className="mt-4 inline-block text-[18px] font-semibold text-primary">
+        <div className="m-enter px-4 py-10 text-center">
+          <p className="text-field">{context.error}</p>
+          <Link href="/m/inspections" className={`${mBtnSecondary} mt-5`}>
             Back to inspections
           </Link>
         </div>

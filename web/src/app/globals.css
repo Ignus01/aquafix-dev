@@ -119,3 +119,38 @@ body {
     opacity: 1;
   }
 }
+
+/* Field app (/m) motion: 120 ms presses, 180 ms state changes, 260 ms
+   screen entry. The reduced-motion rule above switches all of it off. */
+@utility m-press {
+  transition-property: transform, background-color, color, box-shadow;
+  transition-duration: var(--ds-duration-fast);
+  transition-timing-function: var(--ds-ease);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+@utility m-fade {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: var(--ds-duration-base);
+  transition-timing-function: var(--ds-ease);
+}
+@utility m-enter {
+  animation: m-enter var(--ds-duration-slow) var(--ds-ease);
+}
+@keyframes m-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes m-toast {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* A form with a fixed Cancel / Save bar hides the tab bar (see m/ui.tsx). */
+.m-shell:has([data-form-footer]) [data-tab-bar] {
+  display: none;
+}

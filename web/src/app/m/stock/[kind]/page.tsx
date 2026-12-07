@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUserRoles } from "@/lib/auth";
 import { DOC_CONFIG, docNumber, isDocKind } from "@/lib/stock-manager/docs";
@@ -6,8 +5,8 @@ import { canDoc } from "@/lib/stock-manager/permissions";
 import { getAppTimeZone } from "../../../admin/inspections/actions";
 import { getOptions, listDocuments } from "../../../admin/stock-manager/actions";
 import { shortDate, shortDateTime } from "../../format";
-import { BanIcon, ChevronRightIcon, PlusIcon } from "../../icons";
-import { Empty, Header } from "../../ui";
+import { BanIcon } from "../../icons";
+import { Empty, FieldList, FieldListRow, Header, NewButton, RecordId, RowNote } from "../../ui";
 
 export const metadata = { title: "Stock · AquaFix" };
 
@@ -38,56 +37,43 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
   return (
     <>
       <Header title={kind === "loads" ? "Intakes" : cfg.plural} backHref="/m/stock" />
-      <div className="flex-1 bg-card">
-        {docs.length === 0 ? (
-          <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No {cfg.plural.toLowerCase()} yet</Empty>
-        ) : (
-          <ul>
-            {docs.map((d) => {
-              const when = date.time ? shortDateTime(d[date.key], timeZone) : shortDate(d[date.key], timeZone);
-              let subtitle = "";
-              if (kind === "transfers") {
-                subtitle = [
-                  typeLabel.get(d.transfer_type) ?? d.transfer_type,
-                  [areaName.get(d.from_storage_area_id), areaName.get(d.to_storage_area_id)].filter(Boolean).join(" → "),
-                ]
-                  .filter(Boolean)
-                  .join(" · ");
-              } else if (kind === "work-orders") {
-                subtitle = [siteName.get(d.location_id), areaName.get(d.storage_area_id)].filter(Boolean).join(" · ");
-              } else if (kind === "loads") {
-                subtitle = [d.driver, d.vehicle_reg_nr].filter(Boolean).join(" · ");
-              } else {
-                subtitle = areaName.get(d.storage_area_id) ?? "";
-              }
-              return (
-                <li key={d.id} className="border-b border-border">
-                  <Link href={`/m/stock/${kind}/${d.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-[21px] font-semibold">{docNumber(kind, d.reference)}</span>
-                        <span className="text-[17px]">{when}</span>
-                      </div>
-                      {subtitle && <div className="truncate text-[17px] text-muted">{subtitle}</div>}
-                      {d.comment && <div className="truncate text-[17px]">{d.comment}</div>}
-                    </div>
-                    <ChevronRightIcon className="h-5 w-5 shrink-0" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-      {canDoc(roles, kind, "create") && (
-        <Link
-          href={`/m/stock/${kind}/new`}
-          className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-[19px] font-semibold text-on-primary shadow-dialog transition active:scale-95"
-        >
-          <PlusIcon className="h-5 w-5" />
-          New
-        </Link>
+      {docs.length === 0 ? (
+        <Empty icon={<BanIcon />}>No {cfg.plural.toLowerCase()} yet</Empty>
+      ) : (
+        <FieldList className="mt-4 mb-24">
+          {docs.map((d) => {
+            const when = date.time ? shortDateTime(d[date.key], timeZone) : shortDate(d[date.key], timeZone);
+            let subtitle = "";
+            if (kind === "transfers") {
+              subtitle = [
+                typeLabel.get(d.transfer_type) ?? d.transfer_type,
+                [areaName.get(d.from_storage_area_id), areaName.get(d.to_storage_area_id)].filter(Boolean).join(" → "),
+              ]
+                .filter(Boolean)
+                .join(" · ");
+            } else if (kind === "work-orders") {
+              subtitle = [siteName.get(d.location_id), areaName.get(d.storage_area_id)].filter(Boolean).join(" · ");
+            } else if (kind === "loads") {
+              subtitle = [d.driver, d.vehicle_reg_nr].filter(Boolean).join(" · ");
+            } else {
+              subtitle = areaName.get(d.storage_area_id) ?? "";
+            }
+            return (
+              <FieldListRow
+                key={d.id}
+                href={`/m/stock/${kind}/${d.reference}`}
+                title={<RecordId className="text-[17px]">{docNumber(kind, d.reference)}</RecordId>}
+                location={subtitle}
+                time={when}
+                chevron
+              >
+                {d.comment && <RowNote>{d.comment}</RowNote>}
+              </FieldListRow>
+            );
+          })}
+        </FieldList>
       )}
+      {canDoc(roles, kind, "create") && <NewButton href={`/m/stock/${kind}/new`} />}
     </>
   );
 }

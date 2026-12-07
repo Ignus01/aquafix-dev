@@ -75,43 +75,43 @@ export function CollectForm({
   }
 
   return (
-    <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+    <div className="m-enter flex-1 px-4 pt-4 pb-[96px]">
+      {error && <p role="alert" className="mb-3 rounded-card bg-danger-bg px-3.5 py-2.5 text-[15px] text-danger">{error}</p>}
 
-      <dl className="mb-4 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-[18px]">
-        <dt className="font-semibold">Supplier</dt>
+      <dl className="mb-4 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 rounded-card border border-border bg-card p-4 text-field shadow-raised">
+        <dt className="text-[15px] leading-6 text-muted">Supplier</dt>
         <dd>{order.supplier_name}</dd>
         {order.order_alias && (
           <>
-            <dt className="font-semibold">Alias</dt>
+            <dt className="text-[15px] leading-6 text-muted">Alias</dt>
             <dd>{order.order_alias}</dd>
           </>
         )}
         {order.collect_from === "STORAGE_AREA" && (
           <>
-            <dt className="font-semibold">Collect at</dt>
+            <dt className="text-[15px] leading-6 text-muted">Collect at</dt>
             <dd>{areas.find((a) => a.value === order.collect_from_area_id)?.label ?? "—"}</dd>
           </>
         )}
         {order.comment && (
           <>
-            <dt className="font-semibold">Note</dt>
+            <dt className="text-[15px] leading-6 text-muted">Note</dt>
             <dd className="whitespace-pre-line">{order.comment}</dd>
           </>
         )}
       </dl>
 
-      <ul className="mb-4 overflow-hidden rounded-[8px] border border-border bg-card">
+      <ul className="mb-4 divide-y divide-divider overflow-hidden rounded-card border border-border bg-card shadow-raised">
         {order.lines.map((l) => (
-          <li key={l.id} className="border-b border-border px-3 py-3 last:border-b-0">
-            <div className="text-[19px] font-semibold">{itemName(l.item_id)}</div>
+          <li key={l.id} className="px-3.5 py-3">
+            <div className="text-field-title font-semibold">{itemName(l.item_id)}</div>
             <div className="mt-1 flex items-center justify-between gap-3">
-              <span className="text-[16px] text-muted">
+              <span className="text-[15px] text-muted">
                 Outstanding {plain(l.qty_outstanding)} of {plain(l.qty_ordered)}
               </span>
               <input
                 aria-label={`Collected: ${itemName(l.item_id)}`}
-                className={`${mInput} !w-28 text-right`}
+                className={`${mInput} !w-28 text-right tabular-nums`}
                 inputMode="decimal"
                 value={qty[l.id] ?? ""}
                 disabled={isPending}
@@ -170,7 +170,7 @@ export function CollectForm({
       />
       <button
         type="button"
-        className={`${mBtnSecondary} mt-4 flex items-center gap-2`}
+        className={`${mBtnSecondary} mt-4`}
         disabled={isPending}
         onClick={() => camera.current?.click()}
       >
@@ -178,9 +178,15 @@ export function CollectForm({
         Photo of delivery note
       </button>
       {photos.map((p, i) => (
-        <div key={`${p.name}-${i}`} className="mt-2 flex items-center justify-between text-[17px]">
+        <div key={`${p.name}-${i}`} className="mt-2 flex items-center justify-between gap-2 text-field">
           <span className="truncate">{p.name}</span>
-          <button type="button" aria-label="Remove photo" disabled={isPending} onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}>
+          <button
+            type="button"
+            aria-label="Remove photo"
+            disabled={isPending}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-card text-muted m-press active:bg-hover"
+            onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
+          >
             <XIcon className="h-5 w-5" />
           </button>
         </div>

@@ -17,7 +17,7 @@ export default async function IncidentsPage() {
   ]);
   return (
     <>
-      <Header title="Incidents" backHref="/m" />
+      <Header title="Incidents" />
       <IncidentList
         incidents={incidents}
         timeZone={timeZone}

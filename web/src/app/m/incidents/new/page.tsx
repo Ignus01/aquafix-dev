@@ -11,7 +11,7 @@ export default async function NewIncidentPage() {
   const { types, locations } = await listIncidentFormOptions();
   return (
     <>
-      <Header title="New Incident" />
+      <Header title="New incident" />
       <IncidentForm
         types={types.filter((t) => t.active)}
         locations={locations.filter((l) => l.active && l.is_asset_manager)}

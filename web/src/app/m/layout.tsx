@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
+import { getCurrentUserRoles } from "@/lib/auth";
+import { isInspectionWriter } from "@/lib/inspections/permissions";
+import type { DocKind } from "@/lib/stock-manager/docs";
+import { canDoc } from "@/lib/stock-manager/permissions";
+import { listLocationStatus } from "../admin/incidents/actions";
 import { OfflineBanner, SavedToast, ServiceWorker } from "./components";
-import { HomeIcon } from "./icons";
+import { TabBar, type TabKey } from "./tab-bar";
 
 export const metadata: Metadata = {
   title: "AquaFix Field",
@@ -23,17 +27,25 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function FieldLayout({ children }: { children: React.ReactNode }) {
+// Stock is reachable when any Stock home tile is (same checks as stock/page.tsx).
+const STOCK_READ: DocKind[] = ["work-orders", "loads", "transfers", "stock-takes"];
+
+export default async function FieldLayout({ children }: { children: React.ReactNode }) {
+  // Same checks as the Home tiles (page.tsx): Inspect needs an inspection
+  // writer, Stock any stock right; Home, Incidents and Sites are for all.
+  const [roles, locations] = await Promise.all([getCurrentUserRoles(), listLocationStatus().catch(() => [])]);
+  const tabs: TabKey[] = ["home"];
+  if (isInspectionWriter(roles)) tabs.push("inspect");
+  tabs.push("incidents");
+  if (canDoc(roles, "intakes", "create") || STOCK_READ.some((k) => canDoc(roles, k, "read"))) tabs.push("stock");
+  tabs.push("sites");
+  const sitesOff = locations.filter((l) => !l.is_operational).length;
+
   return (
-    <div className="flex min-h-dvh justify-center bg-sunken text-ink [-webkit-tap-highlight-color:transparent]">
-      <div className="relative flex min-h-dvh w-full max-w-[480px] flex-col bg-page pb-[calc(64px+env(safe-area-inset-bottom))] shadow-xl">
+    <div className="m-shell flex min-h-dvh justify-center bg-sunken text-ink [-webkit-tap-highlight-color:transparent]">
+      <div className="relative flex min-h-dvh w-full max-w-[480px] flex-col bg-page pb-[calc(84px+env(safe-area-inset-bottom))] shadow-xl">
         {children}
-        <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto flex h-[calc(64px+env(safe-area-inset-bottom))] w-full max-w-[480px] items-start justify-center border-t border-border bg-card pt-1.5 pb-[env(safe-area-inset-bottom)]">
-          <Link href="/m" className="flex min-w-[96px] flex-col items-center rounded-[10px] px-4 py-1 text-[14px] font-semibold text-primary active:bg-primary-soft">
-            <HomeIcon className="h-7 w-7" />
-            Home
-          </Link>
-        </nav>
+        <TabBar tabs={tabs} sitesOff={sitesOff} />
       </div>
       <OfflineBanner />
       <Suspense>

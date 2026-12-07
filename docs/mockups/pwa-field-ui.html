@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaFix Field Redesign</title>
+<meta name="claude:search" content="An interactive mockup of a redesigned mobile field app for water-treatment technicians, built on the AquaFix design system. Six phone screens sit side by side: home, inspections, inspection capture, incidents, site status and stock, each tappable through a bottom tab bar. Navy title bar, white cards, aqua actions and soft status chips, in light and dark themes. A UI prototype or app screen gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, clear, dependable: a shipped field product, sized for gloves and sunlight
+   IDEA the AquaFix design system applied as written: navy frames the work, aqua marks what you can act on, colour only for status
+   PICTURE six phones, each a working mini app you can tap through
+   COLOUR AquaFix roles only (page, card, chrome, primary, status -bg/-solid), light and dark values from tokens.json
+   TYPE IBM Plex Sans on the field scale (17 body, 19 titles, 16 labels, 13 meta), Plex Mono for record IDs
+   LAYOUT modest title and change notes across the top, phones in a snap row */
+:root{color-scheme:light dark;
+--page:light-dark(#f4f6f9,#0b1020);--card:light-dark(#ffffff,#111628);--subtle:light-dark(#f9fafc,#1c2339);--sunken:light-dark(#eceff5,#0b1020);--hover:light-dark(#f4f6f9,#1c2339);
+--border:light-dark(#dde2ec,#252d47);--border-strong:light-dark(#858ea3,#646e8c);--divider:light-dark(#e4e8f0,#1c2339);
+--ink:light-dark(#141a33,#e7eaf3);--muted:light-dark(#5b6480,#a3abc2);--faint:light-dark(#6b7489,#8590ab);
+--primary:light-dark(#0b6e86,#6cc3da);--primary-hover:light-dark(#07566a,#a6dcea);--primary-soft:light-dark(#ecf8fb,#0d2f3a);--primary-soft-ink:light-dark(#07566a,#a6dcea);--on-primary:light-dark(#ffffff,#062631);--focus:light-dark(#178aa9,#3aa8c6);
+--chrome:light-dark(#0e1a4f,#0a1238);--chrome-active:light-dark(#22307a,#16236a);--chrome-ink:#ffffff;--chrome-muted:#c9d2f0;--chrome-faint:#8e9ad1;
+--success:light-dark(#1e7a45,#4cc27e);--success-bg:light-dark(#e3f4ea,#123b25);--success-solid:#1e7a45;
+--warning:light-dark(#a4570a,#f0a85a);--warning-bg:light-dark(#fbf0e6,#3f2a12);--warning-solid:#a4570a;
+--danger:light-dark(#b42318,#f97066);--danger-bg:light-dark(#fdedec,#45191a);--danger-solid:#b42318;
+--info:light-dark(#175cd3,#6aa7f8);--info-bg:light-dark(#e8f1fd,#15294d);--info-solid:#175cd3;
+--neutral:light-dark(#5b6480,#9aa3b5);--neutral-bg:light-dark(#eceff5,#1c2339);
+--r-sm:6px;--r-card:12px;--r-sheet:18px;
+--sh-raised:light-dark(0 1px 2px rgba(20,26,51,.06),0 1px 2px rgba(0,0,0,.18));
+--sh-pop:light-dark(0 4px 12px rgba(20,26,51,.1),0 4px 12px rgba(0,0,0,.3));
+--sh-dialog:light-dark(0 12px 32px rgba(20,26,51,.18),0 12px 32px rgba(0,0,0,.54));
+--ease:cubic-bezier(.2,0,0,1);
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.top{padding:clamp(24px,4vw,48px) max(5vw,16px) 8px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:end}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.top p{margin:10px 0 0;color:var(--muted);max-width:52ch}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:4px 24px;margin:0;padding:0;list-style:none;font-size:14px;line-height:20px}
+.notes li{padding:8px 0;border-top:1px solid var(--border)}
+.notes b{display:block;font-weight:600}
+.notes span{color:var(--muted)}
+.rowwrap{max-width:1400px;margin:0 auto}
+.row{display:flex;gap:36px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px max(5vw,16px) 36px;scrollbar-width:thin}
+.slot{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cap{font-size:13px;color:var(--muted);font-weight:500}
+.nav{display:flex;gap:8px;justify-content:center;padding:0 16px 28px}
+.nav button{height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:500;font-size:14px}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+/* phone shell */
+.ph{width:min(372px,calc(100vw - 40px));height:760px;border-radius:48px;background:#05081a;padding:10px;box-shadow:0 30px 60px -28px rgba(14,26,79,.45)}
+.scr{position:relative;height:100%;border-radius:39px;overflow:hidden;background:var(--page);display:flex;flex-direction:column;font-size:17px;line-height:24px}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 28px 0;font-size:13px;font-weight:600;background:var(--chrome);color:var(--chrome-ink);position:relative}
+.sb i{width:90px;height:26px;border-radius:14px;background:#05081a;position:absolute;left:50%;top:9px;transform:translateX(-50%)}
+/* TitleBar: chrome navy, 56px, back 48x48, wordmark on home */
+.tb{height:56px;flex:none;display:flex;align-items:center;padding:0 4px;background:var(--chrome);color:var(--chrome-ink);box-shadow:var(--sh-pop);position:relative;z-index:2}
+.tb .bk{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:var(--chrome-ink)}
+.tb .bk:active{background:var(--chrome-active)}
+.tb h2{flex:1;margin:0;text-align:center;font-size:19px;line-height:26px;font-weight:600}
+.tb .sp{width:48px}
+.tb .wm{position:absolute;left:16px;font-style:italic;font-weight:600;font-size:21px;letter-spacing:-.01em}
+.tb .sync{position:absolute;right:14px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chrome-muted)}
+.tb .sync i{width:8px;height:8px;border-radius:4px;background:#4cc27e}
+.body{flex:1;overflow-y:auto;padding:16px 16px 104px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.body.flush{padding-left:0;padding-right:0}
+.pad{padding:0 16px}
+.ov{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.flush .ov{padding:0 16px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);box-shadow:var(--sh-raised)}
+/* Today summary */
+.sum{padding:16px}
+.sum .k{font-size:13px;line-height:18px;color:var(--muted)}
+.sum .n{font-size:28px;line-height:34px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--divider);padding-top:12px}
+.stats div{font-size:13px;line-height:18px;color:var(--muted)}
+.stats b{display:block;font-size:22px;line-height:28px;color:var(--ink)}
+.stats .bad b{color:var(--danger)}
+.banner{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-top:12px;border-radius:var(--r-card);background:var(--danger-bg);color:var(--ink);min-height:48px}
+.banner svg.i{color:var(--danger)}
+.banner div{flex:1;font-size:15px;line-height:20px}
+.banner b{display:block;font-size:17px;line-height:24px}
+/* FieldTile */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-sheet);box-shadow:var(--sh-raised);transition:transform 120ms var(--ease),background 120ms var(--ease)}
+.tile:active{transform:scale(.97);background:var(--hover)}
+.tile b{font-size:19px;line-height:26px;font-weight:600}
+.disc{position:relative;width:72px;height:72px;border-radius:50%;background:var(--primary-soft);color:var(--primary-soft-ink);display:grid;place-items:center}
+.disc svg.i{width:40px;height:40px;stroke-width:1.5}
+.disc em{position:absolute;top:-4px;right:-12px;min-width:26px;height:26px;border-radius:13px;background:var(--info-solid);color:#fff;font:600 15px/1 var(--sans);display:grid;place-items:center;padding:0 6px;border:2px solid var(--card)}
+.disc em.bad{background:var(--danger-solid)}
+.disc.sm{width:44px;height:44px}.disc.sm svg.i{width:24px;height:24px}
+/* Search + segmented */
+.srch{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px;border-radius:var(--r-card);background:var(--card);border:1px solid var(--border-strong);color:var(--muted)}
+.srch:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.srch input{border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink);flex:1}
+.srch input::placeholder{color:var(--faint)}
+.seg{display:flex;gap:8px;margin:12px 0 4px;overflow-x:auto;scrollbar-width:none}
+.seg button{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:15px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.seg button.on{background:var(--primary-soft);color:var(--primary-soft-ink);border-color:transparent;font-weight:600}
+/* FieldListRow: full-width, divided */
+.list{background:var(--card);border-block:1px solid var(--border)}
+.it{display:block;width:100%;text-align:left;padding:14px 16px;transition:background 120ms var(--ease)}
+.it+.it{border-top:1px solid var(--divider)}
+.it:active{background:var(--hover)}
+.l1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.l1 b{font-size:19px;line-height:26px;font-weight:600}
+.l2{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:15px;line-height:20px;margin-top:4px}
+.l2 .loc{font-weight:600;letter-spacing:.03em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l2 .tm{white-space:nowrap}
+.l3{font-size:17px;margin-top:6px}
+.note{font-size:17px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.id{font:600 13px/18px var(--mono);color:var(--primary)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip::before{content:"";width:7px;height:7px;border-radius:4px;background:currentColor}
+.t-success{background:var(--success-bg);color:var(--success)}.t-warning{background:var(--warning-bg);color:var(--warning)}.t-danger{background:var(--danger-bg);color:var(--danger)}.t-info{background:var(--info-bg);color:var(--info)}.t-neutral{background:var(--neutral-bg);color:var(--neutral)}
+.grade{display:inline-block;border-radius:var(--r-sm);padding:2px 10px;font-size:15px;line-height:22px;font-weight:600;color:#fff;margin-top:8px}
+/* Floating New, tab bar */
+.fab{position:absolute;right:16px;bottom:96px;height:56px;padding:0 22px 0 18px;border-radius:999px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;gap:6px;font-weight:600;font-size:17px;box-shadow:var(--sh-dialog);transition:transform 120ms var(--ease)}
+.fab:active{transform:scale(.97);background:var(--primary-hover)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;padding:6px 4px 20px;display:flex;background:var(--card);border-top:1px solid var(--border);box-shadow:var(--sh-pop)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:16px;font-weight:500;color:var(--muted);position:relative;min-height:56px}
+.tabs .pip{width:56px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background 180ms var(--ease)}
+.tabs button.on{color:var(--primary-soft-ink);font-weight:600}
+.tabs button.on .pip{background:var(--primary-soft)}
+.tabs .dot{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--danger-solid);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--card)}
+/* Capture form */
+.ast{display:flex;gap:12px;align-items:center;padding:14px}
+.ast b{display:block;font-size:19px;line-height:26px}
+.ast span{font-size:15px;line-height:20px;color:var(--muted)}
+.fl{margin-top:16px}
+.fl label{display:block;font-size:16px;line-height:24px;font-weight:600;margin-bottom:6px}
+.inp{display:flex;align-items:center;height:54px;padding:0 14px;border-radius:var(--r-card);border:1px solid var(--border-strong);background:var(--card);gap:8px}
+.inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.inp input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.inp .u{font-size:15px;color:var(--muted);white-space:nowrap}
+.inp.warn{border-color:var(--warning)}
+.inp.ro{background:var(--sunken);border-color:var(--border)}
+.band{height:6px;border-radius:3px;background:var(--neutral-bg);margin-top:10px;position:relative}
+.band i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--success-bg);outline:1px solid color-mix(in srgb,var(--success) 40%,transparent)}
+.band b{position:absolute;top:-4px;width:14px;height:14px;border-radius:7px;border:2px solid var(--card);margin-left:-7px}
+.hint{font-size:13px;line-height:18px;margin-top:6px;display:flex;align-items:center;gap:6px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pics div{aspect-ratio:1;border-radius:var(--r-card);background:linear-gradient(135deg,#7fa8b4,#2f5f6c)}
+.pics button{aspect-ratio:1;border-radius:var(--r-card);border:1.5px dashed var(--border-strong);color:var(--primary);display:grid;place-items:center;font-size:13px;font-weight:600}
+textarea{width:100%;min-height:96px;border-radius:var(--r-card);border:1px solid var(--border-strong);background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:12px 14px;resize:none}
+textarea:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent)}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 28px;display:flex;gap:12px;background:var(--card);border-top:1px solid var(--border);box-shadow:var(--sh-pop)}
+.btn{height:50px;border-radius:var(--r-card);font-weight:600;font-size:17px;padding:0 20px;transition:transform 120ms var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.pri{flex:1;background:var(--primary);color:var(--on-primary)}
+.btn.sec{border:1px solid var(--border-strong);background:var(--card);color:var(--ink)}
+/* Sites, stock */
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:12px 0 8px}
+.meter i{background:var(--success-solid)}.meter i+i{background:var(--danger-solid)}
+.lg{display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:var(--muted)}
+.srow{display:flex;gap:14px;align-items:center}
+.srow .x{flex:1}
+.srow .m{font-size:15px;line-height:20px;color:var(--muted)}
+.chev{color:var(--faint)}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:14px 4px}
+.kit div+div{border-left:1px solid var(--divider)}
+.kit b{display:block;font-size:22px;line-height:28px}
+.kit span{font-size:13px;line-height:18px;color:var(--muted)}
+.cnt{min-width:26px;height:26px;border-radius:13px;background:var(--info-solid);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;padding:0 7px}
+.toast{position:absolute;left:16px;right:16px;bottom:100px;background:var(--chrome);color:var(--chrome-ink);border-radius:var(--r-card);padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:17px;font-weight:500;box-shadow:var(--sh-dialog);animation:up 180ms var(--ease)}
+.toast span{width:24px;height:24px;border-radius:12px;background:var(--success-solid);display:grid;place-items:center;font-size:14px}
+.body>*{animation:fade 260ms var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.body>*,.toast{animation:none}.tile,.btn,.fab,.it,.tabs .pip{transition:none}}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ph{height:700px}.row{gap:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>AquaFix Field, redesigned</h1>
+    <p>Six screens of the technician app, built on the AquaFix design system. Tap the tabs, rows, tiles and buttons inside any phone: each one is a small working prototype.</p>
+  </div>
+  <ul class="notes">
+    <li><b>Navy title bar, aqua actions</b><span>Chrome navy frames every screen; primary aqua marks only what you can tap.</span></li>
+    <li><b>Tab bar instead of one Home button</b><span>Inspect, Incidents, Stock and Sites are one tap from anywhere.</span></li>
+    <li><b>Today at a glance</b><span>Home leads with due work, sync state and a danger banner for sites that are off.</span></li>
+    <li><b>Readings against targets</b><span>54 px inputs with units, target band and a warning outline when out of range.</span></li>
+    <li><b>One status language</b><span>New is warning, in progress is info, completed is success; chips always carry the label.</span></li>
+    <li><b>Field type scale</b><span>17 px body, 19 px titles, 48 px+ targets, Plex Mono record IDs.</span></li>
+  </ul>
+</header>
+<div class="rowwrap"><div class="row" id="row"></div></div>
+<div class="nav"><button id="prev" aria-label="Previous phone">Previous</button><button id="next" aria-label="Next phone">Next</button></div>
+<p class="foot">Names, sites, readings and grading colours are sample data.</p>
+<script>
+{
+const P={home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+clip:'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4',
+warn:'M12 3 2 20h20zM12 10v4M12 17v.5',
+box:'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',
+wrench:'M14.7 6.3a4 4 0 0 0 5 5L13 18l-3 3-4-4 3-3 6.7-6.7zM14.7 6.3 18 3l3 3-3.3 3.3',
+drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+truck:'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+calc:'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
+site:'M4 21V8l8-5 8 5v13M9 21v-6h6v6',
+alert:'M12 8v5M12 16v.5M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+chev:'M9 6l6 6-6 6'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const chip=(tone,label)=>`<span class="chip t-${tone}">${label}</span>`;
+// Status -> tone, one mapping everywhere (design system)
+const TONE={new:'warning',in_progress:'info',completed:'success',overdue:'danger',open:'neutral'};
+const LABEL={new:'New',in_progress:'In progress',completed:'Completed',overdue:'Overdue',open:'Open'};
+
+const insp=[
+ {loc:'Riverside WTW',asset:'Clear water reservoir 2',type:'Reservoir',t:'08:12',g:['Good','#2e7d32']},
+ {loc:'Riverside WTW',asset:'Sand filter bank A',type:'Rapid gravity filter',t:'08:40',g:['Fair','#b26a00']},
+ {loc:'Hillcrest pump station',asset:'Booster pump P3',type:'Pump',t:'09:55',g:['Poor','#c62828']},
+ {loc:'Kloof Rd reservoir',asset:'Inlet chlorinator',type:'Dosing unit',t:'10:20',g:['Good','#2e7d32']}];
+const instr=[
+ {id:'INS-1182',what:'Monthly reservoir inspection',loc:'Kloof Rd reservoir',due:'Today',s:'new'},
+ {id:'INS-1179',what:'Filter backwash check',loc:'Riverside WTW',due:'Today',s:'in_progress'},
+ {id:'INS-1171',what:'Borehole level reading',loc:'Westbrook borehole 7',due:'Fri',s:'overdue'}];
+const inc=[
+ {id:'INC-414',type:'Pipe burst',loc:'Hillcrest pump station',by:'Sipho M.',t:'07:45',s:'in_progress',c:'150 mm rising main leaking at the valve chamber. Isolated, awaiting a fitting from the main store.'},
+ {id:'INC-413',type:'Chemical low',loc:'Kloof Rd reservoir',by:'Anele D.',t:'Yesterday',s:'new',c:'HTH stock under two days. Collect from main store.'},
+ {id:'INC-409',type:'Power failure',loc:'Westbrook borehole 4',by:'Sipho M.',t:'Mon 14:10',s:'completed',c:'Supply outage, pump restarted after power was restored.'}];
+const sites=[['Riverside WTW',1,'Treatment works'],['Hillcrest pump station',0,'Pump station · off since 07:30'],['Kloof Rd reservoir',1,'Reservoir'],['Westbrook borehole 4',1,'Borehole'],['Westbrook borehole 7',0,'Borehole · off since Fri'],['Mill St pressure zone',1,'PRV chamber']];
+
+const tabs=[['home','Home','home'],['insp','Inspect','clip'],['inc','Incidents','warn'],['stock','Stock','box'],['sites','Sites','site']];
+const tabOf={home:'home',insp:'insp',cap:'insp',inc:'inc',stock:'stock',sites:'sites'};
+const TITLE={home:'Home',insp:'Inspections',cap:'New inspection',inc:'Incidents',sites:'Location status',stock:'Stock'};
+
+const S={
+home:()=>`<div class="card sum"><div class="k">Monday 7 December · Good morning, Sipho</div><div class="n">3 instructions due</div>
+  <div class="stats"><div><b>4</b>inspected today</div><div><b>1</b>open incident</div><div class="bad"><b>2</b>sites off</div></div></div>
+ <button class="banner" data-go="sites">${ic('alert')}<div><b>2 sites not operational</b>Hillcrest pump station, Westbrook borehole 7</div>${ic('chev')}</button>
+ <div class="ov">Work</div>
+ <div class="tiles">
+  <button class="tile" data-go="insp" aria-label="Inspections"><span class="disc">${ic('search')}</span><b>Inspections</b></button>
+  <button class="tile" data-go="insp" data-seg="1" aria-label="Instructions, 3 waiting"><span class="disc">${ic('clip')}<em>3</em></span><b>Instructions</b></button>
+  <button class="tile" data-go="inc" aria-label="Incidents"><span class="disc">${ic('warn')}</span><b>Incidents</b></button>
+  <button class="tile" data-go="stock" aria-label="Services"><span class="disc">${ic('wrench')}</span><b>Services</b></button>
+  <button class="tile" data-go="sites" aria-label="Location status, 2 sites off"><span class="disc">${ic('site')}<em class="bad">2</em></span><b>Sites</b></button>
+  <button class="tile" data-go="stock" aria-label="Stock"><span class="disc">${ic('box')}</span><b>Stock</b></button>
+ </div>`,
+insp:(p)=>`<div class="pad"><label class="srch">${ic('search')}<input id="q${p.id}" placeholder="Location, asset or asset type" aria-label="Search inspections"></label>
+ <div class="seg"><button class="${p.seg?'':'on'}" data-seg="0">Today · 4</button><button class="${p.seg?'on':''}" data-seg="1">Instructions · 3</button></div></div>
+ ${p.seg?`<div class="ov">Assigned to me</div><div class="list">${instr.map(a=>`<button class="it" data-go="cap"><div class="l1"><b>${a.what}</b>${chip(TONE[a.s],LABEL[a.s])}</div><div class="l2"><span class="loc">${a.loc}</span><span class="tm">Due ${a.due}</span></div><div class="id" style="margin-top:6px">${a.id}</div></button>`).join('')}</div>`
+ :`<div class="ov">Taken today</div><div class="list">${insp.map(a=>`<button class="it" data-go="cap"><div class="l1"><b>${a.asset}</b><span class="tm" style="color:var(--muted);font-size:15px">${a.t}</span></div><div class="l2"><span class="loc">${a.loc}</span></div><div class="l3">${a.type}</div><span class="grade" style="background:${a.g[1]}">${a.g[0]}</span></button>`).join('')}</div>`}`,
+cap:()=>`<div class="card ast"><span class="disc sm">${ic('drop')}</span><div><b>Clear water reservoir 2</b><span>Riverside WTW · Reservoir</span></div></div>
+ <div class="fl"><label>Inspection date</label><div class="inp ro"><input value="Today, 10:42" readonly aria-label="Inspection date"></div></div>
+ <div class="ov">Readings</div>
+ ${[['Free chlorine','0.62','mg/L',[30,70],35,'success','Within target 0.3 – 1.0 mg/L'],['pH','8.9','',[25,60],78,'warning','Above target 6.5 – 8.5'],['Turbidity','0.4','NTU',[0,40],16,'success','Within target, under 1.0 NTU']].map((r,i)=>`<div class="fl"><label for="rd${i}">${r[0]}</label><div class="inp ${r[5]==='warning'?'warn':''}"><input id="rd${i}" value="${r[1]}" inputmode="decimal"><span class="u">${r[2]}</span></div><div class="band"><i style="left:${r[3][0]}%;width:${r[3][1]-r[3][0]}%"></i><b style="left:${r[4]}%;background:var(--${r[5]})"></b></div><div class="hint" style="color:var(--${r[5]})">${r[6]}</div></div>`).join('')}
+ <div class="ov">Photos</div>
+ <div class="pics"><div></div><div style="background:linear-gradient(135deg,#9bb7a4,#3f6a55)"></div><button aria-label="Add photo">${ic('cam')}</button></div>
+ <div class="fl"><label for="cm">Comment</label><textarea id="cm">Slight algae on the inlet weir.</textarea></div>
+ <div class="bar"><button class="btn sec" data-go="insp">Cancel</button><button class="btn pri" data-go="insp" data-toast="Inspection saved">Save</button></div>`,
+inc:(p)=>`<div class="pad"><label class="srch">${ic('search')}<input placeholder="Location, incident type or comment" aria-label="Search incidents"></label>
+ <div class="seg"><button class="on">All</button><button>Only mine</button><button>Open · 2</button></div></div>
+ <div class="ov">Today and open</div>
+ <div class="list">${inc.map(i=>`<button class="it"><div class="l1"><b>${i.type}</b>${chip(TONE[i.s],LABEL[i.s])}</div><div class="l2"><span class="loc">${i.loc}</span><span class="tm">${i.t}</span></div><div class="l3">${i.by} · <span class="id">${i.id}</span></div><div class="note">${i.c}</div></button>`).join('')}</div>`,
+sites:()=>`<div class="pad"><div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:22px;line-height:28px">4 of 6 operational</b></div><div class="meter"><i style="flex:4"></i><i style="flex:2"></i></div><div class="lg"><span>4 on</span><span>2 off</span></div></div></div>
+ <div class="ov">Not operational</div>
+ <div class="list">${sites.filter(s=>!s[1]).map(s=>`<button class="it srow" style="display:flex" data-go="inc"><div class="x"><div class="l1"><b>${s[0]}</b></div><div class="m">${s[2]}</div></div>${chip('danger','Off')}${ic('chev','chev')}</button>`).join('')}</div>
+ <div class="ov">Operational</div>
+ <div class="list">${sites.filter(s=>s[1]).map(s=>`<button class="it srow" style="display:flex"><div class="x"><div class="l1"><b>${s[0]}</b></div><div class="m">${s[2]}</div></div>${chip('success','On')}${ic('chev','chev')}</button>`).join('')}</div>`,
+stock:()=>`<div class="pad"><div class="card kit"><div><b>18</b><span>items in kit</span></div><div><b>2</b><span>to collect</span></div><div><b style="color:var(--warning)">3</b><span>running low</span></div></div></div>
+ <div class="ov">Do</div>
+ <div class="list">${[['box','Collect','2 purchase orders at main store','2'],['list','Stock usage','Last site: Hillcrest pump station',''],['truck','Transfers','Between kits and stores',''],['plus','Intakes','Receive a delivery',''],['calc','Stock take','Due 31 December','']].map(r=>`<button class="it srow" style="display:flex"><span class="disc sm">${ic(r[0])}</span><div class="x"><b style="font-size:19px;line-height:26px">${r[1]}</b><div class="m">${r[2]}</div></div>${r[3]?`<span class="cnt">${r[3]}</span>`:''}${ic('chev','chev')}</button>`).join('')}</div>
+ <div class="ov">Running low in my kit</div>
+ <div class="list">${[['HTH granules 45 kg','1.5 kg','danger'],['DPD No.1 tablets','12 tabs','warning'],['Repair coupling 110 mm','1 ea','warning']].map(r=>`<div class="it srow" style="display:flex"><div class="x" style="font-size:17px">${r[0]}</div>${chip(r[2],r[1])}</div>`).join('')}</div>`};
+
+const start=['home','insp','cap','inc','sites','stock'];
+const caps=['Home','Inspections','Capture an inspection','Incidents','Location status','Stock'];
+const row=document.getElementById('row');
+const phones=start.map((s,i)=>({id:i,screen:s,seg:0}));
+row.innerHTML=phones.map((p,i)=>`<div class="slot"><div class="ph"><div class="scr" id="scr${i}"></div></div><div class="cap">${caps[i]}</div></div>`).join('');
+
+function render(p,toast){
+ const el=document.getElementById('scr'+p.id);
+ const s=p.screen,form=s==='cap',home=s==='home';
+ const tb=`<div class="tb">${home?`<span class="wm">AquaFix</span><h2></h2><span class="sync"><i></i>Synced</span>`:form?`<button class="bk" data-go="insp" aria-label="Back">${ic('back')}</button><h2>${TITLE[s]}</h2><span class="sp"></span>`:`<span class="sp"></span><h2>${TITLE[s]}</h2><span class="sp"></span>`}</div>`;
+ const flush=['insp','inc','sites','stock'].includes(s);
+ el.innerHTML=`<div class="sb"><span>9:41</span><i></i><span>5G ▮</span></div>${tb}<div class="body ${flush?'flush':''}">${S[s](p)}</div>`+
+  (s==='insp'?`<button class="fab" data-go="cap">${ic('plus')}New</button>`:'')+
+  (s==='inc'?`<button class="fab">${ic('plus')}New</button>`:'')+
+  (form?'':`<nav class="tabs">${tabs.map(t=>`<button class="${tabOf[s]===t[0]?'on':''}" data-go="${t[0]}" aria-label="${t[1]}${t[0]==='sites'?', 2 off':''}"><span class="pip">${ic(t[2])}</span>${t[1]}${t[0]==='sites'?'<span class="dot">2</span>':''}</button>`).join('')}</nav>`)+
+  (toast?`<div class="toast" role="status"><span>✓</span>${toast}</div>`:'');
+ if(toast)setTimeout(()=>{const t=el.querySelector('.toast');if(t)t.remove()},2600);
+}
+phones.forEach(p=>render(p));
+
+row.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const scr=b.closest('.scr');if(!scr)return;
+ const p=phones[+scr.id.slice(3)];
+ if(b.dataset.seg!==undefined&&!b.dataset.go){p.seg=+b.dataset.seg;render(p);return}
+ if(b.dataset.go){if(b.dataset.seg!==undefined)p.seg=+b.dataset.seg;else if(b.dataset.go==='insp'&&b.closest('.tabs'))p.seg=0;p.screen=b.dataset.go;render(p,b.dataset.toast);scr.querySelector('.body').scrollTop=0;return}
+ const grp=b.parentElement;
+ if(grp.classList.contains('seg'))grp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+});
+
+const slots=[...row.children];
+const cur=()=>{const c=row.scrollLeft+row.clientWidth/2;let best=0,d=1e9;slots.forEach((s,i)=>{const m=Math.abs(s.offsetLeft+s.offsetWidth/2-c);if(m<d){d=m;best=i}});return best};
+const go=i=>slots[Math.max(0,Math.min(slots.length-1,i))].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+document.getElementById('prev').onclick=()=>go(cur()-1);
+document.getElementById('next').onclick=()=>go(cur()+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')go(cur()-1);if(e.key==='ArrowRight')go(cur()+1)});
+}
+</script>
+</body>
+</html>

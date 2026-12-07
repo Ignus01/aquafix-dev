@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { LocationStatusRow } from "@/lib/incidents/types";
 import { SearchBox } from "../components";
-import { PinIcon, TagsIcon } from "../icons";
+import { BanIcon } from "../icons";
+import { Card, Chip, Empty, FieldList, FieldListRow, Overline, RowLine } from "../ui";
 
 export function LocationStatusList({ locations }: { locations: LocationStatusRow[] }) {
   const [query, setQuery] = useState("");
@@ -12,29 +12,61 @@ export function LocationStatusList({ locations }: { locations: LocationStatusRow
     const q = query.trim().toLowerCase();
     return q ? locations.filter((l) => l.name.toLowerCase().includes(q)) : locations;
   }, [locations, query]);
+  const on = locations.filter((l) => l.is_operational).length;
+  const off = locations.length - on;
+  const offRows = rows.filter((l) => !l.is_operational);
+  const onRows = rows.filter((l) => l.is_operational);
+
+  // Off sites link to Incidents (an open incident is what turns a site off).
+  const row = (l: LocationStatusRow) => (
+    <FieldListRow
+      key={l.location_id}
+      href="/m/incidents"
+      title={l.name}
+      trailing={l.is_operational ? <Chip tone="success">On</Chip> : <Chip tone="danger">Off</Chip>}
+      chevron
+    >
+      {!l.is_operational && l.open_disabling_incident_count > 0 && (
+        <RowLine muted>
+          {l.open_disabling_incident_count} open {l.open_disabling_incident_count === 1 ? "incident" : "incidents"}
+        </RowLine>
+      )}
+    </FieldListRow>
+  );
 
   return (
-    <div className="flex flex-1 flex-col bg-card">
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Location" />
-      <ul>
-        {rows.map((l) => (
-          <li key={l.location_id} className="flex items-center gap-4 border-b border-border px-4 py-4">
-            <PinIcon className="h-5 w-5 shrink-0" />
-            <span className="flex-1 text-[22px]">{l.name}</span>
-            <span
-              className={`rounded-[6px] px-3 py-1 text-[20px] font-semibold text-white ${
-                l.is_operational ? "bg-success-solid" : "bg-danger-solid"
-              }`}
-            >
-              {l.is_operational ? "On" : "Off"}
-            </span>
-            <Link href="/m/incidents" aria-label={`Incidents for ${l.name}`}>
-              <TagsIcon className="h-6 w-6" />
-            </Link>
-          </li>
-        ))}
-        {rows.length === 0 && <li className="px-4 py-6 text-[18px] text-muted">No locations found.</li>}
-      </ul>
+    <div className="flex flex-1 flex-col">
+      {locations.length > 0 && (
+        <div className="m-enter px-4 pt-4">
+          <Card className="p-4">
+            <div className="text-title font-semibold">
+              {on} of {locations.length} operational
+            </div>
+            <div className="mt-3 mb-2 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+              {on > 0 && <i className="bg-success-solid" style={{ flex: on }} />}
+              {off > 0 && <i className="bg-danger-solid" style={{ flex: off }} />}
+            </div>
+            <div className="flex justify-between text-caption text-muted">
+              <span>{on} on</span>
+              <span>{off} off</span>
+            </div>
+          </Card>
+        </div>
+      )}
+      <SearchBox value={query} onChange={setQuery} placeholder="Search location" />
+      {rows.length === 0 && <Empty icon={<BanIcon />}>No locations found</Empty>}
+      {offRows.length > 0 && (
+        <>
+          <Overline>Not operational</Overline>
+          <FieldList>{offRows.map(row)}</FieldList>
+        </>
+      )}
+      {onRows.length > 0 && (
+        <>
+          <Overline>Operational</Overline>
+          <FieldList>{onRows.map(row)}</FieldList>
+        </>
+      )}
     </div>
   );
 }

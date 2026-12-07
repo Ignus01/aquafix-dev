@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { SERVICE_TYPE_LABELS } from "@/lib/services/types";
 import { getAppTimeZone, getServiceDetail } from "../../../admin/services/actions";
 import { shortDate } from "../../format";
-import { Header } from "../../ui";
+import { Chip, DetailList, Header, Overline, RecordId } from "../../ui";
 
 export const metadata = { title: "Service · AquaFix" };
 
@@ -17,37 +17,43 @@ export default async function ServicePage(props: PageProps<"/m/services/[referen
   const [service, timeZone] = await Promise.all([getServiceDetail(ref), getAppTimeZone()]);
   if (!service) notFound();
 
-  const rows: [string, string][] = [
-    ["Asset", `${service.asset.name} (${service.asset.code})`],
+  const rows: [string, React.ReactNode][] = [
+    ["Asset", service.asset.name],
+    ["Code", <RecordId key="code">{service.asset.code}</RecordId>],
     ["Type", SERVICE_TYPE_LABELS[service.service_type]],
     ["Due", shortDate(service.due_date, timeZone)],
-    ["Status", service.is_completed ? `Completed ${shortDate(service.completed_date, timeZone)}` : "Open"],
+    [
+      "Status",
+      service.is_completed ? (
+        <Chip key="s" tone="success">
+          Completed {shortDate(service.completed_date, timeZone)}
+        </Chip>
+      ) : (
+        <Chip key="s" tone="neutral">
+          Open
+        </Chip>
+      ),
+    ],
     ["Supplier", service.supplier?.name ?? "—"],
     ["Invoice", service.invoice_nr ?? "—"],
     ["Parts", money(service.total_part_cost)],
     ["Labour", money(service.total_labour_cost)],
-    ["Total", money(service.total_cost)],
+    ["Total", <b key="t">{money(service.total_cost)}</b>],
   ];
 
   return (
     <>
       <Header title={`Service ${service.reference}`} backHref="/m/services" />
-      <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 bg-card px-4 py-4 text-[19px]">
-        {rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="font-semibold">{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <Overline>Service</Overline>
+      <DetailList rows={rows} />
       {service.comment && (
-        <section className="mt-2 bg-card px-4 py-4">
-          <h2 className="mb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">Comment</h2>
-          <p className="text-[19px] whitespace-pre-line">{service.comment}</p>
-        </section>
+        <>
+          <Overline>Comment</Overline>
+          <p className="border-y border-border bg-card px-4 py-3 text-field whitespace-pre-line">{service.comment}</p>
+        </>
       )}
       {service.files.length > 0 && (
-        <p className="px-4 py-3 text-[16px] text-muted">{service.files.length} file(s) attached (view in the back office).</p>
+        <p className="px-4 py-3 text-[15px] text-muted">{service.files.length} file(s) attached (view in the back office).</p>
       )}
     </>
   );

@@ -10,7 +10,7 @@ export default async function NewInspectionPage(props: PageProps<"/m/inspections
   const locations = await listInspectionLocations();
   return (
     <>
-      <Header title="New Inspection" backHref="/m/inspections" />
+      <Header title="New inspection" backHref="/m/inspections" />
       <LocationPicker locations={locations} instruction={typeof instruction === "string" ? instruction : null} />
     </>
   );

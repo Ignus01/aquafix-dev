@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { INSPECTION_WRITERS } from "@/lib/inspections/permissions";
+import { INSTRUCTION_STATUS_LABELS } from "@/lib/inspections/types";
 import { getAppTimeZone, listMyOpenInstructions } from "../../admin/inspections/actions";
 import { shortDate } from "../format";
-import { ChevronRightIcon, ClipboardCheckIcon } from "../icons";
-import { Empty, Header } from "../ui";
+import { ClipboardCheckIcon } from "../icons";
+import { Empty, FieldList, FieldListRow, Header, Overline, RowLine, RowNote, SegmentLinks, StatusPill } from "../ui";
 
 export const metadata = { title: "Instructions · AquaFix" };
 
@@ -12,41 +12,47 @@ export const metadata = { title: "Instructions · AquaFix" };
 export default async function InstructionsPage() {
   await requireRole(INSPECTION_WRITERS);
   const [instructions, timeZone] = await Promise.all([listMyOpenInstructions(), getAppTimeZone()]);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(d);
+  const today = day(new Date());
 
   return (
     <>
-      <Header title="Instructions" backHref="/m" />
-      <div className="flex-1 bg-card">
-        {instructions.length === 0 ? (
-          <Empty icon={<ClipboardCheckIcon className="h-6 w-6 shrink-0" />}>No open instructions</Empty>
-        ) : (
-          <ul>
-            {instructions.map((i) => {
-              const overdue = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(i.required_completed_date)) < today;
-              return (
-                <li key={i.id} className="border-b border-border">
-                  <Link href={`/m/instructions/${i.legacy_uid}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[21px] font-semibold">{i.name}</div>
-                      {i.comment && <div className="truncate text-[17px] text-muted">{i.comment}</div>}
-                      <div className="mt-1 flex items-center justify-between text-[17px]">
-                        <span className={overdue ? "font-semibold text-danger" : ""}>
-                          Due {shortDate(i.required_completed_date, timeZone)}
-                        </span>
-                        <span>
-                          {i.nr_completed} / {i.nr_of_allocations} done
-                        </span>
-                      </div>
-                    </div>
-                    <ChevronRightIcon className="h-5 w-5 shrink-0" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      <Header title="Inspections" />
+      <SegmentLinks
+        items={[
+          { href: "/m/inspections", label: "Today", active: false },
+          { href: "/m/instructions", label: `Instructions · ${instructions.length}`, active: true },
+        ]}
+      />
+      <Overline>Assigned to me</Overline>
+      {instructions.length === 0 ? (
+        <Empty icon={<ClipboardCheckIcon />}>No open instructions</Empty>
+      ) : (
+        <FieldList>
+          {instructions.map((i) => {
+            const due = day(new Date(i.required_completed_date));
+            const overdue = due < today;
+            return (
+              <FieldListRow
+                key={i.id}
+                href={`/m/instructions/${i.legacy_uid}`}
+                title={i.name}
+                trailing={
+                  overdue ? <StatusPill status="overdue" label="Overdue" /> : <StatusPill status={i.status} label={INSTRUCTION_STATUS_LABELS[i.status]} />
+                }
+                time={due === today ? "Due today" : `Due ${shortDate(i.required_completed_date, timeZone)}`}
+                location={`${i.nr_completed} / ${i.nr_of_allocations} done`}
+              >
+                {i.comment && <RowNote>{i.comment}</RowNote>}
+                <RowLine muted>
+                  <span className="sr-only">Instruction </span>
+                  <span className="font-mono text-caption font-semibold text-primary">{i.legacy_uid}</span>
+                </RowLine>
+              </FieldListRow>
+            );
+          })}
+        </FieldList>
+      )}
     </>
   );
 }
