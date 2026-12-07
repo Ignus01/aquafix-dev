@@ -62,9 +62,16 @@
   --ds-leading-title: 28px;
   --ds-text-display: 28px;
   --ds-leading-display: 34px;
+  --ds-text-field-meta: 15px;
+  --ds-leading-field-meta: 20px;
+  --ds-text-hero: 34px;
+  --ds-leading-hero: 40px;
   --ds-radius-control: 8px;
   --ds-radius-card: 12px;
+  --ds-radius-field: 14px;
+  --ds-radius-tile: 16px;
   --ds-radius-sheet: 18px;
+  --ds-radius-hero: 20px;
   --ds-tap: 44px;
   --ds-tap-field: 48px;
   --ds-duration-fast: 120ms;
@@ -232,10 +239,17 @@
   --text-title--line-height: var(--ds-leading-title);
   --text-display: var(--ds-text-display);
   --text-display--line-height: var(--ds-leading-display);
+  --text-field-meta: var(--ds-text-field-meta);
+  --text-field-meta--line-height: var(--ds-leading-field-meta);
+  --text-hero: var(--ds-text-hero);
+  --text-hero--line-height: var(--ds-leading-hero);
 
   --radius-control: var(--ds-radius-control);
   --radius-card: var(--ds-radius-card);
+  --radius-field: var(--ds-radius-field);
+  --radius-tile: var(--ds-radius-tile);
   --radius-sheet: var(--ds-radius-sheet);
+  --radius-hero: var(--ds-radius-hero);
 
   --shadow-raised: var(--ds-shadow-raised);
   --shadow-popover: var(--ds-shadow-popover);

@@ -2,10 +2,10 @@
 // store, from the phone's copy of storage_area_stock — offline too.
 import { useQuery } from "@powersync/react-native";
 import { useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { todayInZone } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { Empty, Header, HomeBar, Label, Row, Screen, SelectField } from "../../ui/components";
+import { CardList, Empty, Header, HomeBar, Label, Row, Screen, SelectField } from "../../ui/components";
 import { useMyKit, useStockOptions } from "../../ui/stock-fields";
 import { colors } from "../../ui/theme";
 
@@ -30,13 +30,13 @@ export default function OnHand() {
     .map((a) => (a.value === myKit ? { ...a, label: `My kit — ${a.label}` } : a));
 
   return (
-    <Screen bg={colors.white}>
+    <Screen>
       <Header title="Stock on hand" back />
       <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
         <Label>Storage area</Label>
         <SelectField title="Storage area" value={area} options={areas} onChange={setPicked} />
       </View>
-      <FlatList
+      <CardList
         style={{ flex: 1, marginTop: 8 }}
         data={area ? data : []}
         keyExtractor={(r) => r.item_id}
@@ -53,7 +53,7 @@ export default function OnHand() {
                 </Text>
               ) : null}
             </View>
-            <Text style={{ fontSize: 21, fontWeight: "600", color: r.qty < 0 ? colors.danger : colors.ink }}>{plain(r.qty)}</Text>
+            <Text style={{ fontSize: 17, fontWeight: "600", color: r.qty < 0 ? colors.danger : colors.ink }}>{plain(r.qty)}</Text>
           </Row>
         )}
       />

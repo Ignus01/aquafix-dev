@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SearchBox } from "../../components";
 import { PinIcon } from "../../icons";
+import { mList } from "../../ui";
 
 export function LocationPicker({
   locations,
@@ -19,15 +20,15 @@ export function LocationPicker({
   }, [locations, query]);
 
   return (
-    <div className="flex flex-1 flex-col bg-card">
-      <h2 className="pt-3 text-center text-[22px] font-semibold tracking-wide text-muted uppercase">Select Location</h2>
+    <div className="flex flex-1 flex-col pb-6">
+      <h2 className="mx-5 mt-3 mb-2 text-field-meta font-semibold text-muted">Select Location</h2>
       <SearchBox value={query} onChange={setQuery} placeholder="Search Location" />
-      <ul>
+      <ul className={mList}>
         {rows.map((l) => (
-          <li key={l.id} className="border-b border-border">
+          <li key={l.id}>
             <Link
               href={`/m/inspections/new/${l.id}${instruction ? `?instruction=${instruction}` : ""}`}
-              className="flex items-center gap-4 px-4 py-4 text-[21px] active:bg-primary-soft"
+              className="flex items-center gap-4 px-4 py-4 text-field active:bg-primary-soft"
             >
               <PinIcon className="h-5 w-5 shrink-0" />
               {l.name}

@@ -5,12 +5,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { dayOf, sevenDayWindowStart, shortDateTime } from "../../domain/dates";
 import { isIncidentAdmin, isIncidentWriter } from "../../domain/permissions";
 import { useApp } from "../../state/app-context";
-import { Empty, Header, HomeBar, NewButton, Row, Screen, SearchBox, StatusPill } from "../../ui/components";
-import { colors, size, type } from "../../ui/theme";
+import { CardList, Empty, Header, HomeBar, NewButton, Row, Screen, SearchBox, StatusPill } from "../../ui/components";
+import { colors, radius, type } from "../../ui/theme";
 
 type IncidentRow = {
   id: string;
@@ -34,6 +34,27 @@ const INCIDENT_LIST_SQL = `
     LEFT JOIN profiles p ON p.id = i.created_by
    ORDER BY julianday(i.incident_date) DESC`;
 
+function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={({ pressed }) => ({
+        height: 40,
+        paddingHorizontal: 16,
+        borderRadius: radius.pill,
+        borderWidth: 1,
+        borderColor: on ? colors.ink : colors.border,
+        backgroundColor: on ? colors.ink : pressed ? colors.hover : colors.card,
+        justifyContent: "center",
+      })}
+    >
+      <Text style={{ fontSize: 15, fontWeight: "500", color: on ? colors.page : colors.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export default function Incidents() {
   const { user, roles, timeZone, captureBlocked } = useApp();
   const { data } = useQuery<IncidentRow>(INCIDENT_LIST_SQL);
@@ -56,62 +77,45 @@ export default function Incidents() {
 
   return (
     <Screen>
-      <Header title="Incidents" back />
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Location, Incident Type or Comment" />
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingRight: 16 }}>
-      <Pressable
-        onPress={() => setMine((m) => !m)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: mine }}
-        style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, minHeight: size.tapField }}
-      >
-        <Ionicons name={mine ? "checkbox" : "square-outline"} size={24} color={mine ? colors.primary : colors.muted} />
-        <Text style={{ fontSize: 17, color: colors.ink }}>Only my incidents</Text>
-      </Pressable>
-      <Text style={{ fontSize: 15, color: colors.muted }}>{rows.length} shown</Text>
+      <Header title="Incidents" large />
+      <SearchBox value={query} onChange={setQuery} placeholder="Location, type or comment" />
+      {/* Same toggle as before ("Only my incidents"), drawn as filter chips. */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+        <FilterChip label="All" on={!mine} onPress={() => setMine(false)} />
+        <FilterChip label="Only mine" on={mine} onPress={() => setMine(true)} />
+        <Text style={{ marginLeft: "auto", fontSize: 14, color: colors.muted }}>{rows.length} shown</Text>
       </View>
       <View style={{ flex: 1 }}>
-        <FlatList
+        <CardList
           data={rows}
           keyExtractor={(i) => i.id}
           contentContainerStyle={{ paddingBottom: 96 }}
           ListEmptyComponent={<Empty>No incidents</Empty>}
           renderItem={({ item: i }) => (
-            // What, where and how far along first; who and the note after
+            // Where, what and how far along first; the note and who after
             // (same layout as the PWA list).
-            <Row onPress={() => router.push({ pathname: "/incidents/[id]", params: { id: i.id } })} style={{ paddingVertical: 14 }}>
-              <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-                  <Ionicons name="document-text-outline" size={20} color={colors.muted} />
-                  <Text numberOfLines={1} style={{ ...type.fieldTitle, fontWeight: "600", color: colors.ink, flex: 1 }}>
-                    {i.type_name}
-                  </Text>
-                </View>
-                <StatusPill status={i.status} />
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 4 }}>
-                <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, fontWeight: "600", letterSpacing: 0.3, color: colors.muted, textTransform: "uppercase" }}>
+            <Row onPress={() => router.push({ pathname: "/incidents/[id]", params: { id: i.id } })}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <Ionicons name="location-outline" size={14} color={colors.muted} />
+                <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, fontWeight: "500", color: colors.muted }}>
                   {i.location_name}
                 </Text>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Ionicons name="time-outline" size={16} color={colors.muted} />
-                  <Text style={{ fontSize: 15, color: colors.muted }}>{shortDateTime(i.incident_date, timeZone)}</Text>
-                </View>
+                <Text style={{ fontSize: 14, color: colors.muted }}>{shortDateTime(i.incident_date, timeZone)}</Text>
               </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
-                <Ionicons name="person-outline" size={20} color={colors.muted} />
-                <Text numberOfLines={1} style={{ ...type.field, color: colors.ink, flex: 1 }}>
+              <Text numberOfLines={2} style={{ ...type.field, fontWeight: "600", color: colors.ink, marginTop: 2 }}>
+                {i.type_name}
+              </Text>
+              {i.comment ? (
+                <Text numberOfLines={2} style={{ ...type.fieldMeta, color: colors.muted, marginTop: 2 }}>
+                  {i.comment}
+                </Text>
+              ) : null}
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
+                <StatusPill status={i.status} />
+                <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, color: colors.muted }}>
                   {i.created_by_name ?? "—"}
                 </Text>
               </View>
-              {i.comment ? (
-                <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
-                  <Ionicons name="chatbox-outline" size={20} color={colors.muted} style={{ marginTop: 2 }} />
-                  <Text numberOfLines={2} style={{ ...type.field, color: colors.muted, flex: 1 }}>
-                    {i.comment}
-                  </Text>
-                </View>
-              ) : null}
             </Row>
           )}
         />

@@ -4,9 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Text } from "react-native";
+import { Text } from "react-native";
 import { ACTIVE_LOCATIONS_SQL } from "../../queries";
-import { Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
+import { CardList, Header, HomeBar, Row, Screen, SearchBox } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 export default function SelectLocation() {
@@ -19,13 +19,13 @@ export default function SelectLocation() {
   }, [data, query]);
 
   return (
-    <Screen bg={colors.white}>
+    <Screen>
       <Header title="New Inspection" back />
-      <Text style={{ paddingTop: 12, textAlign: "center", fontSize: 22, fontWeight: "600", color: colors.muted, letterSpacing: 1 }}>
-        SELECT LOCATION
+      <Text style={{ marginHorizontal: 20, marginTop: 12, marginBottom: 8, fontSize: 15, fontWeight: "600", color: colors.muted }}>
+        Select location
       </Text>
       <SearchBox value={query} onChange={setQuery} placeholder="Search Location" />
-      <FlatList
+      <CardList
         data={rows}
         keyExtractor={(l) => l.id}
         ListEmptyComponent={<Text style={{ padding: 24, fontSize: 18, color: colors.muted }}>No locations found.</Text>}
@@ -35,7 +35,7 @@ export default function SelectLocation() {
             onPress={() => router.push({ pathname: "/inspections/assets", params: { location: l.id, ...(instruction ? { instruction } : {}) } })}
           >
             <Ionicons name="location" size={20} color={colors.ink} />
-            <Text style={{ fontSize: 21, color: colors.ink, flex: 1 }}>{l.name}</Text>
+            <Text style={{ fontSize: 17, color: colors.ink, flex: 1 }}>{l.name}</Text>
           </Row>
         )}
       />

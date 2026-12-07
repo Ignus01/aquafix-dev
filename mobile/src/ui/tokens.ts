@@ -218,6 +218,14 @@ export const type = {
   "display": {
     "fontSize": 28,
     "lineHeight": 34
+  },
+  "fieldMeta": {
+    "fontSize": 15,
+    "lineHeight": 20
+  },
+  "hero": {
+    "fontSize": 34,
+    "lineHeight": 40
   }
 } as const;
 
@@ -242,7 +250,10 @@ export const radius = {
   "sm": 6,
   "control": 8,
   "card": 12,
+  "field": 14,
+  "tile": 16,
   "sheet": 18,
+  "hero": 20,
   "pill": 999
 } as const;
 
@@ -255,7 +266,8 @@ export const size = {
   "fieldButton": 50,
   "fieldInput": 54,
   "header": 56,
-  "bottomBar": 64
+  "bottomBar": 64,
+  "chip": 44
 } as const;
 
 export const elevation = {

@@ -4,11 +4,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { attentionSummary, type AttentionMessages, COMMAND_LABELS, type CommandName } from "../../commands/types";
 import { shortDateTime } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
+import { CardList, Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 export default function NeedsAttention() {
@@ -17,9 +17,9 @@ export default function NeedsAttention() {
     "SELECT id, command, messages, failed_at FROM needs_attention ORDER BY failed_at",
   );
   return (
-    <Screen bg={colors.white}>
+    <Screen>
       <Header title="Needs attention" back />
-      <FlatList
+      <CardList
         data={data}
         keyExtractor={(r) => r.id}
         ListEmptyComponent={<Empty icon="checkmark-circle-outline">Nothing needs attention.</Empty>}

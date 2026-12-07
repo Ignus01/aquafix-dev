@@ -9,7 +9,7 @@ import { Gallery, PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { shortDateTime } from "../../format";
 import { PinIcon } from "../../icons";
-import { ErrorLine, StatusPill, mBtnStrong, mBtnPrimary, mInput } from "../../ui";
+import { ErrorLine, StatusPill, mBtnStrong, mBtnPrimary, mInput, mList } from "../../ui";
 
 const ADVANCE_LABEL = { new: "Start", in_progress: "Complete" } as const;
 
@@ -116,10 +116,10 @@ export function IncidentDetailView({
       <h3 className="px-4 pt-4 pb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">
         Notes ({incident.notes.length})
       </h3>
-      <ul className="bg-card">
+      <ul className={mList}>
         {incident.notes.length === 0 && <li className="px-4 py-4 text-[17px] text-muted">No notes yet.</li>}
         {incident.notes.map((n) => (
-          <li key={n.id} className="border-b border-border px-4 py-3">
+          <li key={n.id} className="px-4 py-3">
             <p className="text-[19px] whitespace-pre-line">{n.body}</p>
             <p className="mt-1 text-[14px] text-muted">
               {n.created_by_name ?? "—"} · {shortDateTime(n.created_at, timeZone)}
@@ -146,7 +146,7 @@ export function IncidentDetailView({
           onClose={closeNote}
           footer={
             <div className="flex w-full justify-between">
-              <button type="button" className="h-[48px] rounded-[8px] border border-border bg-card px-6 text-[17px]" onClick={closeNote}>
+              <button type="button" className="h-[48px] rounded-tile border border-border bg-card px-6 text-[17px]" onClick={closeNote}>
                 Cancel
               </button>
               <button

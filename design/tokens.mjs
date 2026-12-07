@@ -205,7 +205,9 @@ export const type = {
   field: [17, 24], // field body, inputs and buttons
   "field-title": [19, 26], // field titles, list primary line
   title: [22, 28], // section titles
-  display: [28, 34], // page titles
+  display: [28, 34], // page titles; the field app's large screen title
+  "field-meta": [15, 20], // field: second lines, section labels, chips
+  hero: [34, 40], // field home: the one big number in the summary card
 };
 
 // 4 px grid.
@@ -229,8 +231,11 @@ export const radius = {
   xs: 4,
   sm: 6,
   control: 8, // back-office inputs and buttons
-  card: 12, // cards; field inputs and buttons
-  sheet: 18, // field tiles, bottom sheets
+  card: 12, // back-office cards; field icon chips
+  field: 14, // field inputs, buttons, search, toasts
+  tile: 16, // field cards, grouped lists and home tiles
+  sheet: 18, // dialogs, bottom sheets
+  hero: 20, // field home summary card
   pill: 999,
 };
 
@@ -243,8 +248,9 @@ export const size = {
   input: 42,
   "field-button": 50,
   "field-input": 54,
-  "header": 56,
-  "bottom-bar": 64,
+  header: 56, // field detail bar (back + centred title)
+  "bottom-bar": 64, // field tab bar (plus the safe area)
+  chip: 44, // field icon chip in tiles and rows
 };
 
 // Shadows: [y, blur, alpha]; native also gets an Android `elevation`.

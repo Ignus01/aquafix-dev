@@ -76,7 +76,7 @@ export function CollectForm({
 
   return (
     <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
       <dl className="mb-4 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-[18px]">
         <dt className="font-semibold">Supplier</dt>
@@ -101,9 +101,9 @@ export function CollectForm({
         )}
       </dl>
 
-      <ul className="mb-4 overflow-hidden rounded-[8px] border border-border bg-card">
+      <ul className="mb-4 overflow-hidden rounded-tile border border-border bg-card divide-y divide-border">
         {order.lines.map((l) => (
-          <li key={l.id} className="border-b border-border px-3 py-3 last:border-b-0">
+          <li key={l.id} className="px-3 py-3">
             <div className="text-[19px] font-semibold">{itemName(l.item_id)}</div>
             <div className="mt-1 flex items-center justify-between gap-3">
               <span className="text-[16px] text-muted">

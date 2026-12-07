@@ -5,7 +5,7 @@ import { INSPECTION_WRITERS } from "@/lib/inspections/permissions";
 import { getAppTimeZone, getInstructionDetail } from "../../../admin/inspections/actions";
 import { shortDate } from "../../format";
 import { PinIcon } from "../../icons";
-import { Header } from "../../ui";
+import { Header, mList } from "../../ui";
 
 export const metadata = { title: "Instruction · AquaFix" };
 
@@ -36,7 +36,7 @@ export default async function InstructionPage(props: PageProps<"/m/instructions/
           {instruction.nr_of_allocations} done
         </p>
       </section>
-      <ul className="mt-2 flex-1 bg-card">
+      <ul className={`${mList} mt-2 mb-6`}>
         {allocations.map((a) => {
           const row = (
             <div className="flex items-center gap-3 px-4 py-3.5">
@@ -47,14 +47,14 @@ export default async function InstructionPage(props: PageProps<"/m/instructions/
                 <div className="text-[16px] text-muted">{a.asset.asset_type.name}</div>
               </div>
               {a.is_completed ? (
-                <span className="rounded-[6px] bg-success-solid px-3 py-1 text-[16px] font-semibold text-white">Done</span>
+                <span className="rounded-full bg-success-bg px-2.5 py-0.5 text-[14px] font-semibold text-success">Done</span>
               ) : (
-                <span className="rounded-[6px] bg-info-solid px-3 py-1 text-[16px] font-semibold text-white">Inspect</span>
+                <span className="rounded-full bg-info-bg px-2.5 py-0.5 text-[14px] font-semibold text-info">Inspect</span>
               )}
             </div>
           );
           return (
-            <li key={a.id} className="border-b border-border">
+            <li key={a.id}>
               {a.is_completed ? (
                 <div className="opacity-70">{row}</div>
               ) : (

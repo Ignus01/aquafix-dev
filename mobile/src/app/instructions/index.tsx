@@ -3,11 +3,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router } from "expo-router";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { dayOf, shortDate, todayInZone } from "../../domain/dates";
 import { OPEN_INSTRUCTIONS_SQL } from "../../queries";
 import { useApp } from "../../state/app-context";
-import { Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
+import { CardList, Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 type InstructionRow = {
@@ -25,9 +25,9 @@ export default function Instructions() {
   const today = todayInZone(timeZone);
 
   return (
-    <Screen bg={colors.white}>
-      <Header title="Instructions" back />
-      <FlatList
+    <Screen>
+      <Header title="Instructions" subtitle="Open, by due date" large />
+      <CardList
         data={data}
         keyExtractor={(i) => i.id}
         ListEmptyComponent={<Empty icon="clipboard-outline">No open instructions</Empty>}
@@ -39,11 +39,11 @@ export default function Instructions() {
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ fontSize: 21, fontWeight: "600", color: colors.ink }}>
+                <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: "600", color: colors.ink }}>
                   {i.name}
                 </Text>
                 {!!i.comment && (
-                  <Text numberOfLines={1} style={{ fontSize: 17, color: colors.muted }}>
+                  <Text numberOfLines={1} style={{ fontSize: 15, color: colors.muted }}>
                     {i.comment}
                   </Text>
                 )}

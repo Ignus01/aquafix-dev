@@ -27,6 +27,10 @@ const shadows = (dark) =>
     .map(([k, e]) => `  --ds-shadow-${k}: ${shadow(e, dark)};`)
     .join("\n");
 
+// Radii that become Tailwind classes (rounded-card, rounded-tile ...);
+// xs/sm/pill are Tailwind's own.
+const RADII = ["control", "card", "field", "tile", "sheet", "hero"];
+
 function webCss() {
   const roles = Object.keys(t.color.light);
   const typeVars = Object.entries(t.type)
@@ -39,9 +43,7 @@ function webCss() {
 ${vars(t.color.light)}
 ${shadows(false)}
 ${typeVars}
-  --ds-radius-control: ${t.radius.control}px;
-  --ds-radius-card: ${t.radius.card}px;
-  --ds-radius-sheet: ${t.radius.sheet}px;
+${RADII.map((k) => `  --ds-radius-${k}: ${t.radius[k]}px;`).join("\n")}
   --ds-tap: ${t.size.tap}px;
   --ds-tap-field: ${t.size["tap-field"]}px;
   --ds-duration-fast: ${t.motion.fast}ms;
@@ -73,9 +75,7 @@ ${Object.keys(t.type)
   .map((k) => `  --text-${k}: var(--ds-text-${k});\n  --text-${k}--line-height: var(--ds-leading-${k});`)
   .join("\n")}
 
-  --radius-control: var(--ds-radius-control);
-  --radius-card: var(--ds-radius-card);
-  --radius-sheet: var(--ds-radius-sheet);
+${RADII.map((k) => `  --radius-${k}: var(--ds-radius-${k});`).join("\n")}
 
 ${Object.keys(t.elevation)
   .map((k) => `  --shadow-${k}: var(--ds-shadow-${k});`)

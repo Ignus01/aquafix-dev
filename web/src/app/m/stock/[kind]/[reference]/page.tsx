@@ -3,7 +3,7 @@ import { DOC_CONFIG, docNumber, isDocKind, type Field } from "@/lib/stock-manage
 import { getAppTimeZone } from "../../../../admin/inspections/actions";
 import { getDocument, getOptions } from "../../../../admin/stock-manager/actions";
 import { shortDate, shortDateTime } from "../../../format";
-import { Header } from "../../../ui";
+import { Header, mList } from "../../../ui";
 
 export const metadata = { title: "Stock · AquaFix" };
 
@@ -46,10 +46,10 @@ export default async function StockDocPage(props: PageProps<"/m/stock/[kind]/[re
           <h2 className="px-4 pt-4 pb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">
             {cfg.line.plural} ({doc.lines.length})
           </h2>
-          <ul className="bg-card">
+          <ul className={mList}>
             {doc.lines.length === 0 && <li className="px-4 py-4 text-[17px] text-muted">No lines.</li>}
             {doc.lines.map((l) => (
-              <li key={l.id} className="border-b border-border px-4 py-3">
+              <li key={l.id} className="px-4 py-3">
                 {cfg.line!.fields.map((f) => (
                   <div key={f.key} className="flex justify-between gap-3 text-[18px]">
                     <span className="text-muted">{f.label}</span>

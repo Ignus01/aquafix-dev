@@ -28,7 +28,7 @@ Screens use roles, never hex. Web class names and native keys match (`border-str
 | `border`, `border-strong`, `divider` | card/table lines; **input outlines** (3:1 non-text contrast); list separators |
 | `ink`, `muted`, `faint` | primary text; secondary text; placeholders and captions |
 | `primary`, `primary-hover`, `on-primary`, `primary-soft`, `primary-soft-ink`, `focus` | the main action, links, selected tabs; text on a primary fill; soft brand tint; focus ring |
-| `chrome`, `chrome-active`, `chrome-ink`, `chrome-muted`, `chrome-faint` | navy frame: the back-office sidebar and the field title bar |
+| `chrome`, `chrome-active`, `chrome-ink`, `chrome-muted`, `chrome-faint` | navy frame: the back-office sidebar (the field apps no longer use it) |
 | `success` `warning` `danger` `info` `neutral` (+ `-bg`, `-solid`) | status. Plain = text/icon on a card, `-bg` = soft chip, `-solid` = filled badge with white text |
 
 Dark mode: every role has a dark value. The web follows the OS and can be pinned per browser with the Auto / Light / Dark switch at the bottom of the sidebar (`data-theme` on `<html>`, see `web/src/app/theme.tsx`). The native app stays light for now (outdoor use); `darkColors` is generated and ready.
@@ -56,16 +56,18 @@ Web: `<StatusChip tone={STATUS_TONE[status]}>` (`web/src/app/admin/status-chip.t
 | `field` | 17/24 | field body, inputs, buttons |
 | `field-title` | 19/26 | field list titles, title bar |
 | `title` | 22/28 | section titles |
-| `display` | 28/34 | page titles |
+| `display` | 28/34 | page titles; the field apps' large screen title |
+| `field-meta` | 15/20 | field: second lines, section labels |
+| `hero` | 34/40 | field home: the one big number in the summary card |
 
 IBM Plex Sans / Plex Mono (IDs, numbers in grids).
 
 ### Space, radius, size, elevation, motion
 
 - **Space**: 4 px grid (Tailwind's default spacing scale matches).
-- **Radius**: `control` 8 (back-office inputs/buttons), `card` 12 (cards; field inputs/buttons), `sheet` 18 (field tiles, dialogs, sheets), `pill`.
-- **Size**: tap targets ≥ 44 px (`tap`), ≥ 48 px in the field apps (`tap-field`); controls 40 (back office) / 50–54 (field).
-- **Elevation**: `raised` (cards, tiles), `popover` (menus, sticky bars, title bar), `dialog` (dialogs, sheets, floating New button). Web `shadow-raised` …; native `...elevation.raised`.
+- **Radius**: `control` 8 (back-office inputs/buttons), `card` 12 (back-office cards; field icon chips), `field` 14 (field inputs, buttons, search, toasts), `tile` 16 (field cards, grouped lists, tiles), `sheet` 18 (dialogs, sheets), `hero` 20 (field home summary card), `pill`.
+- **Size**: tap targets ≥ 44 px (`tap`), ≥ 48 px in the field apps (`tap-field`); controls 40 (back office) / 50–54 (field); field tab bar 64 + safe area (`bottom-bar`); icon chip 44 (`chip`).
+- **Elevation**: `raised` (back-office cards), `popover` (menus), `dialog` (dialogs, sheets, floating New button). Field cards use a 1 px line instead of a shadow. Web `shadow-raised` …; native `...elevation.raised`.
 - **Motion**: 120 / 180 / 260 ms, `ease-standard`; press feedback scales to 0.97. `prefers-reduced-motion` turns transitions off on the web.
 
 ## Components
@@ -78,12 +80,28 @@ IBM Plex Sans / Plex Mono (IDs, numbers in grids).
 | Status | `StatusChip`, `StatusBadge` | `StatusPill` | `StatusPill`, `GradingPill`, `Badge` |
 | Dialogs | `admin/grid/confirm.tsx`, `admin/modal.tsx`, `admin/drawer.tsx` | `ConfirmDialog`, `Sheet` | `ConfirmDialog`, `Sheet` |
 | Toasts / banners | — | `SavedToast`, `OfflineBanner` | home banners |
-| Navigation | `Sidebar`, `PageHeader`, tabs | `Header`, bottom Home bar, `Tile` | `Header`, `HomeBar`, home `Tile` |
+| Navigation | `Sidebar`, `PageHeader`, tabs | `Header` (large title / back bar), `TabBar`, `Tile`, `Section` | `Header` (`large` / `back`), `TabBar` (alias `HomeBar`), `Tile`, `Section` |
+| Cards / grouped lists | — | `mCard`, `mList` + `mListRow` | `Card`, `CardList` + `Row` |
+| Floating action | — | `mFab` | `NewButton` |
 | Empty / loading | grid empty row, `loading.tsx` | `Empty`, `SkeletonList` | `Empty`, `Loading` |
+
+## Field apps (PWA and native)
+
+The field look follows the "AquaFix Field Redesign" mockup: calm, white
+surfaces on a cool grey page, one teal accent, nothing decorative.
+
+- **No coloured header.** Top-level screens (Home and the tabs, forms) show a large `display` title on the page, with a muted `field-meta` subtitle. Screens reached from a list get a quiet bar on the page colour: teal back chevron, centred 16 px title.
+- **Tab bar, not a lone Home button.** Home, Inspect (inspection writers), Incidents, Stock, Sites. Active tab teal, the rest muted; Sites carries a red count while locations are off. 64 px plus the safe area, translucent card colour with a top line.
+- **Home leads with today.** A teal summary card (`rounded-hero`): sync state (native), open instructions (or sites operational for non-writers), sites on / off. A red-chipped alert card lists sites that are off. Then the `Work` section of tiles.
+- **Tiles**: card, 44 px teal-soft icon chip top left, 17 px semibold label, a muted line of detail, count badge top right (teal; red when something is wrong).
+- **Lists are grouped cards**: one card per list, dividers between rows, first/last rows rounded. Row order: where + when (14 px muted, pin icon) → what (17 px semibold, two lines max) → note (two lines) → status chip + who.
+- **Filter chips** for list toggles: 40 px pills; the active one is ink-filled (`bg-ink text-page`).
+- **Sites**: a summary card with an on/off meter, then *Not operational* and *Operational* groups; status dots have a soft halo ring and the word On / Off is always written.
+- **Buttons** `rounded-field`, 50 px; the floating New / Report button is a 52 px teal pill above the tab bar. Toasts are ink with a green check.
 
 ### Rules of thumb
 
 - One primary button per screen; destructive actions use `danger` and a confirmation.
-- Field screens: the main thing first (what + status), then where/when, then who/notes; long text clamps to two lines in lists.
+- Field screens: where/when, then what, then the note and status + who; long text clamps to two lines in lists.
 - Never use colour alone; never put `text-white` on a token that changes in dark mode (use `text-on-primary`, `text-chrome-ink`, or a `-solid` fill).
 - Grading colours come from the database (`hex_colour`) and are drawn as-is.

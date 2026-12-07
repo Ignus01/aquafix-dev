@@ -17,7 +17,7 @@ import { PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { shortDateTime } from "../../format";
 import { CameraIcon, InfoIcon, PinIcon } from "../../icons";
-import { ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput } from "../../ui";
+import { ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput, Section, mCard, mList } from "../../ui";
 
 const BUCKET = "inspection-images";
 
@@ -145,32 +145,30 @@ export function CaptureForm({
 
   return (
     <div className="flex-1 pb-[88px]">
-      <div className="flex items-center gap-3 px-4 pt-3 text-[20px] font-semibold text-muted uppercase">
-        <PinIcon className="h-5 w-5 text-ink" />
-        {context.asset.location.name}
-      </div>
-
-      <div className="grid grid-cols-[1fr_1fr] gap-4 px-4 pt-2">
-        <div>
-          <label className="mb-1.5 block text-[19px] font-semibold">Asset</label>
-          <div className="rounded-[8px] border border-border bg-sunken px-3.5 py-3.5 text-[19px]">{context.asset.name}</div>
-        </div>
-        <div>
-          <label className="mb-1.5 block text-[19px] font-semibold">Inspection Date</label>
-          <div className="rounded-[8px] border border-border bg-sunken px-3 py-2 text-center text-[18px] leading-tight">
-            {shortDateTime(context.activity?.inspection_date ?? openedAt, timeZone)}
-          </div>
-        </div>
+      {/* What is being inspected: asset, site and when, in one card. */}
+      <div className={`${mCard} mx-4 mt-2 flex items-center gap-3 p-4`}>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-primary-soft text-primary-soft-ink">
+          <PinIcon className="h-6 w-6" />
+        </span>
+        <dl className="min-w-0 flex-1">
+          <dt className="sr-only">Asset</dt>
+          <dd className="truncate text-field font-semibold">{context.asset.name}</dd>
+          <dt className="sr-only">Location</dt>
+          <dd className="truncate text-field-meta text-muted">{context.asset.location.name}</dd>
+          <dt className="sr-only">Inspection Date</dt>
+          <dd className="text-field-meta text-muted">{shortDateTime(context.activity?.inspection_date ?? openedAt, timeZone)}</dd>
+        </dl>
       </div>
       {context.instruction && (
         <p className="px-4 pt-3 text-[16px] text-muted">Instruction: {context.instruction.name}</p>
       )}
 
-      {error && <p className="mx-4 mt-3 rounded-[8px] bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+      {error && <p className="mx-4 mt-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
-      <div className="mt-4 bg-card">
+      {values.length > 0 && <Section>Readings</Section>}
+      <div className={values.length ? mList : "mt-4"}>
         {values.length === 0 && (
-          <p className="border-y border-border px-4 py-6 text-[17px] text-muted">
+          <p className="px-4 py-6 text-[17px] text-muted">
             No inspections are allocated to {context.asset.asset_type.name}. You can still save this inspection.
           </p>
         )}
@@ -271,11 +269,11 @@ function ValueRow({
   const needsPhotos = photoCount < inspection.nr_of_images_required;
 
   return (
-    <section className={`border-y border-border px-4 py-3 ${superseded ? "bg-sunken opacity-80" : ""}`} style={{ marginTop: -1 }}>
+    <section className={`px-4 py-3 ${superseded ? "bg-sunken opacity-80" : ""}`}>
       <div className="grid grid-cols-[1fr_auto] items-end gap-3">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <label htmlFor={inputId} className="text-[20px] leading-snug">
+            <label htmlFor={inputId} className="text-field-meta font-medium leading-snug text-muted">
               {inspection.name}
               {inspection.is_required && " *"}
             </label>

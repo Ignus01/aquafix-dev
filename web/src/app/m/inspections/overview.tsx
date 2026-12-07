@@ -6,7 +6,7 @@ import type { ActivityListRow } from "@/lib/inspections/types";
 import { SearchBox } from "../components";
 import { shortDateTime } from "../format";
 import { BanIcon, PinIcon, PlusIcon } from "../icons";
-import { Empty } from "../ui";
+import { Empty, mFab, mList, mListRow } from "../ui";
 
 export function InspectionOverview({ activities, timeZone }: { activities: ActivityListRow[]; timeZone: string }) {
   const [query, setQuery] = useState("");
@@ -19,41 +19,39 @@ export function InspectionOverview({ activities, timeZone }: { activities: Activ
   }, [activities, query]);
 
   return (
-    <div className="flex flex-1 flex-col bg-card">
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Location, Asset, or Asset Type" />
+    <div className="flex flex-1 flex-col">
+      <SearchBox value={query} onChange={setQuery} placeholder="Site, asset or type" />
       {rows.length === 0 ? (
         <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No Inspections Have Been Taken Today</Empty>
       ) : (
-        <ul>
+        <ul className={`${mList} mb-24`}>
           {rows.map((a) => (
-            <li key={a.id} className="border-b border-border">
-              <Link href={`/m/inspections/capture?activity=${a.legacy_uid}`} className="block px-4 py-3.5 active:bg-primary-soft">
-                <div className="flex items-center gap-2 text-[16px] font-semibold text-muted uppercase">
-                  <PinIcon className="h-4 w-4 text-ink" />
-                  {a.asset.location.name}
+            <li key={a.id}>
+              <Link href={`/m/inspections/capture?activity=${a.legacy_uid}`} className={mListRow}>
+                <div>
+                  <div className="flex items-center gap-1 text-[14px] font-medium text-muted">
+                    <PinIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{a.asset.location.name}</span>
+                    <span className="shrink-0 font-normal">{shortDateTime(a.inspection_date, timeZone)}</span>
+                  </div>
+                  <div className="mt-0.5 line-clamp-2 text-field leading-snug font-semibold">{a.asset.name}</div>
+                  <div className="text-field-meta text-muted">{a.asset.asset_type.name}</div>
+                  {a.grading && (
+                    // Grading colours come from the database and are drawn as-is.
+                    <span
+                      className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[14px] font-semibold text-white"
+                      style={{ background: a.grading.hex_colour ?? "#6b7280" }}
+                    >
+                      {a.grading.name}
+                    </span>
+                  )}
                 </div>
-                <div className="mt-1 text-[20px] font-semibold">{a.asset.name}</div>
-                <div className="flex items-center justify-between text-[17px] text-muted">
-                  <span>{a.asset.asset_type.name}</span>
-                  <span>{shortDateTime(a.inspection_date, timeZone)}</span>
-                </div>
-                {a.grading && (
-                  <span
-                    className="mt-1.5 inline-block rounded-[6px] px-2.5 py-0.5 text-[15px] font-semibold text-white"
-                    style={{ background: a.grading.hex_colour ?? "#6b7280" }}
-                  >
-                    {a.grading.name}
-                  </span>
-                )}
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <Link
-        href="/m/inspections/new"
-        className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-[19px] font-semibold text-on-primary shadow-dialog transition active:scale-95"
-      >
+      <Link href="/m/inspections/new" className={mFab}>
         <PlusIcon className="h-5 w-5" />
         New
       </Link>

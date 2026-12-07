@@ -252,7 +252,7 @@ export function DocForm({
 
   return (
     <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
       {cfg.header
         .filter((f) => !f.showWhen || f.showWhen(values))
@@ -277,9 +277,9 @@ export function DocForm({
       {lineCfg && (
         <div className="mt-5">
           {lines.length > 0 && (
-            <ul className="mb-3 overflow-hidden rounded-[8px] border border-border bg-card">
+            <ul className="mb-3 overflow-hidden rounded-tile border border-border bg-card divide-y divide-border">
               {lines.map((l) => (
-                <li key={l.key} className="flex items-start gap-3 border-b border-border px-3 py-2.5 last:border-b-0">
+                <li key={l.key} className="flex items-start gap-3 px-3 py-2.5">
                   <div className="min-w-0 flex-1 text-[18px]">
                     {lineCfg.fields
                       .filter((f) => f.type !== "bool" || l.values[f.key] === "true")

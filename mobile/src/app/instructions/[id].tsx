@@ -4,10 +4,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { FlatList, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { shortDate } from "../../domain/dates";
 import { useApp } from "../../state/app-context";
-import { Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
+import { CardList, Empty, Header, HomeBar, Row, Screen } from "../../ui/components";
 import { colors } from "../../ui/theme";
 
 type AllocationRow = {
@@ -47,7 +47,7 @@ export default function InstructionView() {
       {!i ? (
         <Empty icon="clipboard-outline">This instruction is no longer open.</Empty>
       ) : (
-        <FlatList
+        <CardList
           data={allocations}
           keyExtractor={(a) => a.id}
           ListHeaderComponent={

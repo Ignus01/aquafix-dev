@@ -7,7 +7,7 @@ import { getAppTimeZone } from "../../../admin/inspections/actions";
 import { getOptions, listDocuments } from "../../../admin/stock-manager/actions";
 import { shortDate, shortDateTime } from "../../format";
 import { BanIcon, ChevronRightIcon, PlusIcon } from "../../icons";
-import { Empty, Header } from "../../ui";
+import { Empty, Header, mFab, mList } from "../../ui";
 
 export const metadata = { title: "Stock · AquaFix" };
 
@@ -38,11 +38,11 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
   return (
     <>
       <Header title={kind === "loads" ? "Intakes" : cfg.plural} backHref="/m/stock" />
-      <div className="flex-1 bg-card">
+      <div className="flex-1 pt-2 pb-24">
         {docs.length === 0 ? (
           <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No {cfg.plural.toLowerCase()} yet</Empty>
         ) : (
-          <ul>
+          <ul className={mList}>
             {docs.map((d) => {
               const when = date.time ? shortDateTime(d[date.key], timeZone) : shortDate(d[date.key], timeZone);
               let subtitle = "";
@@ -61,17 +61,17 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
                 subtitle = areaName.get(d.storage_area_id) ?? "";
               }
               return (
-                <li key={d.id} className="border-b border-border">
+                <li key={d.id}>
                   <Link href={`/m/stock/${kind}/${d.reference}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-primary-soft">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-[21px] font-semibold">{docNumber(kind, d.reference)}</span>
+                        <span className="text-field font-semibold">{docNumber(kind, d.reference)}</span>
                         <span className="text-[17px]">{when}</span>
                       </div>
                       {subtitle && <div className="truncate text-[17px] text-muted">{subtitle}</div>}
                       {d.comment && <div className="truncate text-[17px]">{d.comment}</div>}
                     </div>
-                    <ChevronRightIcon className="h-5 w-5 shrink-0" />
+                    <ChevronRightIcon className="h-5 w-5 shrink-0 text-muted" />
                   </Link>
                 </li>
               );
@@ -82,7 +82,7 @@ export default async function StockListPage(props: PageProps<"/m/stock/[kind]">)
       {canDoc(roles, kind, "create") && (
         <Link
           href={`/m/stock/${kind}/new`}
-          className="fixed right-[max(1rem,calc(50%-224px))] bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 flex h-[56px] items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-[19px] font-semibold text-on-primary shadow-dialog transition active:scale-95"
+          className={mFab}
         >
           <PlusIcon className="h-5 w-5" />
           New

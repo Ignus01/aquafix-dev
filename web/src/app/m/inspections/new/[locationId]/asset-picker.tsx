@@ -6,6 +6,7 @@ import type { AssetOption } from "@/lib/inspections/types";
 import { SearchBox } from "../../../components";
 import { shortDateTime } from "../../../format";
 import { PinIcon } from "../../../icons";
+import { mList } from "../../../ui";
 
 type Row = AssetOption & { last_inspection_date: string | null };
 
@@ -29,15 +30,15 @@ export function AssetPicker({
   }, [assets, query]);
 
   return (
-    <div className="flex flex-1 flex-col bg-card">
-      <div className="flex items-center gap-3 px-4 pt-3 text-[21px] font-semibold text-muted uppercase">
+    <div className="flex flex-1 flex-col pb-6">
+      <div className="flex items-center gap-3 px-4 pt-3 text-field font-semibold text-muted uppercase">
         <PinIcon className="h-5 w-5 text-ink" />
         {location.name}
       </div>
       <SearchBox value={query} onChange={setQuery} placeholder="Search Asset or Asset Type" />
-      <ul>
+      <ul className={mList}>
         {rows.map((a) => (
-          <li key={a.id} className="border-b border-border">
+          <li key={a.id}>
             <Link
               href={`/m/inspections/capture?asset=${a.id}${instruction ? `&instruction=${instruction}` : ""}`}
               className="block px-4 py-3 active:bg-primary-soft"

@@ -64,7 +64,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
 
   return (
     <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-[8px] bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
 
       <label htmlFor="type" className={mLabel}>
         Incident Type
@@ -110,7 +110,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
       <button
         type="button"
         onClick={() => setShowPhotos(true)}
-        className="mt-4 flex h-[60px] w-full items-center justify-between rounded-[8px] bg-neutral-solid pr-2 pl-4 text-white"
+        className="mt-4 flex h-[60px] w-full items-center justify-between rounded-field bg-neutral-solid pr-2 pl-4 text-white"
       >
         <span className="flex-1 text-center text-[20px] font-semibold tracking-wide">INCIDENT IMAGES</span>
         <span
