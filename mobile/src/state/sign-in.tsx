@@ -4,6 +4,7 @@
 // refreshed) must be the same account.
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { clearNeedsSignInFlag, type PhoneUser, setPhoneUser, supabase } from "../lib/supabase";
 import { APP_VERSION } from "../config";
 import { Button, ErrorBox, Header, Input, Label } from "../ui/components";
@@ -22,6 +23,7 @@ export function SignIn({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const insets = useSafeAreaInsets();
 
   async function submit() {
     setError(null);
@@ -70,7 +72,7 @@ export function SignIn({
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <Header title={existing ? "Sign in again" : "Sign in"} brand={!onCancel} back={onCancel} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 16 + insets.bottom, gap: 16 }} keyboardShouldPersistTaps="handled">
           <Text style={{ fontSize: 22, fontWeight: "600", color: colors.ink, textAlign: "center", marginTop: 16 }}>AquaFix Capture</Text>
           {existing && (
             <Text style={{ fontSize: 16, color: colors.muted, textAlign: "center" }}>

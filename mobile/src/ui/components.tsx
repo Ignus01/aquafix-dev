@@ -4,7 +4,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@powersync/react-native";
 import { router, usePathname } from "expo-router";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -19,7 +19,7 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isInspectionWriter } from "../domain/permissions";
 import { OFF_COUNT_SQL } from "../queries";
 import { useApp } from "../state/app-context";
@@ -305,9 +305,23 @@ export function NewButton({ onPress, disabled }: { onPress: () => void; disabled
   );
 }
 
-// Fixed Cancel / Save bar above the tab bar.
+// Fixed Cancel / Save bar at the bottom of a form. Form screens have no tab
+// bar, so the footer itself clears the Android navigation buttons / iOS home
+// indicator (the inset follows the device: 3-button, gesture bar or none).
 export function FormFooter({ children }: { children: ReactNode }) {
-  return <View style={s.footer}>{children}</View>;
+  const insets = useSafeAreaInsets();
+  return <View style={[s.footer, { paddingBottom: 12 + insets.bottom }]}>{children}</View>;
+}
+
+// A Modal is its own window on Android and draws edge-to-edge (the app has
+// edge-to-edge on), so it gets its own SafeAreaProvider to measure the
+// insets of that window rather than borrowing the screen's.
+export function SafeModal({ children, ...props }: ComponentProps<typeof Modal>) {
+  return (
+    <Modal statusBarTranslucent navigationBarTranslucent {...props}>
+      <SafeAreaProvider>{children}</SafeAreaProvider>
+    </Modal>
+  );
 }
 
 export function ErrorLine({ children }: { children?: ReactNode }) {
@@ -381,7 +395,7 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
+    <SafeModal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={s.dialogBackdrop}>
         <View style={s.dialog}>
           <View style={s.dialogHead}>
@@ -401,7 +415,7 @@ export function ConfirmDialog({
           </View>
         </View>
       </View>
-    </Modal>
+    </SafeModal>
   );
 }
 
@@ -421,25 +435,46 @@ export function Sheet({
   children: ReactNode;
   scroll?: boolean;
 }) {
+  return (
+    <SafeModal visible={open} animationType="slide" onRequestClose={onClose}>
+      <SheetBody title={title} onClose={onClose} footer={footer} scroll={scroll}>
+        {children}
+      </SheetBody>
+    </SafeModal>
+  );
+}
+
+// Inside the modal's own SafeAreaProvider, so the insets are the sheet's.
+function SheetBody({
+  title,
+  onClose,
+  footer,
+  children,
+  scroll,
+}: {
+  title: string;
+  onClose: () => void;
+  footer?: ReactNode;
+  children: ReactNode;
+  scroll: boolean;
+}) {
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={open} animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: colors.page }}>
-        <View style={[s.sheetHead, { paddingTop: insets.top }]}>
-          <Text style={s.headerTitle}>{title}</Text>
-        </View>
-        {scroll ? (
-          <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={{ flex: 1 }}>{children}</View>
-        )}
-        <View style={[s.sheetFoot, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-          {footer ?? <Button title="Close" kind="light" onPress={onClose} style={{ flex: 1 }} />}
-        </View>
+    <View style={{ flex: 1, backgroundColor: colors.page, paddingLeft: insets.left, paddingRight: insets.right }}>
+      <View style={[s.sheetHead, { paddingTop: insets.top }]}>
+        <Text style={s.headerTitle}>{title}</Text>
       </View>
-    </Modal>
+      {scroll ? (
+        <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={{ flex: 1 }}>{children}</View>
+      )}
+      <View style={[s.sheetFoot, { paddingBottom: 12 + insets.bottom }]}>
+        {footer ?? <Button title="Close" kind="light" onPress={onClose} style={{ flex: 1 }} />}
+      </View>
+    </View>
   );
 }
 

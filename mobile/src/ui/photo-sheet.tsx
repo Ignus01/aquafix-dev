@@ -3,10 +3,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { capturePhoto, type FormPhoto, PhotoPermissionError } from "../photos/photos";
 import { fullImageUrl } from "../sync/photo-sync";
-import { Button, Sheet } from "./components";
+import { Button, SafeModal, Sheet } from "./components";
 import { colors } from "./theme";
 
 export function Thumb({ photo, size = 96, onPress }: { photo: FormPhoto | { thumbUri: string | null }; size?: number; onPress?: () => void }) {
@@ -40,20 +41,27 @@ export function FullImage({ bucket, path, onClose }: { bucket: string; path: str
     };
   }, [bucket, path]);
   return (
-    <Modal visible={!!path} animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: "#000", justifyContent: "center" }}>
-        {url ? (
-          <Image source={{ uri: url }} style={{ flex: 1 }} contentFit="contain" />
-        ) : failed ? (
-          <Text style={{ color: "#fff", textAlign: "center", fontSize: 17, padding: 24 }}>The full image can be opened when you are online.</Text>
-        ) : (
-          <ActivityIndicator color="#fff" />
-        )}
-        <Pressable onPress={onClose} style={{ position: "absolute", top: 48, right: 20 }} accessibilityLabel="Close">
-          <Ionicons name="close" size={32} color="#fff" />
-        </Pressable>
-      </View>
-    </Modal>
+    <SafeModal visible={!!path} animationType="fade" onRequestClose={onClose}>
+      <FullImageBody url={url} failed={failed} onClose={onClose} />
+    </SafeModal>
+  );
+}
+
+function FullImageBody({ url, failed, onClose }: { url: string | null; failed: boolean; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, backgroundColor: "#000", justifyContent: "center", paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      {url ? (
+        <Image source={{ uri: url }} style={{ flex: 1 }} contentFit="contain" />
+      ) : failed ? (
+        <Text style={{ color: "#fff", textAlign: "center", fontSize: 17, padding: 24 }}>The full image can be opened when you are online.</Text>
+      ) : (
+        <ActivityIndicator color="#fff" />
+      )}
+      <Pressable onPress={onClose} style={{ position: "absolute", top: insets.top + 16, right: insets.right + 20 }} accessibilityLabel="Close">
+        <Ionicons name="close" size={32} color="#fff" />
+      </Pressable>
+    </View>
   );
 }
 
