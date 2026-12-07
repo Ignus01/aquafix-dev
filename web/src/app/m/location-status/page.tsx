@@ -9,7 +9,7 @@ export default async function LocationStatusPage() {
   const locations = await listLocationStatus();
   return (
     <>
-      <Header title="Sites" subtitle="Location status" />
+      <Header title="Location status" />
       <LocationStatusList locations={locations} />
     </>
   );

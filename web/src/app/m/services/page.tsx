@@ -9,7 +9,7 @@ export default async function ServicesPage() {
   const [services, timeZone] = await Promise.all([listOpenServices(), getAppTimeZone()]);
   return (
     <>
-      <Header title="Services" subtitle="Open services" />
+      <Header title="Services" backHref="/m" />
       <ServiceList services={services} timeZone={timeZone} />
     </>
   );

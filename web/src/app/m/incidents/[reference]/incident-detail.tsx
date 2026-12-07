@@ -8,8 +8,7 @@ import { addIncidentNote, advanceIncidentStatus } from "../../../admin/incidents
 import { Gallery, PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { shortDateTime } from "../../format";
-import { PinIcon } from "../../icons";
-import { ErrorLine, StatusPill, mBtnStrong, mBtnPrimary, mInput, mList } from "../../ui";
+import { ErrorLine, Overline, RecordId, StatusPill, mBtnPrimary, mBtnSecondary, mBtnStrong, mTextarea } from "../../ui";
 
 const ADVANCE_LABEL = { new: "Start", in_progress: "Complete" } as const;
 
@@ -75,19 +74,19 @@ export function IncidentDetailView({
 
   return (
     <div className="flex-1 pb-4">
-      <section className="bg-card px-4 py-4">
+      <section className="m-enter border-b border-border bg-card px-4 py-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-[22px] font-semibold">{incident.incident_type.name}</h2>
+          <h2 className="text-field-title font-semibold">{incident.incident_type.name}</h2>
           <StatusPill status={incident.status} label={STATUS_LABELS[incident.status]} />
         </div>
-        <div className="mt-2 flex items-center gap-2 text-[17px] font-semibold text-muted uppercase">
-          <PinIcon className="h-4 w-4 text-ink" />
-          {incident.location.name}
+        <div className="mt-1 flex justify-between gap-3 text-[15px] leading-5 text-muted">
+          <span className="truncate font-semibold tracking-[0.03em] uppercase">{incident.location.name}</span>
+          <span className="shrink-0">{shortDateTime(incident.incident_date, timeZone)}</span>
         </div>
-        <p className="mt-1 text-[16px] text-muted">
-          {incident.created_by_name ?? "—"} · {shortDateTime(incident.incident_date, timeZone)}
+        <p className="mt-1.5 text-field">
+          {incident.created_by_name ?? "—"} · <RecordId>{incident.reference}</RecordId>
         </p>
-        <p className="mt-3 text-[20px] leading-snug whitespace-pre-line">{incident.comment}</p>
+        <p className="mt-3 text-field whitespace-pre-line">{incident.comment}</p>
         {incident.images.length > 0 && (
           <div className="mt-3">
             <Gallery images={incident.images} canDownload={false} small />
@@ -107,21 +106,19 @@ export function IncidentDetailView({
           )}
           {canNote && (
             <button type="button" className={mBtnStrong} onClick={() => setNoteOpen(true)}>
-              Add Note
+              Add note
             </button>
           )}
         </div>
       </section>
 
-      <h3 className="px-4 pt-4 pb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">
-        Notes ({incident.notes.length})
-      </h3>
-      <ul className={mList}>
-        {incident.notes.length === 0 && <li className="px-4 py-4 text-[17px] text-muted">No notes yet.</li>}
+      <Overline>Notes ({incident.notes.length})</Overline>
+      <ul className="divide-y divide-divider border-y border-border bg-card">
+        {incident.notes.length === 0 && <li className="px-4 py-4 text-field text-muted">No notes yet.</li>}
         {incident.notes.map((n) => (
           <li key={n.id} className="px-4 py-3">
-            <p className="text-[19px] whitespace-pre-line">{n.body}</p>
-            <p className="mt-1 text-[14px] text-muted">
+            <p className="text-field whitespace-pre-line">{n.body}</p>
+            <p className="mt-1 text-caption text-muted">
               {n.created_by_name ?? "—"} · {shortDateTime(n.created_at, timeZone)}
             </p>
             {n.images.length > 0 && (
@@ -142,11 +139,11 @@ export function IncidentDetailView({
 
       {noteOpen && (
         <Sheet
-          title="Add Note"
+          title="Add note"
           onClose={closeNote}
           footer={
-            <div className="flex w-full justify-between">
-              <button type="button" className="h-[48px] rounded-tile border border-border bg-card px-6 text-[17px]" onClick={closeNote}>
+            <div className="flex w-full justify-between gap-3">
+              <button type="button" className={mBtnSecondary} onClick={closeNote}>
                 Cancel
               </button>
               <button
@@ -163,7 +160,8 @@ export function IncidentDetailView({
           <div className="flex flex-col gap-4 p-4">
             <textarea
               rows={4}
-              className={`${mInput} !h-auto py-3`}
+              className={mTextarea}
+              aria-label="Note"
               placeholder="Note"
               value={body}
               onChange={(e) => setBody(e.target.value)}

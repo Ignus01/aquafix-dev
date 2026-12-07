@@ -8,7 +8,7 @@ import { saveIncident } from "../../../admin/incidents/actions";
 import { PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { CameraIcon } from "../../icons";
-import { ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput, mLabel } from "../../ui";
+import { Chip, ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput, mLabel, mTextarea, SmallDisc } from "../../ui";
 
 // Incident_NewEdit for the phone.
 export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]; locations: LocationOption[] }) {
@@ -63,11 +63,11 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
   }
 
   return (
-    <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+    <div className="m-enter flex-1 px-4 pt-4 pb-[96px]">
+      {error && <p role="alert" className="mb-3 rounded-card bg-danger-bg px-3.5 py-2.5 text-[15px] text-danger">{error}</p>}
 
       <label htmlFor="type" className={mLabel}>
-        Incident Type
+        Incident type
       </label>
       <select id="type" className={mInput} value={typeId} onChange={(e) => setTypeId(e.target.value)}>
         <option value="">Select…</option>
@@ -101,7 +101,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
       <textarea
         id="comment"
         rows={4}
-        className={`${mInput} !h-auto py-3`}
+        className={mTextarea}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
       />
@@ -110,17 +110,17 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
       <button
         type="button"
         onClick={() => setShowPhotos(true)}
-        className="mt-4 flex h-[60px] w-full items-center justify-between rounded-field bg-neutral-solid pr-2 pl-4 text-white"
+        className="mt-4 flex min-h-[60px] w-full items-center gap-3 rounded-card border border-border-strong bg-card px-3 text-left text-ink m-press active:bg-hover"
       >
-        <span className="flex-1 text-center text-[20px] font-semibold tracking-wide">INCIDENT IMAGES</span>
-        <span
-          className={`flex h-[46px] items-center gap-2 rounded-[6px] px-4 text-[20px] ${
-            selectedType?.is_image_required && usable.length === 0 ? "bg-warning-solid" : "bg-info-solid"
-          }`}
-        >
-          <CameraIcon className="h-5 w-5" />
-          {usable.length}
-        </span>
+        <SmallDisc>
+          <CameraIcon />
+        </SmallDisc>
+        <span className="flex-1 text-field font-semibold">Photos</span>
+        {selectedType?.is_image_required && usable.length === 0 ? (
+          <Chip tone="warning">Required</Chip>
+        ) : (
+          <Chip tone={usable.length > 0 ? "success" : "neutral"}>{usable.length}</Chip>
+        )}
       </button>
 
       <FormFooter>
@@ -136,7 +136,7 @@ export function IncidentForm({ types, locations }: { types: IncidentTypeOption[]
 
       {showPhotos && (
         <Sheet
-          title="Incident Images"
+          title="Incident photos"
           onClose={() => setShowPhotos(false)}
           footer={
             <button type="button" className={`${mBtnPrimary} w-full`} onClick={() => setShowPhotos(false)}>

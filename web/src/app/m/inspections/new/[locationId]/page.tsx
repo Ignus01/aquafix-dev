@@ -14,7 +14,7 @@ export default async function SelectAssetPage(props: PageProps<"/m/inspections/n
   if (!location) notFound();
   return (
     <>
-      <Header title="New Inspection" backHref="/m/inspections/new" />
+      <Header title="New inspection" backHref="/m/inspections/new" />
       <RememberSite locationId={locationId} />
       <AssetPicker
         location={location}

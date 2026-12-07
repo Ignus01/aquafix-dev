@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { getCurrentUser, getCurrentUserRoles } from "@/lib/auth";
+import { getCurrentUserRoles } from "@/lib/auth";
 import { isInspectionWriter } from "@/lib/inspections/permissions";
+import type { DocKind } from "@/lib/stock-manager/docs";
+import { canDoc } from "@/lib/stock-manager/permissions";
 import { listLocationStatus } from "../admin/incidents/actions";
 import { OfflineBanner, SavedToast, ServiceWorker } from "./components";
-import { TabBar } from "./tab-bar";
+import { TabBar, type TabKey } from "./tab-bar";
 
 export const metadata: Metadata = {
   title: "AquaFix Field",
@@ -15,29 +17,35 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // The page colour (design/tokens.mjs `page`): no coloured header any more.
+  // The chrome navy of the title bar (design/tokens.mjs), per OS theme.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1020" },
+    { media: "(prefers-color-scheme: light)", color: "#0e1a4f" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1238" },
   ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
 
+// Stock is reachable when any Stock home tile is (same checks as stock/page.tsx).
+const STOCK_READ: DocKind[] = ["work-orders", "loads", "transfers", "stock-takes"];
+
 export default async function FieldLayout({ children }: { children: React.ReactNode }) {
-  // Same reads as the Home screen (who may inspect, which sites are off),
-  // for the tab bar. Signed out (login redirect pending): no tabs data.
-  const user = await getCurrentUser();
-  const [roles, locations] = user
-    ? await Promise.all([getCurrentUserRoles(), listLocationStatus().catch(() => [])])
-    : [[], []];
+  // Same checks as the Home tiles (page.tsx): Inspect needs an inspection
+  // writer, Stock any stock right; Home, Incidents and Sites are for all.
+  const [roles, locations] = await Promise.all([getCurrentUserRoles(), listLocationStatus().catch(() => [])]);
+  const tabs: TabKey[] = ["home"];
+  if (isInspectionWriter(roles)) tabs.push("inspect");
+  tabs.push("incidents");
+  if (canDoc(roles, "intakes", "create") || STOCK_READ.some((k) => canDoc(roles, k, "read"))) tabs.push("stock");
+  tabs.push("sites");
   const sitesOff = locations.filter((l) => !l.is_operational).length;
+
   return (
-    <div className="flex min-h-dvh justify-center bg-sunken text-ink [-webkit-tap-highlight-color:transparent]">
-      <div className="relative flex min-h-dvh w-full max-w-[480px] flex-col bg-page pb-[calc(64px+env(safe-area-inset-bottom))] shadow-xl">
+    <div className="m-shell flex min-h-dvh justify-center bg-sunken text-ink [-webkit-tap-highlight-color:transparent]">
+      <div className="relative flex min-h-dvh w-full max-w-[480px] flex-col bg-page pb-[calc(84px+env(safe-area-inset-bottom))] shadow-xl">
         {children}
-        <TabBar inspect={isInspectionWriter(roles)} sitesOff={sitesOff} />
+        <TabBar tabs={tabs} sitesOff={sitesOff} />
       </div>
       <OfflineBanner />
       <Suspense>

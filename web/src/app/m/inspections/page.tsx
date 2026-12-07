@@ -9,7 +9,7 @@ export default async function InspectionsPage() {
   const [activities, timeZone] = await Promise.all([listMyActivitiesToday(), getAppTimeZone()]);
   return (
     <>
-      <Header title="Inspections" subtitle="Taken today" />
+      <Header title="Inspections" />
       <InspectionOverview activities={activities} timeZone={timeZone} />
     </>
   );

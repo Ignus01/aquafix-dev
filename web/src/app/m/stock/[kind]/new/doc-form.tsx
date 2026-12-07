@@ -9,7 +9,7 @@ import { saveHeader, saveLine, type OnHand } from "../../../../admin/stock-manag
 import { ConfirmDialog, Sheet } from "../../../components";
 import { PlusIcon, XIcon } from "../../../icons";
 import { getLastSite, setLastSite } from "../../../last-site";
-import { ErrorLine, FormFooter, mBtnStrong, mBtnPrimary, mBtnSecondary, mInput, mLabel } from "../../../ui";
+import { ErrorLine, FormFooter, mBtnPrimary, mBtnSecondary, mInput, mLabel, mTextarea } from "../../../ui";
 
 type Values = Record<string, string>;
 type Line = { key: string; values: Values };
@@ -73,7 +73,7 @@ function FieldInput({
         {field.label}
       </label>
       {field.type === "textarea" ? (
-        <textarea id={id} rows={4} className={`${mInput} !h-auto py-3`} value={value} onChange={(e) => onChange(e.target.value)} />
+        <textarea id={id} rows={4} className={mTextarea} value={value} onChange={(e) => onChange(e.target.value)} />
       ) : field.type === "select" ? (
         <select
           id={id}
@@ -90,11 +90,11 @@ function FieldInput({
           ))}
         </select>
       ) : field.type === "bool" ? (
-        <label className="flex items-center gap-3 text-[19px]">
+        <label className="flex min-h-12 items-center gap-3 text-field">
           <input
             id={id}
             type="checkbox"
-            className="h-6 w-6"
+            className="h-6 w-6 accent-primary"
             checked={value === "true"}
             onChange={(e) => onChange(e.target.checked ? "true" : "false")}
           />
@@ -251,8 +251,8 @@ export function DocForm({
   }
 
   return (
-    <div className="flex-1 px-4 pt-3 pb-[96px]">
-      {error && <p className="mb-3 rounded-field bg-danger-bg px-3 py-2 text-[16px] text-danger">{error}</p>}
+    <div className="m-enter flex-1 px-4 pt-4 pb-[96px]">
+      {error && <p role="alert" className="mb-3 rounded-card bg-danger-bg px-3.5 py-2.5 text-[15px] text-danger">{error}</p>}
 
       {cfg.header
         .filter((f) => !f.showWhen || f.showWhen(values))
@@ -277,16 +277,16 @@ export function DocForm({
       {lineCfg && (
         <div className="mt-5">
           {lines.length > 0 && (
-            <ul className="mb-3 overflow-hidden rounded-tile border border-border bg-card divide-y divide-border">
+            <ul className="mb-3 divide-y divide-divider overflow-hidden rounded-card border border-border bg-card shadow-raised">
               {lines.map((l) => (
-                <li key={l.key} className="flex items-start gap-3 px-3 py-2.5">
-                  <div className="min-w-0 flex-1 text-[18px]">
+                <li key={l.key} className="flex items-start gap-2 py-2.5 pr-1 pl-3.5">
+                  <div className="min-w-0 flex-1 text-field">
                     {lineCfg.fields
                       .filter((f) => f.type !== "bool" || l.values[f.key] === "true")
                       .filter((f) => f.type !== "datetime")
                       .map((f) => (
                         <div key={f.key} className="flex justify-between gap-3">
-                          <span className="text-muted">{f.type === "bool" ? "" : f.label}</span>
+                          <span className="text-[15px] leading-6 text-muted">{f.type === "bool" ? "" : f.label}</span>
                           <span className="text-right">{f.type === "bool" ? f.label : label(f, l.values[f.key])}</span>
                         </div>
                       ))}
@@ -296,7 +296,7 @@ export function DocForm({
                     aria-label="Remove item"
                     disabled={isPending}
                     onClick={() => setLines((prev) => prev.filter((p) => p.key !== l.key))}
-                    className="mt-1 shrink-0"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-card text-muted m-press active:bg-hover"
                   >
                     <XIcon className="h-5 w-5" />
                   </button>
@@ -307,14 +307,14 @@ export function DocForm({
           <button
             type="button"
             disabled={isPending}
-            className={`${mBtnStrong} flex items-center gap-2`}
+            className={mBtnSecondary}
             onClick={() => {
               setLineErrors({});
               setAdding(initial(lineCfg.fields, timeZone));
             }}
           >
-            <PlusIcon className="h-4 w-4" />
-            Add Item
+            <PlusIcon className="h-5 w-5" />
+            Add item
           </button>
         </div>
       )}
@@ -323,7 +323,7 @@ export function DocForm({
         <button type="button" className={mBtnSecondary} disabled={isPending} onClick={() => setConfirmCancel(true)}>
           Cancel
         </button>
-        <button type="button" className={kind === "transfers" ? mBtnStrong : mBtnPrimary} disabled={isPending} onClick={save}>
+        <button type="button" className={mBtnPrimary} disabled={isPending} onClick={save}>
           {isPending ? "Saving…" : "Save"}
         </button>
       </FormFooter>
@@ -339,7 +339,7 @@ export function DocForm({
           title={`Add ${lineCfg.label}`}
           onClose={() => setAdding(null)}
           footer={
-            <div className="flex w-full justify-between">
+            <div className="flex w-full justify-between gap-3">
               <button type="button" className={mBtnSecondary} onClick={() => setAdding(null)}>
                 Cancel
               </button>

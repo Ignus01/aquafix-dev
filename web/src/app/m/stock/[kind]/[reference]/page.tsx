@@ -3,7 +3,7 @@ import { DOC_CONFIG, docNumber, isDocKind, type Field } from "@/lib/stock-manage
 import { getAppTimeZone } from "../../../../admin/inspections/actions";
 import { getDocument, getOptions } from "../../../../admin/stock-manager/actions";
 import { shortDate, shortDateTime } from "../../../format";
-import { Header, mList } from "../../../ui";
+import { DetailList, Header, Overline } from "../../../ui";
 
 export const metadata = { title: "Stock · AquaFix" };
 
@@ -31,28 +31,24 @@ export default async function StockDocPage(props: PageProps<"/m/stock/[kind]/[re
   return (
     <>
       <Header title={docNumber(kind, doc.header.reference)} backHref={`/m/stock/${kind}`} />
-      <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-2 bg-card px-4 py-4 text-[19px]">
-        {cfg.header
+      <Overline>Details</Overline>
+      <DetailList
+        rows={cfg.header
           .filter((f) => !f.showWhen || f.showWhen(Object.fromEntries(Object.entries(doc.header).map(([k, v]) => [k, String(v ?? "")]))))
-          .map((f) => (
-            <div key={f.key} className="contents">
-              <dt className="font-semibold">{f.label}</dt>
-              <dd className="break-words whitespace-pre-line">{typeLabel(f, doc.header[f.key])}</dd>
-            </div>
-          ))}
-      </dl>
+          .map((f) => [f.label, typeLabel(f, doc.header[f.key])])}
+      />
       {cfg.line && (
         <>
-          <h2 className="px-4 pt-4 pb-1 text-[16px] font-semibold tracking-wide text-muted uppercase">
+          <Overline>
             {cfg.line.plural} ({doc.lines.length})
-          </h2>
-          <ul className={mList}>
-            {doc.lines.length === 0 && <li className="px-4 py-4 text-[17px] text-muted">No lines.</li>}
+          </Overline>
+          <ul className="divide-y divide-divider border-y border-border bg-card">
+            {doc.lines.length === 0 && <li className="px-4 py-4 text-field text-muted">No lines.</li>}
             {doc.lines.map((l) => (
               <li key={l.id} className="px-4 py-3">
                 {cfg.line!.fields.map((f) => (
-                  <div key={f.key} className="flex justify-between gap-3 text-[18px]">
-                    <span className="text-muted">{f.label}</span>
+                  <div key={f.key} className="flex justify-between gap-3 text-field">
+                    <span className="text-[15px] leading-6 text-muted">{f.label}</span>
                     <span className="text-right">{show(f, l[f.key])}</span>
                   </div>
                 ))}

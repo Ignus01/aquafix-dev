@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isSameDay } from "@/lib/incidents/format";
 import { STATUS_LABELS, type IncidentListRow } from "@/lib/incidents/types";
 import { SearchBox } from "../components";
 import { shortDateTime } from "../format";
-import { BanIcon, PinIcon, PlusIcon } from "../icons";
-import { Empty, StatusPill, mFab, mList, mListRow } from "../ui";
+import { BanIcon } from "../icons";
+import { Empty, FieldList, FieldListRow, NewButton, Overline, RecordId, RowLine, RowNote, StatusPill } from "../ui";
 
 export function IncidentList({
   incidents,
@@ -36,56 +35,46 @@ export function IncidentList({
     });
   }, [incidents, query, mine, userId, now, timeZone]);
 
-  const chip = (on: boolean) =>
-    `h-10 rounded-full border px-4 text-[15px] font-medium whitespace-nowrap ${
-      on ? "border-ink bg-ink text-page" : "border-border bg-card text-ink active:bg-hover"
+  const seg = (on: boolean) =>
+    `flex h-10 shrink-0 items-center rounded-full px-3.5 text-[15px] whitespace-nowrap m-fade ${
+      on ? "border border-transparent bg-primary-soft font-semibold text-primary-soft-ink" : "border border-border bg-card font-medium text-ink"
     }`;
 
   return (
     <div className="flex flex-1 flex-col">
-      <SearchBox value={query} onChange={setQuery} placeholder="Location, type or comment" />
-      {/* Same toggle as before ("Only my incidents"), drawn as filter chips. */}
-      <div className="flex items-center gap-2 px-4 pb-3" role="group" aria-label="Show">
-        <button type="button" aria-pressed={!mine} onClick={() => setMine(false)} className={chip(!mine)}>
+      <SearchBox value={query} onChange={setQuery} placeholder="Location, incident type or comment" />
+      <div className="flex items-center gap-2 px-4 pt-3" role="group" aria-label="Whose incidents">
+        <button type="button" aria-pressed={!mine} onClick={() => setMine(false)} className={seg(!mine)}>
           All
         </button>
-        <button type="button" aria-pressed={mine} onClick={() => setMine(true)} className={chip(mine)}>
+        <button type="button" aria-pressed={mine} onClick={() => setMine(true)} className={seg(mine)}>
           Only mine
         </button>
-        <span className="ml-auto text-[14px] text-muted">{rows.length} shown</span>
+        <span className="ml-auto text-caption text-muted">{rows.length} shown</span>
       </div>
+      <Overline>Today and open</Overline>
       {rows.length === 0 ? (
-        <Empty icon={<BanIcon className="h-6 w-6 shrink-0" />}>No incidents</Empty>
+        <Empty icon={<BanIcon />}>No incidents</Empty>
       ) : (
-        <ul className={`${mList} ${canCreate ? "mb-24" : "mb-4"}`}>
+        <FieldList className={canCreate ? "mb-24" : undefined}>
           {rows.map((i) => (
-            <li key={i.id}>
-              {/* Where, what and how far along first; the note and who after. */}
-              <Link href={`/m/incidents/${i.reference}`} className={mListRow}>
-                <div>
-                  <div className="flex items-center gap-1 text-[14px] font-medium text-muted">
-                    <PinIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">{i.location.name}</span>
-                    <span className="shrink-0 font-normal">{shortDateTime(i.incident_date, timeZone)}</span>
-                  </div>
-                  <div className="mt-0.5 line-clamp-2 text-field leading-snug font-semibold">{i.incident_type.name}</div>
-                  {i.comment && <p className="mt-0.5 line-clamp-2 text-field-meta text-muted">{i.comment}</p>}
-                  <div className="mt-2 flex min-w-0 items-center gap-2">
-                    <StatusPill status={i.status} label={STATUS_LABELS[i.status]} />
-                    <span className="truncate text-[14px] text-muted">{i.created_by_name ?? "—"}</span>
-                  </div>
-                </div>
-              </Link>
-            </li>
+            <FieldListRow
+              key={i.id}
+              href={`/m/incidents/${i.reference}`}
+              title={i.incident_type.name}
+              trailing={<StatusPill status={i.status} label={STATUS_LABELS[i.status]} />}
+              location={i.location.name}
+              time={shortDateTime(i.incident_date, timeZone)}
+            >
+              <RowLine>
+                {i.created_by_name ?? "—"} · <RecordId>{i.reference}</RecordId>
+              </RowLine>
+              {i.comment && <RowNote>{i.comment}</RowNote>}
+            </FieldListRow>
           ))}
-        </ul>
+        </FieldList>
       )}
-      {canCreate && (
-        <Link href="/m/incidents/new" className={mFab}>
-          <PlusIcon className="h-5 w-5" />
-          Report
-        </Link>
-      )}
+      {canCreate && <NewButton href="/m/incidents/new" />}
     </div>
   );
 }

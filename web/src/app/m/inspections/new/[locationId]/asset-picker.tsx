@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { AssetOption } from "@/lib/inspections/types";
 import { SearchBox } from "../../../components";
 import { shortDateTime } from "../../../format";
-import { PinIcon } from "../../../icons";
-import { mList } from "../../../ui";
+import { BanIcon, PinIcon } from "../../../icons";
+import { Empty, FieldList, FieldListRow, Overline, RecordId, RowLine } from "../../../ui";
 
 type Row = AssetOption & { last_inspection_date: string | null };
 
@@ -30,34 +29,35 @@ export function AssetPicker({
   }, [assets, query]);
 
   return (
-    <div className="flex flex-1 flex-col pb-6">
-      <div className="flex items-center gap-3 px-4 pt-3 text-field font-semibold text-muted uppercase">
-        <PinIcon className="h-5 w-5 text-ink" />
-        {location.name}
+    <div className="flex flex-1 flex-col">
+      <div className="flex items-center gap-2 px-4 pt-4 text-[15px] font-semibold tracking-[0.03em] text-muted uppercase">
+        <PinIcon className="h-4 w-4 shrink-0" />
+        <span className="truncate">{location.name}</span>
       </div>
-      <SearchBox value={query} onChange={setQuery} placeholder="Search Asset or Asset Type" />
-      <ul className={mList}>
-        {rows.map((a) => (
-          <li key={a.id}>
-            <Link
+      <SearchBox value={query} onChange={setQuery} placeholder="Search asset or asset type" />
+      <Overline>Select asset</Overline>
+      {rows.length === 0 ? (
+        <Empty icon={<BanIcon />}>No assets found</Empty>
+      ) : (
+        <FieldList>
+          {rows.map((a) => (
+            <FieldListRow
+              key={a.id}
               href={`/m/inspections/capture?asset=${a.id}${instruction ? `&instruction=${instruction}` : ""}`}
-              className="block px-4 py-3 active:bg-primary-soft"
+              title={a.name}
+              trailing={<RecordId className="pt-1">{a.code}</RecordId>}
+              location={a.asset_type.name}
+              chevron
             >
-              <dl className="grid grid-cols-[110px_1fr] gap-y-0.5 text-[20px] leading-snug">
-                <dt className="font-semibold">Asset Type:</dt>
-                <dd>{a.asset_type.name}</dd>
-                <dt className="font-semibold">Name:</dt>
-                <dd>{a.name}</dd>
-                <dt className="font-semibold">Code:</dt>
-                <dd>{a.code}</dd>
-                <dt className="font-semibold">Prev. Insp.</dt>
-                <dd>{shortDateTime(a.last_inspection_date, timeZone)}</dd>
-              </dl>
-            </Link>
-          </li>
-        ))}
-        {rows.length === 0 && <li className="px-4 py-6 text-[18px] text-muted">No assets found.</li>}
-      </ul>
+              <RowLine muted>
+                <span className="text-[15px]">
+                  {a.last_inspection_date ? `Last inspected ${shortDateTime(a.last_inspection_date, timeZone)}` : "Not inspected yet"}
+                </span>
+              </RowLine>
+            </FieldListRow>
+          ))}
+        </FieldList>
+      )}
     </div>
   );
 }

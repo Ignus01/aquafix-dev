@@ -1,11 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { INSPECTION_WRITERS } from "@/lib/inspections/permissions";
 import { getAppTimeZone, getInstructionDetail } from "../../../admin/inspections/actions";
 import { shortDate } from "../../format";
-import { PinIcon } from "../../icons";
-import { Header, mList } from "../../ui";
+import { Card, Chip, FieldList, FieldListRow, Header, Overline, RecordId, RowLine } from "../../ui";
 
 export const metadata = { title: "Instruction · AquaFix" };
 
@@ -28,47 +26,33 @@ export default async function InstructionPage(props: PageProps<"/m/instructions/
   return (
     <>
       <Header title="Instruction" backHref="/m/instructions" />
-      <section className="bg-card px-4 py-4">
-        <h2 className="text-[22px] font-semibold">{instruction.name}</h2>
-        {instruction.comment && <p className="mt-1 text-[18px] whitespace-pre-line">{instruction.comment}</p>}
-        <p className="mt-2 text-[17px] text-muted">
-          Due {shortDate(instruction.required_completed_date, timeZone)} · {instruction.nr_completed} /{" "}
-          {instruction.nr_of_allocations} done
-        </p>
-      </section>
-      <ul className={`${mList} mt-2 mb-6`}>
-        {allocations.map((a) => {
-          const row = (
-            <div className="flex items-center gap-3 px-4 py-3.5">
-              <PinIcon className="h-5 w-5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className="text-[14px] font-semibold tracking-wide text-muted uppercase">{a.asset.location.name}</div>
-                <div className="truncate text-[20px]">{a.asset.name}</div>
-                <div className="text-[16px] text-muted">{a.asset.asset_type.name}</div>
-              </div>
-              {a.is_completed ? (
-                <span className="rounded-full bg-success-bg px-2.5 py-0.5 text-[14px] font-semibold text-success">Done</span>
-              ) : (
-                <span className="rounded-full bg-info-bg px-2.5 py-0.5 text-[14px] font-semibold text-info">Inspect</span>
-              )}
-            </div>
-          );
-          return (
-            <li key={a.id}>
-              {a.is_completed ? (
-                <div className="opacity-70">{row}</div>
-              ) : (
-                <Link
-                  href={`/m/inspections/capture?asset=${a.asset.id}&instruction=${instruction.id}`}
-                  className="block active:bg-primary-soft"
-                >
-                  {row}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <div className="m-enter px-4 pt-4">
+        <Card className="p-4">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-field-title font-semibold">{instruction.name}</h2>
+            <RecordId className="pt-1">{instruction.legacy_uid}</RecordId>
+          </div>
+          {instruction.comment && <p className="mt-1 text-field whitespace-pre-line text-muted">{instruction.comment}</p>}
+          <p className="mt-3 border-t border-divider pt-3 text-[15px] text-muted">
+            Due {shortDate(instruction.required_completed_date, timeZone)} · {instruction.nr_completed} /{" "}
+            {instruction.nr_of_allocations} done
+          </p>
+        </Card>
+      </div>
+      <Overline>Assets</Overline>
+      <FieldList>
+        {allocations.map((a) => (
+          <FieldListRow
+            key={a.id}
+            href={a.is_completed ? undefined : `/m/inspections/capture?asset=${a.asset.id}&instruction=${instruction.id}`}
+            title={a.asset.name}
+            trailing={a.is_completed ? <Chip tone="success">Done</Chip> : <Chip tone="info">Inspect</Chip>}
+            location={a.asset.location.name}
+          >
+            <RowLine muted>{a.asset.asset_type.name}</RowLine>
+          </FieldListRow>
+        ))}
+      </FieldList>
     </>
   );
 }
