@@ -4,7 +4,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { missingConfig } from "../config";
 import { openDatabase } from "../db/database";
 import { initSentry, wrapRoot } from "../lib/sentry";
@@ -97,7 +97,9 @@ function Root() {
 
 function Layout() {
   return (
-    <SafeAreaProvider>
+    // Start with the real insets so the first frame never draws under the
+    // Android navigation buttons; they then follow rotation / nav-mode changes.
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <StatusBar style="light" />
       <Root />
     </SafeAreaProvider>
