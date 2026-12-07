@@ -1,15 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole, type MasterdataRole } from "@/lib/auth";
+import { getCurrentUser, requireRole, type MasterdataRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const ALL_ROLES: MasterdataRole[] = [
-  "system_admin",
-  "admin",
-  "user",
-  "viewer",
-];
+import {
+  ALL_ROLES,
+  MIN_PASSWORD_LENGTH,
+  PRIVILEGED_ROLES,
+  USER_MANAGERS,
+  canManageAccount,
+  canToggleRole,
+} from "@/lib/users/roles";
 
 export type ListedUser = {
   id: string;
@@ -22,10 +23,13 @@ export type ListedUser = {
   updatedAt: string | null;
 };
 
-// Only system_admin manages accounts — assigning system_admin itself is
-// powerful enough that this section isn't opened up to plain "admin".
+// system_admin and usermanagement_admin manage accounts. Plain "admin" can't:
+// assigning roles is powerful enough to stay out of the everyday admin role.
+// A usermanagement_admin can't touch system_admin or usermanagement_admin
+// (PRIVILEGED_ROLES in lib/users/roles.ts); every action checks it here, on
+// the server, as the page only hides the buttons.
 export async function listUsers(): Promise<ListedUser[]> {
-  await requireRole(["system_admin"]);
+  await requireRole(USER_MANAGERS);
   const admin = createAdminClient();
 
   const { data: authData, error: authError } =
@@ -69,7 +73,7 @@ export async function createUser(
   _prevState: CreateUserState,
   formData: FormData,
 ): Promise<CreateUserState> {
-  await requireRole(["system_admin"]);
+  const callerRoles = await requireRole(USER_MANAGERS);
 
   const email = String(formData.get("email") ?? "").trim();
   const username = String(formData.get("username") ?? "").trim();
@@ -88,9 +92,16 @@ export async function createUser(
       success: false,
     };
   }
-  if (password.length < 8) {
+  if (password.length < MIN_PASSWORD_LENGTH) {
     return {
-      error: "Password must be at least 8 characters.",
+      error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      success: false,
+    };
+  }
+  const forbidden = roles.filter((role) => !canToggleRole(callerRoles, [], role));
+  if (forbidden.length > 0) {
+    return {
+      error: `Only a system admin can assign ${forbidden.join(", ")}.`,
       success: false,
     };
   }
@@ -144,8 +155,16 @@ export async function setUserRole(
   role: MasterdataRole,
   enabled: boolean,
 ) {
-  await requireRole(["system_admin"]);
+  const callerRoles = await requireRole(USER_MANAGERS);
+  if (!ALL_ROLES.includes(role)) throw new Error("Unknown role.");
   const admin = createAdminClient();
+  if (!callerRoles.includes("system_admin")) {
+    const targetRoles = await rolesOf(userId);
+    const caller = await getCurrentUser();
+    if (caller?.id === userId || !canToggleRole(callerRoles, targetRoles, role)) {
+      throw new Error("Only a system admin can change this role.");
+    }
+  }
 
   if (enabled) {
     const { error } = await admin
@@ -163,4 +182,39 @@ export async function setUserRole(
   }
 
   revalidatePath("/admin/users");
+}
+
+async function rolesOf(userId: string): Promise<MasterdataRole[]> {
+  const { data, error } = await createAdminClient()
+    .from("user_masterdata_roles")
+    .select("role")
+    .eq("user_id", userId);
+  if (error) throw error;
+  return (data ?? []).map((row) => row.role as MasterdataRole);
+}
+
+export type ResetPasswordResult = { error: string | null };
+
+// Sets a new password for the account. The person signs in with it straight
+// away; nothing is emailed, so this works for username-only accounts too.
+// Their existing sessions stay signed in until those tokens expire.
+export async function resetPassword(userId: string, password: string): Promise<ResetPasswordResult> {
+  const callerRoles = await requireRole(USER_MANAGERS);
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` };
+  }
+
+  const caller = await getCurrentUser();
+  const targetRoles = await rolesOf(userId);
+  if (!canManageAccount(callerRoles, targetRoles, caller?.id === userId)) {
+    return {
+      error: `Only a system admin can reset the password of a ${PRIVILEGED_ROLES.join(" or ")} account.`,
+    };
+  }
+
+  const { error } = await createAdminClient().auth.admin.updateUserById(userId, { password });
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/users");
+  return { error: null };
 }

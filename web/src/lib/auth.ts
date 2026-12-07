@@ -3,7 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type MasterdataRole = "system_admin" | "admin" | "user" | "viewer";
+export type MasterdataRole = "system_admin" | "admin" | "user" | "viewer" | "usermanagement_admin";
 
 // In the web back office the `user` role (technicians) only has the Work
 // section: Inspections, Incidents and Services. Everything else there (Home
@@ -13,13 +13,23 @@ export type MasterdataRole = "system_admin" | "admin" | "user" | "viewer";
 // assets, which the Work pages need.
 export const BACK_OFFICE_ROLES: MasterdataRole[] = ["system_admin", "admin", "viewer"];
 
-// True when the caller's only role is `user`: they see just the Work section.
-export function isWorkOnly(roles: MasterdataRole[]): boolean {
-  return !roles.some((role) => BACK_OFFICE_ROLES.includes(role));
+export function hasBackOffice(roles: MasterdataRole[]): boolean {
+  return roles.some((role) => BACK_OFFICE_ROLES.includes(role));
 }
 
 // Where a work-only user lands instead of the Home dashboard.
 export const WORK_HOME = "/admin/inspections";
+// And someone who only manages accounts (usermanagement_admin).
+export const USERS_HOME = "/admin/users";
+
+// The page to land on instead of the Home dashboard, for callers without a
+// back-office role; null when Home is theirs (or nothing is).
+export function landingPath(roles: MasterdataRole[]): string | null {
+  if (hasBackOffice(roles)) return null;
+  if (roles.includes("user")) return WORK_HOME;
+  if (roles.includes("usermanagement_admin")) return USERS_HOME;
+  return null;
+}
 
 // The signed-in user, looked up once per request. Pages call requireRole()
 // and then several data loaders that each call it again; without the cache

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { WORK_HOME, isWorkOnly, requireRole } from "@/lib/auth";
+import { landingPath, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayInZone } from "@/lib/inspections/dates";
 import { addDays, isYmd } from "@/lib/dashboard/format";
@@ -120,13 +120,15 @@ export default async function HomePage(props: PageProps<"/admin">) {
   const supabase = await createClient();
   // The time zone doesn't depend on the role check, so they run together.
   const [roles, params, { data: tzData }] = await Promise.all([
-    requireRole(["system_admin", "admin", "user", "viewer"]),
+    requireRole(["system_admin", "admin", "user", "viewer", "usermanagement_admin"]),
     props.searchParams,
     supabase.rpc("app_time_zone"),
   ]);
 
-  // The `user` role only has the Work section: no dashboard.
-  if (isWorkOnly(roles)) redirect(WORK_HOME);
+  // No dashboard for the `user` role (Work section only) or for someone who
+  // only manages accounts.
+  const landing = landingPath(roles);
+  if (landing) redirect(landing);
 
   // Logger data is readable by system admins only, water usage by system
   // admins and admins (RLS).
