@@ -16,15 +16,18 @@ export default function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-xs font-medium text-muted">
-          Email
+        <label htmlFor="login" className="text-xs font-medium text-muted">
+          Username or email
         </label>
         <input
-          id="email"
-          name="email"
-          type="email"
+          id="login"
+          name="login"
+          type="text"
           required
-          autoComplete="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           className={inputClass}
         />
       </div>
