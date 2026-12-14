@@ -9,7 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { INSPECTION_BUCKET } from "../../config";
 import {
   applyRetries,
@@ -33,6 +33,7 @@ import {
   ErrorBox,
   ErrorLine,
   FormFooter,
+  FormScroll,
   GradingPill,
   Header,
   Input,
@@ -215,8 +216,7 @@ export default function Capture() {
   return (
     <Screen>
       <Header title={title} back={() => setConfirmCancel(true)} />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ paddingBottom: 24 }}>
           <FadeIn style={{ paddingHorizontal: 16, paddingTop: 16 }}>
             <Card style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}>
               <SmallDisc icon="location-outline" />
@@ -264,8 +264,7 @@ export default function Capture() {
               />
             ))}
           </FadeIn>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </FormScroll>
 
       <FormFooter>
         <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />

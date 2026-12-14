@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { usePowerSync } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { newId } from "../../../commands/outbox";
 import { type Field, isStockKind, saveStockDocument, STOCK_CONFIG, type StockLineInput, validateFields } from "../../../commands/stock";
 import type { AttentionMessages, StockPayload } from "../../../commands/types";
@@ -14,7 +14,7 @@ import { getSetting, LAST_SITE_KEY, setSetting } from "../../../db/database";
 import { nowIso, todayInZone } from "../../../domain/dates";
 import { canDoc } from "../../../domain/permissions";
 import { useApp } from "../../../state/app-context";
-import { Button, Card, ConfirmDialog, Empty, ErrorBox, FormFooter, Header, Screen, Section, Sheet } from "../../../ui/components";
+import { Button, Card, ConfirmDialog, Empty, ErrorBox, FormFooter, FormScroll, Header, Screen, Section, Sheet } from "../../../ui/components";
 import { FadeIn } from "../../../ui/motion";
 import { FieldInput, useMyKit, useOnHand, useStockOptions } from "../../../ui/stock-fields";
 import { colors, radius, type } from "../../../ui/theme";
@@ -180,8 +180,7 @@ export default function NewStockDoc() {
   return (
     <Screen>
       <Header title={attention ? `Fix ${cfg.label}` : cfg.newTitle} back={() => setConfirmCancel(true)} />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 24 }}>
           <FadeIn>
           <ErrorBox>{error}</ErrorBox>
           {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
@@ -251,8 +250,7 @@ export default function NewStockDoc() {
             </View>
           )}
           </FadeIn>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </FormScroll>
 
       <FormFooter>
         <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />

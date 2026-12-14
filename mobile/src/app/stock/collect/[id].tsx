@@ -6,7 +6,7 @@
 import { usePowerSync, useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { collectPurchaseOrder, validateCollect } from "../../../commands/collect";
 import { photoFileMap } from "../../../commands/inspection";
 import type { AttentionMessages, CollectPayload } from "../../../commands/types";
@@ -14,7 +14,7 @@ import { STOCK_DOCUMENT_BUCKET } from "../../../config";
 import { canReceive } from "../../../domain/permissions";
 import { discardFreshPhotos, type FormPhoto, payloadToFormPhotos } from "../../../photos/photos";
 import { useApp } from "../../../state/app-context";
-import { Button, Card, ConfirmDialog, DetailList, Empty, ErrorBox, FormFooter, Header, Input, Label, PhotosButton, Screen, Section, SelectField } from "../../../ui/components";
+import { Button, Card, ConfirmDialog, DetailList, Empty, ErrorBox, FormFooter, FormScroll, Header, Input, Label, PhotosButton, Screen, Section, SelectField } from "../../../ui/components";
 import { FadeIn } from "../../../ui/motion";
 import { DateTimeField } from "../../../ui/date-field";
 import { PhotoSheet } from "../../../ui/photo-sheet";
@@ -155,8 +155,7 @@ export default function CollectOrder() {
   return (
     <Screen>
       <Header title={order.reference ? `PO-${String(order.reference).padStart(5, "0")}` : "Collect"} back={() => setConfirmCancel(true)} />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
           <FadeIn>
           <ErrorBox>{error}</ErrorBox>
           {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
@@ -223,8 +222,7 @@ export default function CollectOrder() {
 
           <PhotosButton label="Delivery note photo" count={photos.length} onPress={() => setShowPhotos(true)} />
           </FadeIn>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </FormScroll>
 
       <FormFooter>
         <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />

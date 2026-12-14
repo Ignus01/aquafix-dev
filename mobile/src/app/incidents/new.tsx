@@ -3,7 +3,7 @@
 import { usePowerSync, useQuery } from "@powersync/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
+import { Text } from "react-native";
 import { INCIDENT_BUCKET } from "../../config";
 import { photoFileMap } from "../../commands/inspection";
 import { saveNewIncident } from "../../commands/incident";
@@ -11,7 +11,7 @@ import type { AttentionMessages, IncidentPayload } from "../../commands/types";
 import { discardFreshPhotos, type FormPhoto, payloadToFormPhotos } from "../../photos/photos";
 import { ACTIVE_LOCATIONS_SQL } from "../../queries";
 import { useApp } from "../../state/app-context";
-import { Button, ConfirmDialog, ErrorBox, ErrorLine, FormFooter, Header, Input, Label, PhotosButton, Screen, SelectField } from "../../ui/components";
+import { Button, ConfirmDialog, ErrorBox, ErrorLine, FormFooter, FormScroll, Header, Input, Label, PhotosButton, Screen, SelectField } from "../../ui/components";
 import { FadeIn } from "../../ui/motion";
 import { PhotoSheet } from "../../ui/photo-sheet";
 import { colors, type } from "../../ui/theme";
@@ -87,8 +87,7 @@ export default function NewIncident() {
   return (
     <Screen>
       <Header title={attention ? "Fix incident" : "New incident"} back={() => setConfirmCancel(true)} />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
           <FadeIn>
           <ErrorBox>{error}</ErrorBox>
           {captureBlocked && <ErrorBox>This version of the app is too old to save. Update it, then save again.</ErrorBox>}
@@ -110,8 +109,7 @@ export default function NewIncident() {
 
           <PhotosButton count={photos.length} required={imageRequired} onPress={() => setShowPhotos(true)} />
         </FadeIn>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </FormScroll>
 
       <FormFooter>
         <Button title="Cancel" kind="secondary" disabled={saving} onPress={() => setConfirmCancel(true)} />
