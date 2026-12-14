@@ -1,7 +1,9 @@
 import {
   INSTRUCTION_STATUS_LABELS,
+  REVIEW_STATUS_LABELS,
   type GradingBadgeData,
   type InstructionStatus,
+  type ReviewStatus,
 } from "@/lib/inspections/types";
 import { GradingDot } from "../inspection-setup/grading-dot";
 import { STATUS_TONE, StatusChip } from "../status-chip";
@@ -19,6 +21,17 @@ export function GradingBadge({ grading }: { grading: GradingBadgeData | null }) 
 
 export function InstructionStatusBadge({ status }: { status: InstructionStatus }) {
   return <StatusChip tone={STATUS_TONE[status]}>{INSTRUCTION_STATUS_LABELS[status]}</StatusChip>;
+}
+
+// A cumulative reading sent to admin (Work → Sent to admin).
+const REVIEW_TONE = { pending: "warning", approved: "success", rejected: "danger" } as const;
+
+export function ReviewStatusChip({ status, size }: { status: ReviewStatus; size?: "sm" | "md" }) {
+  return (
+    <StatusChip tone={REVIEW_TONE[status]} size={size}>
+      {REVIEW_STATUS_LABELS[status]}
+    </StatusChip>
+  );
 }
 
 // `{completed} / {total}` with a thin bar.

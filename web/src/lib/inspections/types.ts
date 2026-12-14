@@ -183,6 +183,7 @@ export type ActivityValue = {
   id: string;
   display_value: string;
   is_current: boolean;
+  review_status: ReviewStatus | null;
   inspection: { id: string; name: string; value_type: InspectionValueType };
   grading: GradingBadgeData | null;
   images: IncidentImage[];
@@ -227,6 +228,8 @@ export type CaptureValue = {
   id: string;
   inspection_id: string;
   is_current: boolean;
+  // A cumulative reading sent to admin (editing one of today's inspections).
+  review_status?: ReviewStatus | null;
   text_value: string;
   // Kept as typed so a half-typed number isn't lost; sent as a number.
   decimal_value: string;
@@ -260,6 +263,9 @@ export type SaveActivityPayload = {
   asset_id: string;
   instruction_id: string | null;
   values: SaveActivityValue[];
+  // Send to admin: cumulative readings lower than the previous one are
+  // saved and held for an admin instead of failing the Save.
+  send_to_admin?: boolean;
 };
 
 export type SaveMessage = {
@@ -267,11 +273,56 @@ export type SaveMessage = {
   value_id: string;
   field?: "drop_down_option_id" | "date_value" | "text_value" | "decimal_value";
   message: string;
+  // "cumulative_lower": a cumulative reading lower than the previous one (A5).
+  code?: string;
 };
+
+// A5 failed, so the Save can be sent to admin.
+export function isCumulativeLower(m: Pick<SaveMessage, "code" | "message">): boolean {
+  return m.code === "cumulative_lower" || m.message.startsWith("Must be >= to previous value");
+}
 
 export type SaveRetry = { superseded_id: string; new_id: string; inspection_id: string };
 
 export type SaveActivityResult =
-  | { ok: true; id: string; legacy_uid: number }
+  | { ok: true; id: string; legacy_uid: number; sent_to_admin: number }
   | { ok: false; messages: SaveMessage[]; retries: SaveRetry[] }
   | { ok: false; error: string };
+
+// ============================================================================
+// Sent to admin (inspection_cumulative_review)
+// ============================================================================
+export const REVIEW_STATUSES = ["pending", "approved", "rejected"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+
+export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
+  pending: "Waiting for admin",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+// Work → Sent to admin → one reading.
+export type ReviewDetail = {
+  id: string;
+  reference: number;
+  status: ReviewStatus;
+  activity_uid: number;
+  inspection_date: string;
+  asset_name: string | null;
+  asset_code: string | null;
+  asset_type_name: string | null;
+  location_name: string | null;
+  inspection_name: string | null;
+  previous_value: number;
+  submitted_value: number;
+  approved_value: number | null;
+  // The reading on the inspection now (an admin's value edit may change it).
+  current_value: number;
+  store_value: number | null;
+  admin_comment: string;
+  sent_at: string;
+  sent_by_name: string | null;
+  processed_at: string | null;
+  processed_by_name: string | null;
+  images: IncidentImage[];
+};

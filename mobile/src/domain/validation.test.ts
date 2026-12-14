@@ -8,6 +8,7 @@ import {
   autoIncidentComment,
   displayValue,
   formatInspectionNumber,
+  isCumulativeLower,
   type FeedbackDef,
   type FormValue,
   type GradingDef,
@@ -82,7 +83,12 @@ const pump = (id: string, images: number): FormValue => ({
 const text = (id: string, value: string): FormValue => ({ ...chlorine(id, 0), inspection_id: NOTES, text_value: value });
 
 let n = 0;
-function save(values: FormValue[], stored = new Map<string, StoredValue>(), previous?: (id: string) => number) {
+function save(
+  values: FormValue[],
+  stored = new Map<string, StoredValue>(),
+  previous?: (id: string) => number,
+  sendToAdmin?: boolean,
+) {
   return validateActivity({
     values,
     inspections,
@@ -91,6 +97,7 @@ function save(values: FormValue[], stored = new Map<string, StoredValue>(), prev
     stored,
     previousCumulative: previous ?? ((id) => store.get(id) ?? 0),
     newId: () => `new-${++n}`,
+    sendToAdmin,
   });
 }
 const messages = (r: ReturnType<typeof save>) => (r.ok ? [] : r.messages.map((m) => m.message));
@@ -182,8 +189,10 @@ describe("T9–T11 cumulative readings", () => {
       kind: "field",
       value_id: "v20",
       field: "decimal_value",
+      code: "cumulative_lower",
       message: "Must be >= to previous value of 100",
     });
+    expect(isCumulativeLower(r.messages[0])).toBe(true);
   });
 
   it("T10: equal is allowed", () => {
@@ -204,6 +213,50 @@ describe("T9–T11 cumulative readings", () => {
   it("A5 message prints the previous value without trailing zeros", () => {
     const r = save([meter("v24", METER, 1)], new Map(), () => 12.5);
     expect(messages(r)).toEqual(["Must be >= to previous value of 12.5"]);
+  });
+});
+
+// ---- Send to admin (20261214120000_cumulative_send_to_admin) ------------------
+describe("Send to admin", () => {
+  it("a lower reading is saved and held for an admin", () => {
+    const r = save([meter("s1", METER, 5)], new Map(), undefined, true);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.sentToAdmin).toEqual([{ value_id: "s1", previous_value: 100 }]);
+  });
+
+  it("a reading that passes is not sent", () => {
+    const r = save([meter("s2", METER, 150)], new Map(), undefined, true);
+    expect(r.ok && r.sentToAdmin).toEqual([]);
+  });
+
+  it("every other check still applies", () => {
+    const r = save([meter("s3", METER, 5), text("s4", "")], new Map(), undefined, true);
+    expect(messages(r)).toEqual(["Required"]);
+  });
+
+  it("a reading already with the admin, saved again unchanged, skips A5", () => {
+    const stored = new Map<string, StoredValue>([
+      ["s5", { id: "s5", inspection_id: METER, is_current: true, decimal_value: 5, review_status: "pending" }],
+    ]);
+    const r = save([meter("s5", METER, 5)], stored);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.sentToAdmin).toEqual([]);
+    expect(r.values[0].keep_review).toBe(true);
+  });
+
+  it("changed, it is checked again", () => {
+    const stored = new Map<string, StoredValue>([
+      ["s6", { id: "s6", inspection_id: METER, is_current: true, decimal_value: 5, review_status: "rejected" }],
+    ]);
+    const r = save([meter("s6", METER, 6)], stored);
+    expect(messages(r)).toEqual(["Must be >= to previous value of 100"]);
+  });
+
+  it("isCumulativeLower knows the message from an older server without the code", () => {
+    expect(isCumulativeLower({ message: "Must be >= to previous value of 3" })).toBe(true);
+    expect(isCumulativeLower({ message: "Required" })).toBe(false);
   });
 });
 

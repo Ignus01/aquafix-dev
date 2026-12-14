@@ -111,6 +111,8 @@ const inspection_value = new Table(
     display_value: text,
     is_current: integer,
     sort_order: integer,
+    // A cumulative reading sent to admin: pending | approved | rejected.
+    review_status: text,
   },
   { indexes: { by_activity: ["inspection_activity_id"] } },
 );

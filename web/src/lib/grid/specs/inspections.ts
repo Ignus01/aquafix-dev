@@ -1,4 +1,11 @@
-import { SCHEDULE_TYPE_LABELS, SCHEDULE_TYPES, type ScheduleType } from "@/lib/inspections/types";
+import {
+  REVIEW_STATUS_LABELS,
+  REVIEW_STATUSES,
+  SCHEDULE_TYPE_LABELS,
+  SCHEDULE_TYPES,
+  type ReviewStatus,
+  type ScheduleType,
+} from "@/lib/inspections/types";
 import { changedFields, YES_NO } from "../fields";
 import type { GridField, GridSpec } from "../types";
 
@@ -70,7 +77,7 @@ export const valuesGrid: GridSpec = {
   view: "inspection_value_grid",
   select:
     "id, uid, activity_uid, inspection_date, asset_name, asset_type_name, location_name, inspection_name, " +
-    "display_value, is_current, grading_name, grading_colour, image_count, changed_at, changed_by, changed_by_name",
+    "display_value, is_current, review_status, grading_name, grading_colour, image_count, changed_at, changed_by, changed_by_name",
   fields: [
     { key: "uid", label: "UID", filter: "number" },
     { key: "activity", label: "Activity", field: "activity_uid", filter: "number" },
@@ -108,6 +115,7 @@ export type ValueGridRow = AssetNames &
     inspection_name: string | null;
     display_value: string;
     is_current: boolean;
+    review_status: ReviewStatus | null;
     image_count: number;
   };
 
@@ -197,3 +205,84 @@ export type ScheduledGridRow = Changed & {
   asset_count: number;
   active: boolean;
 };
+
+// Work → Sent to admin: cumulative readings lower than the previous one,
+// sent to admin from capture (inspection_cumulative_review).
+export const reviewsGrid: GridSpec = {
+  id: "inspection-sent-to-admin",
+  view: "inspection_cumulative_review_grid",
+  select:
+    "id, reference, status, inspection_value_id, activity_uid, inspection_date, asset_name, asset_code, asset_type_name, " +
+    "location_name, inspection_name, previous_value, submitted_value, approved_value, difference, admin_comment, " +
+    "sent_at, sent_by, sent_by_name, processed_at, processed_by, processed_by_name, image_count, " +
+    "changed_at, changed_by, changed_by_name",
+  fields: [
+    { key: "uid", label: "UID", field: "reference", filter: "number" },
+    {
+      key: "status",
+      label: "Status",
+      filter: "choice",
+      options: REVIEW_STATUSES.map((value) => ({ value, label: REVIEW_STATUS_LABELS[value] })),
+    },
+    ...assetColumns,
+    lookup("inspection", "Inspection", "inspection_id", "inspection_name"),
+    { key: "previous", label: "Previous reading", field: "previous_value", filter: "number" },
+    { key: "submitted", label: "Reading sent", field: "submitted_value", filter: "number" },
+    { key: "approved", label: "Approved reading", field: "approved_value", filter: "number", hideable: true },
+    { key: "difference", label: "Difference", filter: "number", hideable: true, defaultHidden: true },
+    { key: "activity", label: "Inspection", field: "activity_uid", filter: "number", hideable: true },
+    { key: "date", label: "Inspection date", field: "inspection_date", filter: "datetime" },
+    { key: "sent_by", label: "Sent by", field: "sent_by", filter: "choice", uuidValues: true, sortable: false, exportField: "sent_by_name" },
+    { key: "processed", label: "Processed", field: "processed_at", filter: "datetime", hideable: true },
+    {
+      key: "processed_by",
+      label: "Processed by",
+      field: "processed_by",
+      filter: "choice",
+      uuidValues: true,
+      sortable: false,
+      exportField: "processed_by_name",
+      hideable: true,
+    },
+    { key: "comment", label: "Admin comment", field: "admin_comment", filter: "text", hideable: true },
+    { key: "images", label: "Photos", field: "image_count", filter: "number", sortable: false, hideable: true },
+    ...changedFields(),
+  ],
+  defaultSort: { key: "changed", desc: true },
+};
+
+// The Pending tab: waiting for an admin (a preset the export applies too),
+// oldest first.
+export const pendingReviewsGrid: GridSpec = {
+  ...reviewsGrid,
+  id: "inspection-sent-to-admin-pending",
+  where: [{ field: "status", eq: "pending" }],
+  fields: reviewsGrid.fields.filter(
+    (f) => !["status", "approved", "processed", "processed_by", "comment"].includes(f.key),
+  ),
+  defaultSort: { key: "date", desc: false },
+};
+
+export type ReviewGridRow = AssetNames &
+  Changed & {
+    id: string;
+    reference: number;
+    status: ReviewStatus;
+    inspection_value_id: string;
+    activity_uid: number;
+    inspection_date: string;
+    asset_code: string | null;
+    inspection_name: string | null;
+    previous_value: number;
+    submitted_value: number;
+    approved_value: number | null;
+    difference: number;
+    admin_comment: string;
+    sent_at: string;
+    sent_by: string | null;
+    sent_by_name: string | null;
+    processed_at: string | null;
+    processed_by: string | null;
+    processed_by_name: string | null;
+    image_count: number;
+  };
