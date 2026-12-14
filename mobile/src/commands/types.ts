@@ -9,6 +9,9 @@ export type InspectionPayload = {
   activity_id: string;
   asset_id: string;
   instruction_id: string | null;
+  // Send to admin: readings lower than the previous one are saved and held
+  // for an admin (20261214120000_cumulative_send_to_admin.sql).
+  send_to_admin?: boolean;
   values: {
     id: string;
     inspection_id: string;
@@ -92,7 +95,7 @@ export const COMMAND_LABELS: Record<CommandName, string> = {
 
 // What a Needs attention row keeps from the server.
 export type AttentionMessages =
-  | { kind: "rejected"; messages: { kind: "field" | "popup"; value_id: string; field?: string; message: string }[]; retries: { superseded_id: string; new_id: string; inspection_id: string }[] }
+  | { kind: "rejected"; messages: { kind: "field" | "popup"; value_id: string; field?: string; message: string; code?: string }[]; retries: { superseded_id: string; new_id: string; inspection_id: string }[] }
   | { kind: "error"; code: string; message: string };
 
 export function commandId(c: Command): string {

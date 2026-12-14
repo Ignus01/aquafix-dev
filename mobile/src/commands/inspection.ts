@@ -42,6 +42,8 @@ export type CaptureValue = {
   date_value: string; // ISO, or ""
   drop_down_option_id: string;
   photos: FormPhoto[];
+  // A cumulative reading already sent to admin (pending | approved | rejected).
+  review_status?: string | null;
 };
 
 export type CaptureContext = {
@@ -203,8 +205,9 @@ export async function editCaptureContext(
     decimal_value: number | null;
     date_value: string | null;
     inspection_drop_down_option_id: string | null;
+    review_status: string | null;
   }>(
-    `SELECT id, inspection_id, is_current, text_value, decimal_value, date_value, inspection_drop_down_option_id
+    `SELECT id, inspection_id, is_current, text_value, decimal_value, date_value, inspection_drop_down_option_id, review_status
        FROM inspection_value WHERE inspection_activity_id = ? ORDER BY coalesce(sort_order, 0)`,
     [act.id],
   );
@@ -225,13 +228,23 @@ export async function editCaptureContext(
     decimal_value: String(r.decimal_value ?? 0),
     date_value: r.date_value ?? "",
     drop_down_option_id: r.inspection_drop_down_option_id ?? "",
+    review_status: r.review_status,
     photos: rowsToFormPhotos(
       images.filter((i) => i.inspection_value_id === r.id),
       files,
     ),
   }));
   const stored = new Map<string, StoredValue>(
-    rows.map((r) => [r.id, { id: r.id, inspection_id: r.inspection_id, is_current: bool(r.is_current), decimal_value: r.decimal_value ?? 0 }]),
+    rows.map((r) => [
+      r.id,
+      {
+        id: r.id,
+        inspection_id: r.inspection_id,
+        is_current: bool(r.is_current),
+        decimal_value: r.decimal_value ?? 0,
+        review_status: r.review_status,
+      },
+    ]),
   );
   return {
     ok: true,
@@ -269,7 +282,8 @@ export function applyRetries(values: CaptureValue[], retries: SaveRetry[]): Capt
 
 // ---- Save ------------------------------------------------------------------------
 export type SaveOutcome =
-  | { ok: true; activityId: string }
+  // sentToAdmin: readings lower than the previous one, held for an admin.
+  | { ok: true; activityId: string; sentToAdmin: number }
   | { ok: false; messages: SaveMessage[]; retries: SaveRetry[] }
   | { ok: false; error: string };
 
@@ -295,8 +309,10 @@ async function referenceData(db: CommonPowerSyncDatabase, inspectionIds: string[
   };
 }
 
-// A5 offline: the highest current reading of the inspection on this asset in
-// other activities captured before this one; else the cumulative store; else 0.
+// A5 offline: the latest accepted current reading of the inspection on this
+// asset in other activities captured before this one (a reading waiting for
+// an admin or rejected doesn't count); else the cumulative store; else 0.
+// Mirrors save_inspection_activity (20261214120000_cumulative_send_to_admin).
 async function previousReadings(
   db: CommonPowerSyncDatabase,
   assetId: string,
@@ -307,10 +323,13 @@ async function previousReadings(
   const out = new Map<string, number>();
   for (const id of inspectionIds) {
     const earlier = await db.getOptional<{ m: number | null }>(
-      `SELECT max(v.decimal_value) AS m
+      `SELECT v.decimal_value AS m
          FROM inspection_value v JOIN inspection_activity a ON a.id = v.inspection_activity_id
         WHERE v.inspection_id = ? AND a.asset_id = ? AND v.is_current = 1
-          AND julianday(a.inspection_date) < julianday(?) AND a.id != ?`,
+          AND (v.review_status IS NULL OR v.review_status = 'approved')
+          AND julianday(a.inspection_date) < julianday(?) AND a.id != ?
+        ORDER BY julianday(a.inspection_date) DESC, a.legacy_uid IS NULL DESC, a.legacy_uid DESC
+        LIMIT 1`,
       [id, assetId, capturedAt, activityId],
     );
     if (earlier?.m !== null && earlier?.m !== undefined) {
@@ -330,7 +349,8 @@ export async function saveInspection(
   db: CommonPowerSyncDatabase,
   ctx: CaptureContext,
   formValues: CaptureValue[],
-  opts: { userId: string; timeZone: string; attentionId?: string | null; activityId?: string },
+  // sendToAdmin: the inspector chose Send to admin after a Save failed A5.
+  opts: { userId: string; timeZone: string; attentionId?: string | null; activityId?: string; sendToAdmin?: boolean },
 ): Promise<SaveOutcome> {
   const capturedAt = nowIso();
   const activityId = ctx.activity?.id ?? opts.activityId ?? newId();
@@ -366,6 +386,7 @@ export async function saveInspection(
     stored: ctx.stored,
     previousCumulative: (id) => previous.get(id) ?? 0,
     newId,
+    sendToAdmin: opts.sendToAdmin,
   });
   if (!result.ok) return { ok: false, messages: result.messages, retries: result.retries };
 
@@ -376,6 +397,7 @@ export async function saveInspection(
     activity_id: activityId,
     asset_id: ctx.asset.id,
     instruction_id: ctx.activity ? null : (ctx.instruction?.id ?? null),
+    ...(opts.sendToAdmin ? { send_to_admin: true } : {}),
     values: normalised.map((v, i) => ({
       id: v.id,
       inspection_id: v.inspection_id,
@@ -403,6 +425,7 @@ export async function saveInspection(
       formValues,
       valueGradings,
       options: ref.options,
+      sentToAdmin: new Set(result.sentToAdmin.map((s) => s.value_id)),
     });
 
     // C5: show the auto-created incident at once; the server makes the real
@@ -422,7 +445,7 @@ export async function saveInspection(
     await queueCommand(tx, { command: "save_inspection_activity", payload }, capturedAt);
   });
 
-  return { ok: true, activityId };
+  return { ok: true, activityId, sentToAdmin: result.sentToAdmin.length };
 }
 
 async function writeActivity(
@@ -438,6 +461,8 @@ async function writeActivity(
     formValues: CaptureValue[];
     valueGradings: (string | null)[];
     options: Map<string, OptionDef>;
+    // Cumulative readings sent to admin by this save.
+    sentToAdmin: Set<string>;
   },
 ): Promise<void> {
   const { ctx, activityId, capturedAt } = a;
@@ -458,22 +483,41 @@ async function writeActivity(
     const insp = ctx.inspections.find((x) => x.id === v.inspection_id)!;
     const grading = a.valueGradings[i];
     const display = displayValue(v, insp.value_type, a.options, a.timeZone);
-    const row = await tx.getOptional<{ grading_id: string | null }>("SELECT grading_id FROM inspection_value WHERE id = ?", [v.id]);
+    const row = await tx.getOptional<{ grading_id: string | null; review_status: string | null }>(
+      "SELECT grading_id, review_status FROM inspection_value WHERE id = ?",
+      [v.id],
+    );
     // Other types leave an existing value's grading unchanged.
     const keepGrading = insp.value_type !== "DROP_DOWN" && insp.value_type !== "DECIMAL_VALUE";
     const gradingId = keepGrading && row ? row.grading_id : grading;
+    // Send to admin: the server's copy (synced back) is the real one.
+    const sent = a.sentToAdmin.has(v.id);
+    const reviewStatus = sent ? "pending" : v.keep_review ? (row?.review_status ?? null) : null;
     if (row) {
       await tx.execute(
         `UPDATE inspection_value SET inspection_drop_down_option_id = ?, grading_id = ?, text_value = ?, decimal_value = ?,
-                date_value = ?, display_value = ?, is_current = ?, sort_order = ? WHERE id = ?`,
-        [v.drop_down_option_id, gradingId, v.text_value, v.decimal_value, v.date_value, display, v.is_current ? 1 : 0, i + 1, v.id],
+                date_value = ?, display_value = ?, is_current = ?, sort_order = ?, review_status = ? WHERE id = ?`,
+        [v.drop_down_option_id, gradingId, v.text_value, v.decimal_value, v.date_value, display, v.is_current ? 1 : 0, i + 1, reviewStatus, v.id],
       );
     } else {
       await tx.execute(
         `INSERT INTO inspection_value (id, inspection_activity_id, inspection_id, inspection_drop_down_option_id, grading_id,
-                text_value, decimal_value, date_value, display_value, is_current, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [v.id, activityId, v.inspection_id, v.drop_down_option_id, gradingId, v.text_value, v.decimal_value, v.date_value, display, v.is_current ? 1 : 0, i + 1],
+                text_value, decimal_value, date_value, display_value, is_current, sort_order, review_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          v.id,
+          activityId,
+          v.inspection_id,
+          v.drop_down_option_id,
+          gradingId,
+          v.text_value,
+          v.decimal_value,
+          v.date_value,
+          display,
+          v.is_current ? 1 : 0,
+          i + 1,
+          reviewStatus,
+        ],
       );
     }
 
@@ -493,8 +537,9 @@ async function writeActivity(
       );
     }
 
-    // §5.2 Cumulative store: only moves forward for phone saves.
-    if (insp.value_type === "CUMULATIVE_VALUE") {
+    // §5.2 Cumulative store: only moves forward for phone saves. A reading
+    // sent to admin (or already with the admin, unchanged) doesn't move it.
+    if (insp.value_type === "CUMULATIVE_VALUE" && !sent && !v.keep_review) {
       const store = await tx.getOptional<{ id: string; latest_value: number | null }>(
         "SELECT id, latest_value FROM inspection_cumulative_value WHERE inspection_id = ? AND asset_id = ?",
         [v.inspection_id, ctx.asset.id],
@@ -591,11 +636,22 @@ export async function attentionCaptureContext(db: CommonPowerSyncDatabase, paylo
 
   let stored = new Map<string, StoredValue>();
   if (local) {
-    const rows = await db.getAll<{ id: string; inspection_id: string; is_current: number; decimal_value: number | null }>(
-      "SELECT id, inspection_id, is_current, decimal_value FROM inspection_value WHERE inspection_activity_id = ?",
+    const rows = await db.getAll<{ id: string; inspection_id: string; is_current: number; decimal_value: number | null; review_status: string | null }>(
+      "SELECT id, inspection_id, is_current, decimal_value, review_status FROM inspection_value WHERE inspection_activity_id = ?",
       [local.id],
     );
-    stored = new Map(rows.map((r) => [r.id, { id: r.id, inspection_id: r.inspection_id, is_current: bool(r.is_current), decimal_value: r.decimal_value ?? 0 }]));
+    stored = new Map(
+      rows.map((r) => [
+        r.id,
+        {
+          id: r.id,
+          inspection_id: r.inspection_id,
+          is_current: bool(r.is_current),
+          decimal_value: r.decimal_value ?? 0,
+          review_status: r.review_status,
+        },
+      ]),
+    );
   }
 
   return {

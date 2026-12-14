@@ -7,7 +7,14 @@ import { QUALITY_READERS } from "@/lib/quality/permissions";
 import { readingsGrid, runsGrid } from "./specs/logger";
 import { importsGrid, samplesGrid } from "./specs/quality";
 import { openServicesGrid, servicesGrid } from "./specs/services";
-import { activitiesGrid, cumulativeGrid, scheduledGrid, valuesGrid } from "./specs/inspections";
+import {
+  activitiesGrid,
+  cumulativeGrid,
+  pendingReviewsGrid,
+  reviewsGrid,
+  scheduledGrid,
+  valuesGrid,
+} from "./specs/inspections";
 import { instructionsGrid } from "./specs/instructions";
 import type { GridSpec } from "./types";
 
@@ -19,6 +26,8 @@ const entries: { spec: GridSpec; roles: MasterdataRole[] }[] = [
   { spec: activitiesGrid, roles: INSPECTION_BACK_OFFICE },
   { spec: valuesGrid, roles: INSPECTION_BACK_OFFICE },
   { spec: cumulativeGrid, roles: INSPECTION_BACK_OFFICE },
+  { spec: reviewsGrid, roles: INSPECTION_BACK_OFFICE },
+  { spec: pendingReviewsGrid, roles: INSPECTION_BACK_OFFICE },
   // Export was an admin action on Incident_Overview.
   { spec: incidentsGrid, roles: INCIDENT_ADMINS },
   { spec: servicesGrid, roles: SERVICE_READERS },

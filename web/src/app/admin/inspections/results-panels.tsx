@@ -17,7 +17,7 @@ import { changedColumns, Dash, type GridColumn } from "../grid/columns";
 import { Grid } from "../grid/grid";
 import type { RowMenuItem } from "../grid/row-menu";
 import { deleteActivity } from "./actions";
-import { GradingBadge } from "./badges";
+import { GradingBadge, ReviewStatusChip } from "./badges";
 
 // Inspection_Overview → Inspection Activities / Values / Cumulative Values,
 // each one page at a time from its *_grid view.
@@ -142,6 +142,7 @@ export function ValuesPanel({ result, params, lookups, userOptions, canEdit, tim
           {!r.is_current && (
             <span className="rounded-full bg-neutral-bg px-2 py-0.5 text-[11px] font-medium text-muted">superseded</span>
           )}
+          {r.review_status && <ReviewStatusChip status={r.review_status} size="sm" />}
         </span>
       ),
     },

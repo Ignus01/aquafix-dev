@@ -56,14 +56,33 @@ export type FormValue = {
 };
 
 // A value already saved for this activity (edit), as the server would find it.
-export type StoredValue = { id: string; inspection_id: string; is_current: boolean; decimal_value: number };
+// review_status: set once a cumulative reading was sent to admin.
+export type StoredValue = {
+  id: string;
+  inspection_id: string;
+  is_current: boolean;
+  decimal_value: number;
+  review_status?: string | null;
+};
 
 export type SaveMessage = {
   kind: "field" | "popup";
   value_id: string;
   field?: "drop_down_option_id" | "date_value" | "text_value" | "decimal_value";
   message: string;
+  // "cumulative_lower": A5 failed, the reading may be sent to admin.
+  code?: string;
 };
+
+// A5 failed: what offers Send to admin (the server's message carries the
+// code; older servers only the message).
+export function isCumulativeLower(m: Pick<SaveMessage, "code" | "message">): boolean {
+  return m.code === "cumulative_lower" || m.message.startsWith("Must be >= to previous value");
+}
+
+// Send to admin: a reading lower than the previous one, saved and held for an
+// admin, with the reading A5 compared it with.
+export type SentToAdmin = { value_id: string; previous_value: number };
 
 export type SaveRetry = { superseded_id: string; new_id: string; inspection_id: string };
 
@@ -77,18 +96,27 @@ export type ValidationInput = {
   feedback: FeedbackDef[];
   // Values already stored for the activity being edited (empty for a new one).
   stored: Map<string, StoredValue>;
-  // A5: the reading to compare a cumulative value with (the highest current
-  // reading of that inspection on the asset captured before this save, else
-  // the cumulative store, else 0).
+  // A5: the reading to compare a cumulative value with (the latest accepted
+  // current reading of that inspection on the asset captured before this
+  // save, else the cumulative store, else 0).
   previousCumulative: (inspectionId: string) => number;
   newId: () => string;
+  // The inspector chose Send to admin after a Save failed A5: readings that
+  // fail A5 are saved and held for an admin instead of failing the Save.
+  sendToAdmin?: boolean;
 };
 
 export type ValidationResult =
-  | { ok: true; values: NormalisedValue[]; autoIncidents: AutoIncident[] }
+  | { ok: true; values: NormalisedValue[]; autoIncidents: AutoIncident[]; sentToAdmin: SentToAdmin[] }
   | { ok: false; messages: SaveMessage[]; retries: SaveRetry[]; autoIncidents: AutoIncident[] };
 
-export type NormalisedValue = Omit<FormValue, "image_count"> & { image_count: number; value_type: ValueType };
+// keep_review: a cumulative reading already sent to admin, saved again
+// unchanged. It skips A5 and keeps its review; the store is the admin's to move.
+export type NormalisedValue = Omit<FormValue, "image_count"> & {
+  image_count: number;
+  value_type: ValueType;
+  keep_review: boolean;
+};
 
 // public.format_inspection_number: trim_scale(numeric)::text.
 export function formatInspectionNumber(n: number): string {
@@ -128,11 +156,17 @@ export function normalise(values: FormValue[], inspections: Map<string, Inspecti
     if (!insp) throw new Error("An inspection on this form no longer exists — reload and try again.");
     const existing = stored.get(v.id);
     const keepSuperseded = existing !== undefined && !existing.is_current;
+    const decimal = keepSuperseded ? existing.decimal_value : v.decimal_value;
     return {
       ...v,
       value_type: insp.value_type,
+      keep_review:
+        existing !== undefined &&
+        insp.value_type === "CUMULATIVE_VALUE" &&
+        existing.review_status != null &&
+        existing.decimal_value === v.decimal_value,
       is_current: keepSuperseded ? false : v.is_current,
-      decimal_value: keepSuperseded ? existing.decimal_value : v.decimal_value,
+      decimal_value: decimal,
       text_value: v.text_value ?? "",
       date_value: v.date_value || null,
       drop_down_option_id: v.drop_down_option_id || null,
@@ -149,6 +183,7 @@ export function validateActivity(input: ValidationInput): ValidationResult {
   const retries: SaveRetry[] = [];
   const retryCounts = new Map<string, number>();
   const autoIncidents: AutoIncident[] = [];
+  const sentToAdmin: SentToAdmin[] = [];
   let valid = true;
 
   for (const v of values) {
@@ -168,16 +203,22 @@ export function validateActivity(input: ValidationInput): ValidationResult {
       } else if (insp.value_type === "TEXT" && v.text_value === "") {
         ok = false; // A3 (V1)
         messages.push({ kind: "field", value_id: v.id, field: "text_value", message: "Required" });
-      } else if (insp.value_type === "CUMULATIVE_VALUE") {
+      } else if (insp.value_type === "CUMULATIVE_VALUE" && !v.keep_review) {
         const latest = input.previousCumulative(insp.id) ?? 0;
         if (!(dec >= latest)) {
-          ok = false; // A5
-          messages.push({
-            kind: "field",
-            value_id: v.id,
-            field: "decimal_value",
-            message: `Must be >= to previous value of ${formatInspectionNumber(latest)}`,
-          });
+          if (input.sendToAdmin) {
+            // Send to admin: saved, and held for an admin.
+            sentToAdmin.push({ value_id: v.id, previous_value: latest });
+          } else {
+            ok = false; // A5
+            messages.push({
+              kind: "field",
+              value_id: v.id,
+              field: "decimal_value",
+              code: "cumulative_lower",
+              message: `Must be >= to previous value of ${formatInspectionNumber(latest)}`,
+            });
+          }
         }
       }
       // A4 (DECIMAL_VALUE "Required") never fires: the value defaults to 0.
@@ -248,7 +289,7 @@ export function validateActivity(input: ValidationInput): ValidationResult {
   }
 
   if (!valid) return { ok: false, messages, retries, autoIncidents };
-  return { ok: true, values, autoIncidents };
+  return { ok: true, values, autoIncidents, sentToAdmin };
 }
 
 // §4 Grading of one value: the chosen option's grading (drop-down) or the

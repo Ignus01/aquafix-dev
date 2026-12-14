@@ -3,13 +3,18 @@ import { notFound } from "next/navigation";
 import { getCurrentUser, requireRole } from "@/lib/auth";
 import { formatDateTime } from "@/lib/incidents/format";
 import { todayInZone } from "@/lib/inspections/dates";
-import { INSPECTION_READERS, canEditActivity, isInspectionAdmin } from "@/lib/inspections/permissions";
+import {
+  INSPECTION_READERS,
+  canEditActivity,
+  canSeeBackOffice,
+  isInspectionAdmin,
+} from "@/lib/inspections/permissions";
 import { ChevronLeftIcon } from "../../../icons";
 import { Gallery } from "../../../incidents/photos";
 import { PageHeader } from "../../../page-header";
 import { sectionHeadingClass, tableHeadCellClass } from "../../../ui";
 import { getActivityDetail, getAppTimeZone, getInspectionImageDownloadUrl } from "../../actions";
-import { GradingBadge } from "../../badges";
+import { GradingBadge, ReviewStatusChip } from "../../badges";
 import { DeleteActivityButton } from "./delete-button";
 
 // InspectionActivity_ViewInspectionValue: one activity's values, gradings and
@@ -24,6 +29,7 @@ export default async function ActivityPage(props: PageProps<"/admin/inspections/
   if (!activity) notFound();
 
   const isAdmin = isInspectionAdmin(roles);
+  const backOffice = canSeeBackOffice(roles);
   const today = todayInZone(timeZone);
   const canEdit = canEditActivity(roles, user?.id ?? null, activity, (iso) => todayInZone(timeZone, new Date(iso)) === today);
 
@@ -109,7 +115,20 @@ export default async function ActivityPage(props: PageProps<"/admin/inspections/
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-pre-line text-ink sm:px-3 sm:py-3">{v.display_value || "—"}</td>
+                    <td className="whitespace-pre-line text-ink sm:px-3 sm:py-3">
+                      {v.display_value || "—"}
+                      {v.review_status && (
+                        <span className="ml-2 inline-block align-middle">
+                          {backOffice ? (
+                            <Link href={`/admin/sent-to-admin?tab=all&f.activity=${activity.legacy_uid}`}>
+                              <ReviewStatusChip status={v.review_status} />
+                            </Link>
+                          ) : (
+                            <ReviewStatusChip status={v.review_status} />
+                          )}
+                        </span>
+                      )}
+                    </td>
                     <td className="sm:px-3 sm:py-3">
                       {v.grading ? (
                         <GradingBadge grading={v.grading} />

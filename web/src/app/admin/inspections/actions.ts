@@ -621,7 +621,7 @@ export async function getActivityDetail(uid: number): Promise<ActivityDetail | n
   const { data: values, error: valuesError } = await supabase
     .from("inspection_value")
     .select(
-      `id, display_value, is_current, inspection:inspection_id(id, name, value_type), ` +
+      `id, display_value, is_current, review_status, inspection:inspection_id(id, name, value_type), ` +
         `grading:grading_id(${GRADING_COLUMNS}), ` +
         `images:inspection_image(id, storage_path, thumbnail_path, mime_type, created_by, created_at)`,
     )
@@ -843,7 +843,7 @@ export async function getEditCaptureContext(uid: number): Promise<{ error: strin
   const { data: values, error: valuesError } = await supabase
     .from("inspection_value")
     .select(
-      "id, inspection_id, is_current, text_value, decimal_value, date_value, inspection_drop_down_option_id, " +
+      "id, inspection_id, is_current, review_status, text_value, decimal_value, date_value, inspection_drop_down_option_id, " +
         "images:inspection_image(id, storage_path, thumbnail_path, mime_type, created_by, created_at)",
     )
     .eq("inspection_activity_id", act.id)
@@ -853,6 +853,7 @@ export async function getEditCaptureContext(uid: number): Promise<{ error: strin
     id: string;
     inspection_id: string;
     is_current: boolean;
+    review_status: CaptureValue["review_status"];
     text_value: string;
     decimal_value: number;
     date_value: string | null;
@@ -874,6 +875,7 @@ export async function getEditCaptureContext(uid: number): Promise<{ error: strin
       id: v.id,
       inspection_id: v.inspection_id,
       is_current: v.is_current,
+      review_status: v.review_status,
       text_value: v.text_value,
       decimal_value: String(v.decimal_value),
       date_value: v.date_value ?? "",
@@ -890,19 +892,24 @@ export async function getEditCaptureContext(uid: number): Promise<{ error: strin
   };
 }
 
-// ACT_InspectionActivity_Save → save_inspection_activity.
+// ACT_InspectionActivity_Save → save_inspection_activity. With
+// send_to_admin, readings lower than the previous one are held for an admin
+// (Work → Sent to admin) instead of failing the Save.
 export async function saveActivity(payload: SaveActivityPayload): Promise<SaveActivityResult> {
   await requireRole(INSPECTION_WRITERS);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_inspection_activity", { p_activity: payload });
   if (error) return { ok: false, error: friendlyError(error) };
   const result = data as
-    | { ok: true; id: string; legacy_uid: number; removed_paths: string[] }
+    | { ok: true; id: string; legacy_uid: number; removed_paths: string[]; sent_to_admin?: number }
     | { ok: false; messages: never[]; retries: never[] };
   if (result.ok) {
     await removeFiles(supabase, result.removed_paths ?? []);
     revalidate();
-    return { ok: true, id: result.id, legacy_uid: result.legacy_uid };
+    const sent = result.sent_to_admin ?? 0;
+    // The admin queue and its count in the sidebar.
+    if (sent > 0) revalidatePath("/admin", "layout");
+    return { ok: true, id: result.id, legacy_uid: result.legacy_uid, sent_to_admin: sent };
   }
   // An auto-created incident may have been committed (validation §3.4).
   revalidatePath("/admin/incidents");

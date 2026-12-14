@@ -237,7 +237,7 @@ select is((select (result ->> 'ok')::boolean from r where name = 'T9'), false, '
 select is(
   (select result -> 'messages' -> 0 from r where name = 'T9'),
   jsonb_build_object('kind', 'field', 'value_id', '90000000-0000-0000-7e57-000000000020',
-    'field', 'decimal_value', 'message', 'Must be >= to previous value of 100'),
+    'field', 'decimal_value', 'code', 'cumulative_lower', 'message', 'Must be >= to previous value of 100'),
   'T9: field message on the reading');
 
 insert into r values ('T10', pg_temp.save(jsonb_build_array(

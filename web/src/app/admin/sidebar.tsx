@@ -14,6 +14,7 @@ import {
   FlaskIcon,
   GridIcon,
   HomeIcon,
+  InboxIcon,
   ListChecksIcon,
   LogOutIcon,
   MenuIcon,
@@ -35,6 +36,8 @@ type NavItem = {
   icon: typeof GridIcon;
   // Defaults to the href's page and everything under it.
   isActive?: (loc: Loc) => boolean;
+  // A count shown beside the label (things waiting), hidden at 0.
+  badge?: number;
 };
 type NavSection = {
   label: string;
@@ -57,19 +60,27 @@ const isSummary = ({ pathname, tab }: Loc) => pathname === STOCK_MANAGER && (tab
 const QUALITY = "/admin/quality";
 const isLabResults = ({ pathname }: Loc) => pathname === QUALITY || under(pathname, `${QUALITY}/samples`);
 
-const WORK: NavSection = {
-  label: "Work",
-  items: [
-    { href: "/admin/inspections", label: "Inspections", icon: ListChecksIcon },
-    { href: "/admin/incidents", label: "Incidents", icon: AlertTriangleIcon },
-    { href: "/admin/services", label: "Services", icon: WrenchIcon },
-  ],
-};
+// Sent to admin (cumulative readings waiting for an admin) is back office
+// only; field users see the rest of Work.
+function workSection(access: NavAccess): NavSection {
+  return {
+    label: "Work",
+    items: [
+      { href: "/admin/inspections", label: "Inspections", icon: ListChecksIcon },
+      ...(access.backOffice
+        ? [{ href: "/admin/sent-to-admin", label: "Sent to admin", icon: InboxIcon, badge: access.pendingReviews }]
+        : []),
+      { href: "/admin/incidents", label: "Incidents", icon: AlertTriangleIcon },
+      { href: "/admin/services", label: "Services", icon: WrenchIcon },
+    ],
+  };
+}
 
 // What the caller may open, from the admin layout. Without a back-office
 // role (lib/auth.ts) there is no Home, Quality, Stock or Setup: the `user`
 // role gets Work, a usermanagement_admin gets User Management.
-export type NavAccess = { backOffice: boolean; work: boolean; users: boolean };
+// pendingReviews: readings sent to admin still waiting (0 without back office).
+export type NavAccess = { backOffice: boolean; work: boolean; users: boolean; pendingReviews: number };
 
 // Daily work first; configuration and administration folded at the bottom.
 function navSections(
@@ -89,9 +100,9 @@ function navSections(
   ];
   const adminSection: NavSection[] = admin.length > 0 ? [{ label: "Admin", secondary: true, items: admin }] : [];
 
-  if (!access.backOffice) return [...(access.work ? [WORK] : []), ...adminSection];
+  if (!access.backOffice) return [...(access.work ? [workSection(access)] : []), ...adminSection];
   return [
-    WORK,
+    workSection(access),
     {
       label: "Quality",
       items: [
@@ -241,7 +252,15 @@ function NavLink({
       }`}
     >
       <Icon className="h-[18px] w-[18px] shrink-0" />
-      {item.label}
+      <span className="flex-1">{item.label}</span>
+      {item.badge ? (
+        <span
+          className="rounded-full bg-warning-bg px-2 py-0.5 text-[11px] font-semibold text-warning tabular-nums"
+          aria-label={`${item.badge} waiting`}
+        >
+          {item.badge}
+        </span>
+      ) : null}
     </Link>
   );
 }

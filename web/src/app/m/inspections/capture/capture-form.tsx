@@ -5,19 +5,33 @@ import { useState, useTransition } from "react";
 import { discardUploads } from "@/lib/incidents/image-upload";
 import type { FormImage, NewImage } from "@/lib/incidents/types";
 import { isoToZonedInput, zonedInputToIso } from "@/lib/inspections/dates";
-import type {
-  CaptureContext,
-  CaptureInspection,
-  CaptureValue,
-  SaveActivityValue,
-  SaveMessage,
+import {
+  isCumulativeLower,
+  type CaptureContext,
+  type CaptureInspection,
+  type CaptureValue,
+  type SaveActivityValue,
+  type SaveMessage,
 } from "@/lib/inspections/types";
 import { saveActivity } from "../../../admin/inspections/actions";
 import { PhotoPicker } from "../../../admin/incidents/photos";
 import { ConfirmDialog, Sheet } from "../../components";
 import { shortDateTime } from "../../format";
 import { CameraIcon, InfoIcon, PinIcon } from "../../icons";
-import { Card, ErrorLine, FormFooter, GradePill, mBtnPrimary, mBtnSecondary, mInput, mLabel, Overline, SmallDisc } from "../../ui";
+import {
+  Card,
+  Chip,
+  ErrorLine,
+  FormFooter,
+  GradePill,
+  mBtnPrimary,
+  mBtnSecondary,
+  mBtnStrong,
+  mInput,
+  mLabel,
+  Overline,
+  SmallDisc,
+} from "../../ui";
 
 const BUCKET = "inspection-images";
 
@@ -26,6 +40,9 @@ type FieldErrors = Record<string, Partial<Record<NonNullable<SaveMessage["field"
 // Inspection_NewEdit for the phone. Everything stays in memory until Save;
 // save_inspection_activity validates it and either saves it all or returns
 // messages and Feedback retries (same flow as the desktop capture form).
+// Once a Save has failed because a cumulative reading is lower than the
+// previous one, Send to admin saves it anyway and holds that reading for an
+// admin (Work → Sent to admin).
 export function CaptureForm({
   context,
   timeZone,
@@ -43,6 +60,9 @@ export function CaptureForm({
   const [error, setError] = useState<string | null>(null);
   const [photosFor, setPhotosFor] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  // Values whose last Save failed for being lower than the previous reading.
+  const [lowerIds, setLowerIds] = useState<string[]>([]);
+  const [confirmSend, setConfirmSend] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const backHref = context.instruction ? `/m/instructions/${context.instruction.legacy_uid}` : "/m/inspections";
@@ -56,8 +76,9 @@ export function CaptureForm({
     return list.flatMap((v) => v.images.filter((i) => !i.id && i.upload).map((i) => i.upload!));
   }
 
-  function save() {
+  function save(sendToAdmin = false) {
     setError(null);
+    setConfirmSend(false);
     const clientErrors: FieldErrors = {};
     for (const v of values) {
       const insp = inspections.get(v.inspection_id)!;
@@ -90,9 +111,11 @@ export function CaptureForm({
         asset_id: context.asset.id,
         instruction_id: context.instruction?.id ?? null,
         values: payload,
+        send_to_admin: sendToAdmin,
       });
       if (res.ok) {
-        router.push(`${backHref}?saved=Inspection saved`);
+        const saved = res.sent_to_admin > 0 ? "Inspection saved and sent to admin" : "Inspection saved";
+        router.push(`${backHref}?saved=${encodeURIComponent(saved)}`);
         router.refresh();
         return;
       }
@@ -107,6 +130,7 @@ export function CaptureForm({
       }
       setFieldErrors(errors);
       setPopups(res.messages.filter((m) => m.kind === "popup").map((m) => m.message));
+      setLowerIds(res.messages.filter(isCumulativeLower).map((m) => m.value_id));
 
       if (res.retries.length > 0) {
         setValues((prev) => {
@@ -142,9 +166,10 @@ export function CaptureForm({
   }
 
   const photoValue = values.find((v) => v.id === photosFor) ?? null;
+  const canSendToAdmin = lowerIds.length > 0;
 
   return (
-    <div className="m-enter flex-1 pb-[96px]">
+    <div className={`m-enter flex-1 ${canSendToAdmin ? "pb-[160px]" : "pb-[96px]"}`}>
       <div className="px-4 pt-4">
         <Card className="flex items-center gap-3 p-3.5">
           <SmallDisc>
@@ -189,6 +214,7 @@ export function CaptureForm({
             value={v}
             inspection={inspections.get(v.inspection_id)!}
             errors={fieldErrors[v.id] ?? {}}
+            lower={lowerIds.includes(v.id)}
             timeZone={timeZone}
             disabled={isPending}
             onChange={(patch) => update(v.id, patch)}
@@ -198,15 +224,40 @@ export function CaptureForm({
       </div>
 
       <FormFooter>
-        <button type="button" className={mBtnSecondary} disabled={isPending} onClick={() => setConfirmCancel(true)}>
-          Cancel
-        </button>
-        <button type="button" className={mBtnPrimary} disabled={isPending || uploading} onClick={save}>
-          {isPending ? "Saving…" : uploading ? "Uploading…" : "Save"}
-        </button>
+        <div className="flex w-full flex-col gap-3">
+          {canSendToAdmin && (
+            <button
+              type="button"
+              className={`${mBtnStrong} w-full`}
+              disabled={isPending || uploading}
+              onClick={() => setConfirmSend(true)}
+            >
+              Send to admin
+            </button>
+          )}
+          <div className="flex items-center justify-between gap-3">
+            <button type="button" className={mBtnSecondary} disabled={isPending} onClick={() => setConfirmCancel(true)}>
+              Cancel
+            </button>
+            <button type="button" className={mBtnPrimary} disabled={isPending || uploading} onClick={() => save()}>
+              {isPending ? "Saving…" : uploading ? "Uploading…" : "Save"}
+            </button>
+          </div>
+        </div>
       </FormFooter>
 
       <ConfirmDialog open={confirmCancel} onProceed={cancel} onCancel={() => setConfirmCancel(false)} />
+      <ConfirmDialog
+        open={confirmSend}
+        title="Send to admin?"
+        message={
+          lowerIds.length > 1
+            ? "The inspection is saved now and the readings lower than the previous ones go to an admin to approve. Until then the meters keep their previous readings."
+            : "The inspection is saved now and the reading lower than the previous one goes to an admin to approve. Until then the meter keeps its previous reading."
+        }
+        onProceed={() => save(true)}
+        onCancel={() => setConfirmSend(false)}
+      />
 
       {photoValue && (
         <Sheet
@@ -258,6 +309,7 @@ function ValueRow({
   value,
   inspection,
   errors,
+  lower,
   timeZone,
   disabled,
   onChange,
@@ -266,6 +318,8 @@ function ValueRow({
   value: CaptureValue;
   inspection: CaptureInspection;
   errors: FieldErrors[string];
+  // The last Save failed because this reading is lower than the previous one.
+  lower: boolean;
   timeZone: string;
   disabled: boolean;
   onChange: (patch: Partial<CaptureValue>) => void;
@@ -361,6 +415,12 @@ function ValueRow({
             {Object.values(errors).map((message, i) => (
               <ErrorLine key={i}>{message}</ErrorLine>
             ))}
+            {lower && (
+              <p className="mt-1.5 text-[15px] text-muted">
+                Check the reading. If it is right (a new or reset meter), tap Send to admin.
+              </p>
+            )}
+            {value.review_status && value.is_current && <ReviewNote status={value.review_status} />}
           </div>
         </div>
 
@@ -380,5 +440,19 @@ function ValueRow({
         </button>
       </div>
     </section>
+  );
+}
+
+// A reading sent to admin, on one of today's inspections opened again.
+function ReviewNote({ status }: { status: NonNullable<CaptureValue["review_status"]> }) {
+  const [tone, label] = {
+    pending: ["warning", "Sent to admin"],
+    approved: ["success", "Approved by admin"],
+    rejected: ["danger", "Rejected by admin"],
+  }[status] as ["warning" | "success" | "danger", string];
+  return (
+    <div className="mt-2">
+      <Chip tone={tone}>{label}</Chip>
+    </div>
   );
 }

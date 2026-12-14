@@ -6,19 +6,20 @@ import { formatDateTime } from "@/lib/incidents/format";
 import { discardUploads } from "@/lib/incidents/image-upload";
 import type { FormImage, NewImage } from "@/lib/incidents/types";
 import { isoToZonedInput, zonedInputToIso } from "@/lib/inspections/dates";
-import type {
-  CaptureContext,
-  CaptureInspection,
-  CaptureValue,
-  SaveActivityValue,
-  SaveMessage,
+import {
+  isCumulativeLower,
+  type CaptureContext,
+  type CaptureInspection,
+  type CaptureValue,
+  type SaveActivityValue,
+  type SaveMessage,
 } from "@/lib/inspections/types";
 import { CameraIcon } from "../icons";
 import { Modal } from "../modal";
 import { PhotoPicker } from "../incidents/photos";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "../ui";
 import { saveActivity } from "./actions";
-import { GradingBadge } from "./badges";
+import { GradingBadge, ReviewStatusChip } from "./badges";
 
 const BUCKET = "inspection-images";
 
@@ -29,7 +30,9 @@ type FieldErrors = Record<string, Partial<Record<NonNullable<SaveMessage["field"
 // Everything stays in memory until Save; save_inspection_activity validates
 // it (validation §3) and either saves it all or returns the messages and any
 // Feedback retries, which are applied here (C4: the attempt becomes
-// read-only and a fresh row appears after it).
+// read-only and a fresh row appears after it). Once a Save has failed
+// because a cumulative reading is lower than the previous one, Send to admin
+// saves it anyway and holds that reading for an admin (Work → Sent to admin).
 export function CaptureForm({
   context,
   timeZone,
@@ -47,6 +50,9 @@ export function CaptureForm({
   const [popups, setPopups] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [photosFor, setPhotosFor] = useState<string | null>(null);
+  // Values whose last Save failed for being lower than the previous reading.
+  const [lowerIds, setLowerIds] = useState<string[]>([]);
+  const [confirmSend, setConfirmSend] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const backHref = context.instruction
@@ -62,8 +68,9 @@ export function CaptureForm({
     return list.flatMap((v) => v.images.filter((i) => !i.id && i.upload).map((i) => i.upload!));
   }
 
-  function save() {
+  function save(sendToAdmin = false) {
     setError(null);
+    setConfirmSend(false);
     // The number box's own check: the reading must be a number. A cleared
     // required box is "Required", as a cleared Mendix decimal would be.
     const clientErrors: FieldErrors = {};
@@ -98,6 +105,7 @@ export function CaptureForm({
         asset_id: context.asset.id,
         instruction_id: context.instruction?.id ?? null,
         values: payload,
+        send_to_admin: sendToAdmin,
       });
       if (res.ok) {
         router.push(backHref);
@@ -115,6 +123,7 @@ export function CaptureForm({
       }
       setFieldErrors(errors);
       setPopups(res.messages.filter((m) => m.kind === "popup").map((m) => m.message));
+      setLowerIds(res.messages.filter(isCumulativeLower).map((m) => m.value_id));
 
       if (res.retries.length > 0) {
         setValues((prev) => {
@@ -187,6 +196,7 @@ export function CaptureForm({
             value={v}
             inspection={inspections.get(v.inspection_id)!}
             errors={fieldErrors[v.id] ?? {}}
+            lower={lowerIds.includes(v.id)}
             timeZone={timeZone}
             disabled={isPending}
             onChange={(patch) => update(v.id, patch)}
@@ -196,11 +206,21 @@ export function CaptureForm({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-4 py-3 md:static md:mx-auto md:mt-4 md:max-w-2xl md:border-0 md:bg-transparent md:p-0">
-        <div className="mx-auto flex max-w-2xl justify-end gap-2">
+        <div className="mx-auto flex max-w-2xl flex-wrap justify-end gap-2">
+          {lowerIds.length > 0 && (
+            <button
+              type="button"
+              className={`${secondaryButtonClass} mr-auto border-primary text-primary`}
+              disabled={isPending || uploading}
+              onClick={() => setConfirmSend(true)}
+            >
+              Send to admin
+            </button>
+          )}
           <button type="button" className={secondaryButtonClass} disabled={isPending} onClick={cancel}>
             Cancel
           </button>
-          <button type="button" className={`${primaryButtonClass} min-w-[96px]`} disabled={isPending || uploading} onClick={save}>
+          <button type="button" className={`${primaryButtonClass} min-w-[96px]`} disabled={isPending || uploading} onClick={() => save()}>
             {isPending ? "Saving…" : uploading ? "Uploading…" : "Save"}
           </button>
         </div>
@@ -225,6 +245,31 @@ export function CaptureForm({
             }
           />
           {photoValue.images.length === 0 && <p className="mt-3 text-[13px] text-muted">No Images Taken</p>}
+        </Modal>
+      )}
+
+      {confirmSend && (
+        <Modal
+          open
+          title="Send to admin?"
+          onClose={() => setConfirmSend(false)}
+          footer={
+            <>
+              <button type="button" className={secondaryButtonClass} onClick={() => setConfirmSend(false)}>
+                Cancel
+              </button>
+              <button type="button" className={primaryButtonClass} disabled={isPending} onClick={() => save(true)}>
+                Send to admin
+              </button>
+            </>
+          }
+        >
+          <p className="text-sm text-ink">
+            The inspection is saved now, and{" "}
+            {lowerIds.length > 1
+              ? "the readings lower than the previous ones go to an admin to approve. Until then the meters keep their previous readings."
+              : "the reading lower than the previous one goes to an admin to approve. Until then the meter keeps its previous reading."}
+          </p>
         </Modal>
       )}
 
@@ -256,6 +301,7 @@ function ValueCard({
   value,
   inspection,
   errors,
+  lower,
   timeZone,
   disabled,
   onChange,
@@ -264,6 +310,8 @@ function ValueCard({
   value: CaptureValue;
   inspection: CaptureInspection;
   errors: FieldErrors[string];
+  // The last Save failed because this reading is lower than the previous one.
+  lower: boolean;
   timeZone: string;
   disabled: boolean;
   onChange: (patch: Partial<CaptureValue>) => void;
@@ -359,6 +407,16 @@ function ValueCard({
             {message}
           </p>
         ))}
+        {lower && (
+          <p className="mt-1 text-xs text-muted">
+            Check the reading. If it is right (a new or reset meter), use Send to admin.
+          </p>
+        )}
+        {value.review_status && value.is_current && (
+          <p className="mt-2">
+            <ReviewStatusChip status={value.review_status} />
+          </p>
+        )}
       </div>
 
       <button
