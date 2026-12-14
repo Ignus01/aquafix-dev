@@ -3,11 +3,11 @@
 // phone belongs to one inspector: signing in again (when the session can't be
 // refreshed) must be the same account.
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { clearNeedsSignInFlag, type PhoneUser, setPhoneUser, supabase } from "../lib/supabase";
 import { APP_VERSION } from "../config";
-import { Button, ErrorBox, Header, Input, Label } from "../ui/components";
+import { Button, ErrorBox, FormScroll, Header, Input, Label } from "../ui/components";
 import { colors } from "../ui/theme";
 
 export function SignIn({
@@ -71,8 +71,7 @@ export function SignIn({
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <Header title={existing ? "Sign in again" : "Sign in"} brand={!onCancel} back={onCancel} />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 16 + insets.bottom, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ padding: 16, paddingBottom: 16 + insets.bottom, gap: 16 }}>
           <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.ink, textAlign: "center", marginTop: 16 }}>AquaFix Capture</Text>
           {existing && (
             <Text style={{ fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: "center" }}>
@@ -97,8 +96,7 @@ export function SignIn({
           </View>
           <Button title={busy ? "Signing in…" : "Sign in"} onPress={submit} disabled={busy} />
           <Text style={{ textAlign: "center", color: colors.faint, fontSize: 13, lineHeight: 18, marginTop: 24 }}>Version {APP_VERSION}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </FormScroll>
     </View>
   );
 }

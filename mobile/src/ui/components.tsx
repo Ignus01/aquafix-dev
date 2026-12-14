@@ -9,6 +9,7 @@ import { Children, type ComponentProps, type ReactNode, useState } from "react";
 import {
   FlatList,
   type FlatListProps,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -279,6 +280,23 @@ export function Screen({ children, bg = colors.page }: { children: ReactNode; bg
     <SafeAreaView edges={["left", "right"]} style={{ flex: 1, backgroundColor: bg }}>
       {children}
     </SafeAreaView>
+  );
+}
+
+// The scrolling body of a form, between the title bar and the FormFooter.
+// The app draws edge-to-edge on Android, so the window no longer shrinks
+// when the keyboard opens: without help the keyboard covers the bottom of
+// the form, and a growing comment box types out of sight behind it. The
+// KeyboardAvoidingView pads the body by however much the keyboard overlaps
+// it (Android and iOS), so the ScrollView ends at the top of the keyboard
+// and scrolls to keep the cursor of the field being typed in on screen.
+export function FormScroll({ children, contentContainerStyle }: { children: ReactNode; contentContainerStyle?: ViewStyle }) {
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={contentContainerStyle} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -809,9 +827,9 @@ function SheetBody({
         </View>
       </View>
       {scroll ? (
-        <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+        <FormScroll>
           <FadeIn>{children}</FadeIn>
-        </ScrollView>
+        </FormScroll>
       ) : (
         <FadeIn style={{ flex: 1 }}>{children}</FadeIn>
       )}
